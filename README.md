@@ -1,17 +1,20 @@
 <div align="center">
 
-# ✦ Lunar Panel ✦
+# ✦ Lunar Panel — Stellar Edition (v1 Classic) ✦
 
-**Next-generation game server & cloud virtualization control plane engineered with Carta Ink / Votion One™ minimal luxury design principles.**
+**Classic Docker & Wings game server control plane engineered with Carta Ink / Votion One™ minimal luxury design and macOS dual-pane Admin CP.**
 
+[![Branch: stellar](https://img.shields.io/badge/Git%20Branch-stellar%20(v1%20Classic)-0EA5E9?style=for-the-badge&logo=git&logoColor=white)](https://github.com/aswanthajay/Lunar-Panel/tree/stellar)
+[![Runtime: Wings + Docker](https://img.shields.io/badge/Runtime-Wings%20%2B%20Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://pterodactyl.io)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary%20%26%20Commercial-black.svg?style=for-the-badge)](LICENSE.md)
 [![Security: Tamper-Sealed](https://img.shields.io/badge/Security-Tamper--Sealed%20Core-059669?style=for-the-badge&logo=shield&logoColor=white)](SECURITY.md)
 [![Cryptography: RSA-2048](https://img.shields.io/badge/Cryptography-RSA--2048%20Signed-6366F1?style=for-the-badge&logo=auth0&logoColor=white)](SECURITY.md)
 [![PHP: ^8.2](https://img.shields.io/badge/PHP-8.2%20%7C%208.3-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
-[![React: ^17](https://img.shields.io/badge/React-17.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org)
+[![React: ^16.14](https://img.shields.io/badge/React-16.14-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Cloudflare Edge](https://img.shields.io/badge/Cloudflare-Anycast%20Edge%20DNS-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://cloudflare.com)
+
+> **Branch Identity:** This is **Branch `stellar`** (`C:\Projects\Stellar-Panel`), the classic Wings/Docker control plane with the macOS dual-pane Admin CP. For the next-gen `votion-node` (`crun` OCI) + Antigravity Console edition, use **Branch `2.0`**.
 
 [📘 **VPS Installation Manual (INSTALL.md)**](INSTALL.md) &nbsp;•&nbsp; [🚀 **Upgrade from Pterodactyl (UPGRADE.md)**](UPGRADE.md) &nbsp;•&nbsp; [🛡️ **Security Policy**](SECURITY.md) &nbsp;•&nbsp; [📜 **License**](LICENSE.md) &nbsp;•&nbsp; [🤝 **Code of Conduct**](CODE_OF_CONDUCT.md) &nbsp;•&nbsp; [👥 **Contributing**](CONTRIBUTING.md)
 
@@ -21,9 +24,9 @@
 
 ## Overview
 
-**Lunar Panel** is an ultra-modern, editorial-grade game server and cloud virtualization control panel. Designed from the ground up for high-performance hosting providers, studios, and cloud operators, Lunar Panel pairs low-latency container orchestration with a signature obsidian dark aesthetic inspired by **Carta Ink** and **Votion One™**.
+**Lunar Panel — Stellar Edition** is the classic Docker + Wings game server control plane designed for hosting providers, studios, and cloud operators. It pairs standard Pterodactyl Wings orchestration with a signature obsidian dark aesthetic inspired by **Carta Ink** and **Votion One™**, plus a macOS desktop dual-pane Admin CP.
 
-All compute instances execute within securely isolated Docker containers managed by daemon nodes, while providing users and administrators with an intuitive, unified, and cryptographically protected control plane.
+All compute instances execute within securely isolated Docker containers managed by Wings daemon nodes, while providing users and administrators with an intuitive, unified, and cryptographically protected control plane.
 
 ---
 
@@ -118,7 +121,7 @@ Native offsite disaster recovery and cloud snapshot mirroring powered by Google 
 | Layer | Technologies |
 |---|---|
 | **Backend Core** | PHP 8.2+, Laravel 10.x, MariaDB 10.6+ / MySQL 8.0+, Redis 6.0+ |
-| **Frontend UI** | React 17, TypeScript 5, EasyPeasy (Redux), Tailwind CSS 3, Formik, Yup |
+| **Frontend UI** | React 16.14, TypeScript 5, EasyPeasy (Redux), Tailwind CSS 3, Formik, Yup |
 | **Edge DNS** | Cloudflare API v4 (Anycast Edge, SRV + A Records) |
 | **Virtualization** | Go (Wings Daemon), Docker Engine, Linux Cgroups |
 | **Security Core** | RSA-2048 Asymmetric Signatures, AES-256-CBC, HMAC-SHA256 Tamper Seals |
@@ -138,8 +141,8 @@ cd /var/www/pterodactyl && php artisan down
 mysqldump -u root -p pterodactyl > /root/panel_backup_$(date +%F).sql
 cp .env /root/.env.backup
 
-# 2. Clone Lunar Panel alongside existing install
-git clone https://github.com/aswanthajay/Lunar-Panel.git /var/www/lunar-panel
+# 2. Clone Lunar Panel (stellar branch) alongside existing install
+git clone -b stellar https://github.com/aswanthajay/Lunar-Panel.git /var/www/lunar-panel
 cd /var/www/lunar-panel
 cp /var/www/pterodactyl/.env /var/www/lunar-panel/.env
 
@@ -202,8 +205,8 @@ php artisan queue:restart
 For step-by-step instructions (including MariaDB setup, SSL certificate generation, and Nginx site configs), consult the [📘 Comprehensive Installation Guide (INSTALL.md)](INSTALL.md).
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/aswanthajay/Lunar-Panel.git /var/www/pterodactyl
+# 1. Clone the repository (stellar branch)
+git clone -b stellar https://github.com/aswanthajay/Lunar-Panel.git /var/www/pterodactyl
 cd /var/www/pterodactyl
 
 # 2. Install PHP dependencies
