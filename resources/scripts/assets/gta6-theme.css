@@ -505,3 +505,105 @@ html[data-theme="gta6"] .gta-keycap-pill {
 html[data-theme="gta6"] .votion-preloader {
   background-color: #0b0714 !important;
 }
+
+/* 11. Sidebar Essentials Sublink Icons */
+.gta-sublink-icon {
+  display: none;
+}
+
+html[data-theme="gta6"] aside .sidenav-sublink {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-left: 16px !important;
+}
+
+html[data-theme="gta6"] aside .gta-sublink-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+html[data-theme="gta6"] aside .sidenav-sublink.active .gta-sublink-icon {
+  opacity: 1;
+}
+
+/* 12. Active Game Servers (InstanceFleetView) 1:1 Header, Controls, Rows & Footer */
+html[data-theme="gta6"] .gta-fleet-header {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  border-bottom: none !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 14px !important;
+  gap: 20px !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-controls {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-status-group {
+  order: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 8px !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-status-btn {
+  border-radius: 9999px !important;
+  padding: 6px 16px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-status-btn.is-active {
+  background: #ffffff !important;
+  color: #0b0714 !important;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-show {
+  order: 2 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 6px !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-search {
+  order: 3 !important;
+  margin-left: auto !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 8px 16px !important;
+  width: 230px !important;
+  color: #f8f6fc !important;
+}
+
+html[data-theme="gta6"] .gta-row-status [class*="rounded"][class*="border"] {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+html[data-theme="gta6"] .gta-row-address {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #e2ddf0 !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-footer {
+  background: transparent !important;
+  border-top: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}

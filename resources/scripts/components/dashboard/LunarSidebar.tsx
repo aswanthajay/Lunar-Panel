@@ -521,31 +521,68 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
             title: 'Active Game Servers',
             path: '/instances',
             exact: false,
+            icon: (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75}>
+                    <rect x="3" y="4" width="18" height="6" rx="1.5" />
+                    <rect x="3" y="14" width="18" height="6" rx="1.5" />
+                    <path strokeLinecap="round" d="M7 7h.01M7 17h.01" />
+                </svg>
+            ),
         },
         {
             title: isAdmin ? 'Billing Operations' : 'Invoices & Renewals',
             path: isAdmin ? '/billing-operations' : '/billing',
             exact: false,
+            icon: (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75}>
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path strokeLinecap="round" d="M3 10h18M7 15h4" />
+                </svg>
+            ),
         },
         {
             title: 'Support Tickets',
             path: '/support',
             exact: false,
+            icon: (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75}>
+                    <circle cx="12" cy="12" r="9" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 9.75a2.25 2.25 0 113.5 1.875c-.75.5-1.25 1.05-1.25 1.875v.25" />
+                    <circle cx="12" cy="17" r="0.5" fill="currentColor" />
+                </svg>
+            ),
         },
         {
             title: 'Account Settings',
             path: '/account',
             exact: true,
+            icon: (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75}>
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path strokeLinecap="round" d="M5 19.5a7 7 0 0114 0" />
+                </svg>
+            ),
         },
         {
             title: 'API Credentials',
             path: '/account/api',
             exact: false,
+            icon: (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7l-4 5 4 5M16 7l4 5-4 5M13 5l-2 14" />
+                </svg>
+            ),
         },
         {
             title: 'SSH Key Pairs',
             path: '/account/ssh',
             exact: false,
+            icon: (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75}>
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 15l2.5-2.5 1.5 1.5 3.5-3.5 1.5 1.5" />
+                </svg>
+            ),
         },
     ];
 
@@ -789,7 +826,8 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                                             className={`sidenav-sublink cursor-pointer ${active ? 'active' : ''}`}
                                                             title={sub.title}
                                                         >
-                                                            {sub.title}
+                                                            <span className="gta-sublink-icon">{sub.icon}</span>
+                                                            <span>{sub.title}</span>
                                                         </div>
                                                     </li>
                                                 );

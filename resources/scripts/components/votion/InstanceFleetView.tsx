@@ -213,7 +213,7 @@ const InstanceFleetRow: React.FC<InstanceFleetRowProps> = ({ server, currentStat
 
             {/* Status Box */}
             <td className="py-2 px-3 whitespace-nowrap">
-                <div className="min-h-[34px] flex items-center">
+                <div className="gta-row-status min-h-[34px] flex items-center">
                     <ServerStatusBox status={statusKey} size="small" />
                 </div>
             </td>
@@ -230,7 +230,7 @@ const InstanceFleetRow: React.FC<InstanceFleetRowProps> = ({ server, currentStat
                 <div className="min-h-[34px] flex items-center">
                     {alloc ? (
                         <CopyOnClick text={`${alloc.alias || alloc.ip}:${alloc.port}`}>
-                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-[#0A0A0A] border border-[#1A1A1A] hover:border-[#333333] font-mono text-[11px] text-[#D4D4D4] hover:text-[#FFFFFF] cursor-pointer transition-colors">
+                            <div className="gta-row-address inline-flex items-center gap-1.5 px-2 py-1 rounded bg-[#0A0A0A] border border-[#1A1A1A] hover:border-[#333333] font-mono text-[11px] text-[#D4D4D4] hover:text-[#FFFFFF] cursor-pointer transition-colors">
                                 <span>{alloc.alias || alloc.ip}:{alloc.port}</span>
                                 <svg className="w-3 h-3 text-[#6B7280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -450,7 +450,7 @@ export const InstanceFleetView: React.FC = () => {
         <div className="w-full font-sans select-none pb-12">
             <div className="w-full max-w-[1400px] mx-auto">
                 {/* Header: Editorial Page title with SangBleu / Newsreader serif */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#141414] pb-6 mb-6">
+                <div className="gta-fleet-header flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#141414] pb-6 mb-6">
                     <div>
                         <h1 className="text-3xl sm:text-4xl font-serif font-normal text-[#FFFFFF] tracking-tight m-0">
                             {isAdmin ? 'All Instances & Bots' : 'My Servers & Bots'}
@@ -462,9 +462,9 @@ export const InstanceFleetView: React.FC = () => {
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+                    <div className="gta-fleet-controls flex flex-wrap items-center gap-3.5 sm:gap-4">
                         {/* Page Size Dropdown Control */}
-                        <div className="flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md px-2.5 py-1 gap-2 text-xs font-mono">
+                        <div className="gta-fleet-show flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md px-2.5 py-1 gap-2 text-xs font-mono">
                             <span className="text-[10px] uppercase tracking-wider text-[#6B7280]">Show:</span>
                             <select
                                 value={pageSize}
@@ -481,16 +481,16 @@ export const InstanceFleetView: React.FC = () => {
                         </div>
 
                         {/* Filter Pill Switcher */}
-                        <div className="flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md p-1 gap-1">
+                        <div className="gta-fleet-status-group flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md p-1 gap-1">
                             <span className="text-[10px] font-mono text-[#6B7280] px-1.5 uppercase tracking-wider">Status:</span>
                             {(['all', 'running', 'stopped'] as const).map((t) => (
                                 <button
                                     key={t}
                                     type="button"
                                     onClick={() => setFilterType(t)}
-                                    className={`px-3 py-1 rounded text-[11px] uppercase font-mono tracking-wider transition-colors cursor-pointer border-none ${
+                                    className={`gta-fleet-status-btn px-3 py-1 rounded text-[11px] uppercase font-mono tracking-wider transition-colors cursor-pointer border-none ${
                                         filterType === t
-                                            ? 'bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
+                                            ? 'is-active bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
                                             : 'bg-transparent text-[#737373] hover:text-[#FFFFFF]'
                                     }`}
                                 >
@@ -505,7 +505,7 @@ export const InstanceFleetView: React.FC = () => {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Filter servers, bots, nodes..."
-                            className="w-56 text-xs bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] focus:border-[#FFFFFF] rounded-md px-3.5 py-1.5 text-[#FFFFFF] placeholder-[#525252] font-mono outline-none transition-colors"
+                            className="gta-fleet-search w-56 text-xs bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] focus:border-[#FFFFFF] rounded-md px-3.5 py-1.5 text-[#FFFFFF] placeholder-[#525252] font-mono outline-none transition-colors"
                         />
                     </div>
                 </div>
@@ -597,7 +597,7 @@ export const InstanceFleetView: React.FC = () => {
                         <table className="w-full text-left text-xs text-[#F3F4F6] border-collapse min-w-[940px]">
                             <thead className="bg-[#050505] border-b border-[#141414] text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280]">
                                 <tr>
-                                    <th className="py-2.5 px-3 sm:px-4 w-20">Server ID</th>
+                                    <th className="py-2.5 px-3 sm:px-4 w-20 whitespace-nowrap">Server ID</th>
                                     <th className="py-2.5 px-3 sm:px-4">Server Name</th>
                                     <th className="py-2.5 px-3 w-28">Status</th>
                                     <th className="py-2.5 px-3">Host Node</th>
@@ -644,7 +644,7 @@ export const InstanceFleetView: React.FC = () => {
                     </div>
 
                     {/* Pagination / Fleet Count Footer */}
-                    <div className="bg-[#050505] border-t border-[#141414] px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="gta-fleet-footer bg-[#050505] border-t border-[#141414] px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div className="text-xs font-mono text-[#737373]">
                             Showing{' '}
                             <span className="text-[#FFFFFF] font-semibold">
