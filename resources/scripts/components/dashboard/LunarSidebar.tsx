@@ -647,7 +647,7 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                         tabIndex={0}
                         aria-label="Votion One / Lunar Cloud Home"
                     >
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence exitBeforeEnter>
                             {brandSlide === 'votion' ? (
                                 <motion.div
                                     key="votion"
