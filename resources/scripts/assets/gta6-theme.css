@@ -655,20 +655,20 @@ html[data-theme="gta6"] .gta-fleet-footer {
 }
 
 /* 13. Server Console & Subpages Vice City Glass Surfaces */
-html[data-theme="gta6"] aside .sidenav-top-sticky button[title="Back to Servers"] {
+html[data-theme="gta6"] aside .sidenav-top-sticky button[aria-label="Back to Servers"] {
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 9999px !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\].border,
-html[data-theme="gta6"] #main-content .bg-\[\#050505\].border,
-html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta),
+html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta),
+html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta) {
   background: rgba(14, 9, 26, 0.62) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(12px) !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta) {
   background: rgba(10, 6, 20, 0.55) !important;
 }
