@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useUserRole } from '@/plugins/useUserRole';
 import { useHistory, useLocation, useRouteMatch } from 'react-router-dom';
 import { ServerContext } from '@/state/server';
@@ -510,6 +510,14 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [essentialsOpen, setEssentialsOpen] = useState(true);
+    const [brandSlide, setBrandSlide] = useState<'votion' | 'lunar'>('votion');
+
+    useEffect(() => {
+        const timer = window.setInterval(() => {
+            setBrandSlide((prev) => (prev === 'votion' ? 'lunar' : 'votion'));
+        }, 3600);
+        return () => window.clearInterval(timer);
+    }, []);
 
     const onNavigate = (path: string) => {
         history.push(path);
@@ -632,19 +640,62 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
             <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden hide-scrollbar">
                 {/* GTA VI Sidebar Brand Header (hidden in Light/Dark via CSS) */}
                 {!isCollapsed && (
-                    <div className="gta-sidebar-brand">
-                        <div className="gta-v-badge" onClick={() => onNavigate('/')} role="button" tabIndex={0} aria-label="Votion One Home">
-                            <svg className="w-[30px] h-[36px]" viewBox="0 0 32 38" fill="none">
-                                <polygon
-                                    points="3,3 10.5,3 16,25 21.5,3 29,3 19.5,35 12.5,35"
-                                    stroke="#ff4fa3"
-                                    strokeWidth="1.75"
-                                    strokeLinejoin="round"
-                                    fill="rgba(255, 79, 163, 0.05)"
-                                />
-                            </svg>
-                        </div>
-                        <div className="gta-brand-sub">VOTION ONE™ PLATFORM</div>
+                    <div
+                        className="gta-sidebar-brand"
+                        onClick={() => onNavigate('/')}
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Votion One / Lunar Cloud Home"
+                    >
+                        <AnimatePresence mode="wait">
+                            {brandSlide === 'votion' ? (
+                                <motion.div
+                                    key="votion"
+                                    initial={{ opacity: 0, y: 8, scale: 0.94, filter: 'blur(4px)' }}
+                                    animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                                    exit={{ opacity: 0, y: -8, scale: 0.94, filter: 'blur(4px)' }}
+                                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                    className="flex flex-col items-center gap-2 cursor-pointer"
+                                >
+                                    <div className="gta-v-badge">
+                                        <svg className="w-[30px] h-[36px]" viewBox="0 0 32 38" fill="none">
+                                            <polygon
+                                                points="3,3 10.5,3 16,25 21.5,3 29,3 19.5,35 12.5,35"
+                                                stroke="#ff4fa3"
+                                                strokeWidth="1.75"
+                                                strokeLinejoin="round"
+                                                fill="rgba(255, 79, 163, 0.05)"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <div className="gta-brand-sub">VOTION ONE™ PLATFORM</div>
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="lunar"
+                                    initial={{ opacity: 0, y: 8, scale: 0.94, filter: 'blur(4px)' }}
+                                    animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                                    exit={{ opacity: 0, y: -8, scale: 0.94, filter: 'blur(4px)' }}
+                                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                    className="flex flex-col items-center gap-2 cursor-pointer"
+                                >
+                                    <div className="gta-v-badge">
+                                        <svg className="w-[34px] h-[36px]" viewBox="0 0 36 36" fill="none">
+                                            <path
+                                                d="M25.5 22.8A11.5 11.5 0 0 1 13.2 10.5a11.5 11.5 0 0 1 1.7-6A12 12 0 1 0 31.5 21.1a11.5 11.5 0 0 1-6 1.7Z"
+                                                stroke="#ff4fa3"
+                                                strokeWidth="1.75"
+                                                strokeLinejoin="round"
+                                                fill="rgba(255, 79, 163, 0.05)"
+                                            />
+                                            <circle cx="24" cy="9" r="1.2" fill="#a855f7" />
+                                            <circle cx="28.5" cy="13.5" r="0.9" fill="#ff4fa3" />
+                                        </svg>
+                                    </div>
+                                    <div className="gta-brand-sub">LUNAR CLOUD™</div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                 )}
 
