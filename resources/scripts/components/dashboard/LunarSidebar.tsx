@@ -626,9 +626,13 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                         )
                     ) : !isCollapsed ? (
                         <div
-                            className="flex flex-1 items-center justify-between bg-[#f4f5f5] dark:bg-[#0a0a0a] border border-[#dedfdf] dark:border-[#262626] rounded h-[30px] px-2.5 cursor-pointer relative"
+                            className="gta-search-pill flex flex-1 items-center justify-between bg-[#f4f5f5] dark:bg-[#0a0a0a] border border-[#dedfdf] dark:border-[#262626] rounded h-[30px] px-2.5 cursor-pointer relative"
                             onClick={() => onOpenCmd?.(searchQuery)}
                         >
+                            <svg className="gta-search-icon w-3.5 h-3.5 shrink-0 mr-2 text-[#938aad]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
                             <input
                                 type="text"
                                 placeholder="Navigate to..."
@@ -662,7 +666,7 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                     <button
                         type="button"
                         onClick={() => setIsCollapsed(!isCollapsed)}
-                        className="collapsed-sidebar-control hidden md:flex w-[30px] h-[30px] shrink-0 items-center justify-center text-[#1a1a1a] dark:text-white rounded hover:bg-[#f4f5f5] dark:hover:bg-[#161616] transition-colors cursor-pointer"
+                        className="gta-collapse-btn collapsed-sidebar-control hidden md:flex w-[30px] h-[30px] shrink-0 items-center justify-center text-[#1a1a1a] dark:text-white rounded hover:bg-[#f4f5f5] dark:hover:bg-[#161616] transition-colors cursor-pointer"
                         title={isCollapsed ? 'Expand Menu' : 'Collapse Menu'}
                         aria-label={isCollapsed ? 'Expand navigation sidebar' : 'Collapse navigation sidebar'}
                     >
@@ -741,7 +745,7 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                                 setEssentialsOpen((prev) => !prev);
                                             }
                                         }}
-                                        className="sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white transition-colors select-none"
+                                        className="gta-essentials-trigger sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white transition-colors select-none"
                                         title="Essentials"
                                         role="button"
                                         tabIndex={0}

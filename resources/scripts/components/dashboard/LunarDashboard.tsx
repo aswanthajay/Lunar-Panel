@@ -219,12 +219,12 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
             : 0;
 
     return (
-        <div className='bg-[#050505] hover:bg-[#0A0A0A] p-5 rounded-xl border border-[#1F1F1F] hover:border-[#383838] transition-all duration-150 flex flex-col justify-between group relative shadow-lg w-full'>
+        <div className='gta-server-card bg-[#050505] hover:bg-[#0A0A0A] p-5 rounded-xl border border-[#1F1F1F] hover:border-[#383838] transition-all duration-150 flex flex-col justify-between group relative shadow-lg w-full'>
             <div>
                 {/* Header: Title & Accurate Status Box */}
                 <div className='flex items-start justify-between gap-3 mb-3'>
                     <div className='min-w-0 flex-1'>
-                        <h3 className='text-base font-sans font-semibold text-white truncate m-0 tracking-tight'>
+                        <h3 className='gta-server-title text-base font-sans font-semibold text-white truncate m-0 tracking-tight'>
                             {server.name}
                         </h3>
                         <div className='flex items-center gap-2 mt-1'>
@@ -244,7 +244,7 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
                 {host && (
                     <div className='mb-4'>
                         <CopyOnClick text={`${host}:${port}`}>
-                            <div className='inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#383838] font-mono text-xs text-white cursor-pointer transition-all duration-100 active:scale-95'>
+                            <div className='gta-endpoint-pill inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#383838] font-mono text-xs text-white cursor-pointer transition-all duration-100 active:scale-95'>
                                 <span>
                                     {host}:{port}
                                 </span>
@@ -272,7 +272,7 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
                         <span className='text-[10px] font-semibold text-[#6B7280] uppercase tracking-wider block'>
                             CPU {stats?.status === 'running' ? 'Load' : 'Limit'}
                         </span>
-                        <span className='text-sm font-bold text-white mt-0.5 block truncate'>
+                        <span className='gta-card-metric text-sm font-bold text-white mt-0.5 block truncate'>
                             {isTelemetryAwaiting ? (
                                 <span className='text-[#A0A0A0] font-normal animate-pulse inline-flex items-center gap-1'>
                                     <span>--</span>
@@ -300,7 +300,7 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
                         <span className='text-[10px] font-semibold text-[#6B7280] uppercase tracking-wider block'>
                             Memory
                         </span>
-                        <span className='text-sm font-bold text-white mt-0.5 block truncate'>
+                        <span className='gta-card-metric text-sm font-bold text-white mt-0.5 block truncate'>
                             {isTelemetryAwaiting ? (
                                 <span className='text-[#A0A0A0] font-normal animate-pulse inline-flex items-center gap-1'>
                                     <span>--</span>
@@ -324,7 +324,7 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
                         <span className='text-[10px] font-semibold text-[#6B7280] uppercase tracking-wider block'>
                             Storage
                         </span>
-                        <span className='text-sm font-bold text-white mt-0.5 block truncate'>
+                        <span className='gta-card-metric text-sm font-bold text-white mt-0.5 block truncate'>
                             {isTelemetryAwaiting && (!stats || stats.diskUsageInBytes === 0) ? (
                                 <span className='text-[#A0A0A0] font-normal animate-pulse inline-flex items-center gap-1'>
                                     <span>--</span>
@@ -384,7 +384,7 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
                     <button
                         type='button'
                         onClick={() => onOpenDetails(server)}
-                        className='px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all duration-150 inline-flex items-center justify-center whitespace-nowrap shrink-0 bg-[#0A0A0A] text-[#EDEDED] hover:text-white border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838]'
+                        className='gta-details-btn px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all duration-150 inline-flex items-center justify-center whitespace-nowrap shrink-0 bg-[#0A0A0A] text-[#EDEDED] hover:text-white border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838]'
                     >
                         Details
                     </button>
@@ -399,7 +399,7 @@ const LunarServerCard: React.FC<ServerCardProps> = ({ server, currentStatus, onO
                             setCachedServer(server);
                             history.push(`/server/${server.id}`);
                         }}
-                        className='px-3 py-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#EAEAEA] text-[#0A0A0A] text-xs font-semibold transition-all cursor-pointer border border-[#E5E5E5] shadow-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-[0.98]'
+                        className='gta-pill-cta px-3 py-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#EAEAEA] text-[#0A0A0A] text-xs font-semibold transition-all cursor-pointer border border-[#E5E5E5] shadow-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-[0.98]'
                     >
                         <span>Console</span>
                         <svg
@@ -1034,15 +1034,15 @@ export default ({ servers, onPageSelect }: Props) => {
                                 </div>
 
                                 {/* Stat 2: Allocated CPU */}
-                                <div className='p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
+                                <div className='gta-overview-kpi-card p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
                                     <div>
                                         <span className='text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block'>
                                             Allocated CPU
                                         </span>
-                                        <div className='text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
-                                            <span className='truncate'>{allocatedCoresFormatted} Cores</span>
-                                            <span className='text-xs font-normal text-[#71717A] shrink-0'>
-                                                allocated
+                                        <div className='gta-kpi-number text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
+                                            <span className='truncate'>{allocatedCoresFormatted}</span>
+                                            <span className='gta-kpi-unit text-xs font-normal text-[#71717A] shrink-0'>
+                                                Cores allocated
                                             </span>
                                         </div>
                                     </div>
@@ -1062,16 +1062,16 @@ export default ({ servers, onPageSelect }: Props) => {
                                 </div>
 
                                 {/* Stat 3: Committed RAM */}
-                                <div className='p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
+                                <div className='gta-overview-kpi-card p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
                                     <div>
                                         <span className='text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block'>
                                             Committed RAM
                                         </span>
-                                        <div className='text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
+                                        <div className='gta-kpi-number text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
                                             <span className='truncate'>
-                                                {usedRamGbFormatted} / {maxRamGb.toLocaleString()}
+                                                {usedRamGbFormatted}
                                             </span>
-                                            <span className='text-xs font-normal text-[#71717A] shrink-0'>GB</span>
+                                            <span className='gta-kpi-unit text-xs font-normal text-[#71717A] shrink-0'>/ {maxRamGb.toLocaleString()} GB</span>
                                         </div>
                                     </div>
                                     <div className='mt-3.5'>
@@ -1091,16 +1091,16 @@ export default ({ servers, onPageSelect }: Props) => {
                                 </div>
 
                                 {/* Stat 4: Storage Pool */}
-                                <div className='p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
+                                <div className='gta-overview-kpi-card p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
                                     <div>
                                         <span className='text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block'>
                                             Storage Pool
                                         </span>
-                                        <div className='text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
+                                        <div className='gta-kpi-number text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
                                             <span className='truncate'>
-                                                {usedDiskGbFormatted} / {maxDiskGbFormatted}
+                                                {usedDiskGbFormatted}
                                             </span>
-                                            <span className='text-xs font-normal text-[#71717A] shrink-0'>GB</span>
+                                            <span className='gta-kpi-unit text-xs font-normal text-[#71717A] shrink-0'>/ {maxDiskGbFormatted} GB</span>
                                         </div>
                                     </div>
                                     <div className='mt-3.5'>
@@ -1145,13 +1145,13 @@ export default ({ servers, onPageSelect }: Props) => {
 
                                 <div className='flex items-center gap-3'>
                                     {/* Segmented View Switcher: Card Grid vs. Compact Data Table */}
-                                    <div className='h-[32px] box-border flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg'>
+                                    <div className='gta-view-switcher h-[32px] box-border flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg'>
                                         <button
                                             type='button'
                                             onClick={() => setViewMode('grid')}
-                                            className={`h-full px-2.5 rounded-md text-xs font-mono inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                                            className={`gta-view-btn h-full px-2.5 rounded-md text-xs font-mono inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                                                 viewMode === 'grid'
-                                                    ? 'bg-[#1F1F1F] text-white font-medium shadow-sm'
+                                                    ? 'is-active bg-[#1F1F1F] text-white font-medium shadow-sm'
                                                     : 'text-[#A0A0A0] hover:text-white bg-transparent border-none'
                                             }`}
                                             title='Card Grid View'
@@ -1173,9 +1173,9 @@ export default ({ servers, onPageSelect }: Props) => {
                                         <button
                                             type='button'
                                             onClick={() => setViewMode('table')}
-                                            className={`h-full px-2.5 rounded-md text-xs font-mono inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                                            className={`gta-view-btn h-full px-2.5 rounded-md text-xs font-mono inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                                                 viewMode === 'table'
-                                                    ? 'bg-[#1F1F1F] text-white font-medium shadow-sm'
+                                                    ? 'is-active bg-[#1F1F1F] text-white font-medium shadow-sm'
                                                     : 'text-[#A0A0A0] hover:text-white bg-transparent border-none'
                                             }`}
                                             title='Compact Data Table View'
@@ -1214,7 +1214,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                     No instances or bots deployed or matching search.
                                 </div>
                             ) : viewMode === 'grid' ? (
-                                <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                                <div className='gta-server-grid grid grid-cols-1 md:grid-cols-2 gap-4'>
                                     {filteredServers.map((server) => (
                                         <LunarServerCard
                                             key={server.id}
@@ -1441,7 +1441,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className='flex items-center justify-between p-2.5 rounded-lg bg-[#080808] border border-[#1F1F1F] hover:border-[#2D2D2D] transition-colors'>
+                                    <div className='gta-aside-ticket-pill flex items-center justify-between p-2.5 rounded-lg bg-[#080808] border border-[#1F1F1F] hover:border-[#2D2D2D] transition-colors'>
                                         <div className='flex items-center gap-2'>
                                             <span className='w-2 h-2 rounded-full bg-emerald-500 shrink-0' />
                                             <span className='text-xs font-sans font-medium text-white'>
@@ -2018,7 +2018,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className='flex items-center justify-between p-2.5 rounded-lg bg-[#080808] border border-[#1F1F1F] hover:border-[#2D2D2D] transition-colors'>
+                                    <div className='gta-aside-ticket-pill flex items-center justify-between p-2.5 rounded-lg bg-[#080808] border border-[#1F1F1F] hover:border-[#2D2D2D] transition-colors'>
                                         <div className='flex items-center gap-2'>
                                             <span className='w-2 h-2 rounded-full bg-emerald-500 shrink-0' />
                                             <span className='text-xs font-sans font-medium text-white'>
@@ -2098,7 +2098,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                                 </button>
                                             </div>
                                         ) : (
-                                            <div className='mt-2.5 rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] px-3 py-2 text-[11px] text-[#A0A0A0] leading-relaxed font-sans flex items-center gap-2'>
+                                            <div className='gta-aside-status-box mt-2.5 rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] px-3 py-2 text-[11px] text-[#A0A0A0] leading-relaxed font-sans flex items-center gap-2'>
                                                 <svg
                                                     className='w-3.5 h-3.5 text-emerald-500 shrink-0'
                                                     fill='none'

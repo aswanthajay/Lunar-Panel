@@ -297,6 +297,16 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
 
             {/* RIGHT: Alert Rules, Notifications, Tasks, Downloads, Upgrade, User Profile */}
             <div className="header-right flex items-center gap-1.5 sm:gap-2.5 relative">
+                {rootAdmin && (
+                    <button
+                        type="button"
+                        onClick={toggleRole}
+                        className="gta-role-right hidden px-2.5 py-1 text-[12px] font-medium items-center gap-1.5 transition-colors cursor-pointer bg-transparent border-none text-[#e2ddf0] hover:text-white"
+                        title={isAdmin ? 'Switch to client workspace' : 'Switch to administrator workspace'}
+                    >
+                        <span>{isAdmin ? 'Switch to Client View' : 'Switch to Admin View'}</span>
+                    </button>
+                )}
 
                 {/* NOTIFICATION BELL */}
                 <div className="header-notification-wrap relative" ref={notifRef}>
