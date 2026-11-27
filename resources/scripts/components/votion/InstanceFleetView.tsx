@@ -511,12 +511,12 @@ export const InstanceFleetView: React.FC = () => {
                 </div>
 
                 {/* Fleet Overview Micro-Bento */}
-                <div className="grid grid-cols-2 md:grid-cols-4 bg-[#000000] border border-[#1F1F1F] rounded-lg mb-6 divide-y md:divide-y-0 md:divide-x divide-[#141414] overflow-hidden">
-                    <div className="p-4 sm:p-5">
+                <div className="gta-kpi-grid grid grid-cols-2 md:grid-cols-4 bg-[#000000] border border-[#1F1F1F] rounded-lg mb-6 divide-y md:divide-y-0 md:divide-x divide-[#141414] overflow-hidden">
+                    <div className="gta-kpi-cell p-4 sm:p-5">
                         <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
                             Total Instances
                         </span>
-                        <div className="text-2xl font-mono font-medium text-[#FFFFFF] mt-1">
+                        <div className="gta-kpi-number text-2xl font-mono font-medium text-[#FFFFFF] mt-1">
                             {!servers && !fleetStats ? (
                                 <Skeleton height={28} width={50} rounded="sm" className="my-0.5" />
                             ) : (
@@ -528,22 +528,22 @@ export const InstanceFleetView: React.FC = () => {
                         </span>
                     </div>
 
-                    <div className="p-4 sm:p-5">
+                    <div className="gta-kpi-cell p-4 sm:p-5">
                         <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
                             Active Fleet
                         </span>
-                        <div className={`text-2xl font-mono font-medium mt-1 flex items-center gap-2 ${
+                        <div className={`gta-kpi-number text-2xl font-mono font-medium mt-1 flex items-center gap-2 ${
                             telemetry.runningCount > 0 ? 'text-[#10B981]' : 'text-[#A0A0A0]'
                         }`}>
                             {!servers && !fleetStats ? (
                                 <Skeleton height={28} width={70} rounded="sm" className="my-0.5" />
                             ) : (
                                 <>
-                                    <span className={`w-2 h-2 rounded-full ${
+                                    <span className={`gta-hide-dot w-2 h-2 rounded-full ${
                                         telemetry.runningCount > 0 ? 'bg-[#10B981] animate-pulse' : 'bg-[#525252]'
                                     }`} />
                                     {telemetry.runningCount}{' '}
-                                    <span className="text-xs font-normal text-[#737373]">online</span>
+                                    <span className="gta-kpi-unit text-xs font-normal text-[#737373]">online</span>
                                 </>
                             )}
                         </div>
@@ -552,17 +552,17 @@ export const InstanceFleetView: React.FC = () => {
                         </span>
                     </div>
 
-                    <div className="p-4 sm:p-5">
+                    <div className="gta-kpi-cell p-4 sm:p-5">
                         <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
                             Committed RAM
                         </span>
-                        <div className="text-2xl font-mono font-medium text-[#FFFFFF] mt-1 flex items-baseline gap-1.5">
+                        <div className="gta-kpi-number text-2xl font-mono font-medium text-[#FFFFFF] mt-1 flex items-baseline gap-1.5">
                             {!servers && !fleetStats ? (
                                 <Skeleton height={28} width={65} rounded="sm" className="my-0.5" />
                             ) : (
                                 <>
                                     <span>{(telemetry.totalMemory / 1024).toFixed(1)}</span>
-                                    <span className="text-xs font-normal text-[#737373]">GB</span>
+                                    <span className="gta-kpi-unit text-xs font-normal text-[#737373]">GB</span>
                                 </>
                             )}
                         </div>
@@ -571,17 +571,17 @@ export const InstanceFleetView: React.FC = () => {
                         </span>
                     </div>
 
-                    <div className="p-4 sm:p-5">
+                    <div className="gta-kpi-cell p-4 sm:p-5">
                         <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
                             Allocated CPU
                         </span>
-                        <div className="text-2xl font-mono font-medium text-[#FFFFFF] mt-1 flex items-baseline gap-1.5">
+                        <div className="gta-kpi-number text-2xl font-mono font-medium text-[#FFFFFF] mt-1 flex items-baseline gap-1.5">
                             {!servers && !fleetStats ? (
                                 <Skeleton height={28} width={60} rounded="sm" className="my-0.5" />
                             ) : (
                                 <>
                                     <span>{allocatedCoresFormatted}</span>
-                                    <span className="text-xs font-normal text-[#737373]">Cores</span>
+                                    <span className="gta-kpi-unit text-xs font-normal text-[#737373]">Cores</span>
                                 </>
                             )}
                         </div>
@@ -592,7 +592,7 @@ export const InstanceFleetView: React.FC = () => {
                 </div>
 
                 {/* Main Table View */}
-                <div className="bg-[#000000] border border-[#1F1F1F] rounded-lg shadow-2xl overflow-hidden">
+                <div className="gta-fleet-table-wrap bg-[#000000] border border-[#1F1F1F] rounded-lg shadow-2xl overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs text-[#F3F4F6] border-collapse min-w-[940px]">
                             <thead className="bg-[#050505] border-b border-[#141414] text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280]">

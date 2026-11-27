@@ -336,7 +336,7 @@ const ServerNavigationItems = ({
                             onClick={() => onNavigate(item.path)}
                             className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
                                 active
-                                    ? 'bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#1a1a1a] dark:border-white pl-[13px]'
+                                    ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#1a1a1a] dark:border-white pl-[13px]'
                                     : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                             }`}
                             title={item.name}
@@ -564,6 +564,16 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
             aria-label="Main Navigation"
         >
             <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden hide-scrollbar">
+                {/* GTA VI Sidebar Brand Header (hidden in Light/Dark via CSS) */}
+                {!isCollapsed && (
+                    <div className="gta-sidebar-brand">
+                        <div className="gta-v-badge" onClick={() => onNavigate('/')} role="button" tabIndex={0}>
+                            V
+                        </div>
+                        <div className="gta-brand-sub">VOTION ONE™ PLATFORM</div>
+                    </div>
+                )}
+
                 {/* Top Search & Toggle Sticky Header */}
                 <div className={`sidenav-top-sticky flex items-center justify-between gap-1 w-full p-[14px] ${isCollapsed ? 'flex-col gap-2' : ''}`}>
                     {isServerView ? (
@@ -698,7 +708,7 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                             onClick={() => onNavigate(activeNavItems[0].path)}
                                             className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors relative ${
                                                 active
-                                                    ? 'bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white'
+                                                    ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white'
                                                     : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                                             }`}
                                             title={activeNavItems[0].title}
@@ -795,7 +805,7 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                             onClick={() => onNavigate(item.path)}
                                             className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors relative ${
                                                 active
-                                                    ? 'bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white'
+                                                    ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white'
                                                     : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                                             }`}
                                             title={item.title}

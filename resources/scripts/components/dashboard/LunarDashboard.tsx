@@ -948,7 +948,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                 history.push('/instances');
                             }
                         }}
-                        className='px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all duration-150 inline-flex items-center justify-center gap-1.5 bg-[#0A0A0A] text-[#EDEDED] border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838] shadow-sm'
+                        className='gta-pill-cta px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all duration-150 inline-flex items-center justify-center gap-1.5 bg-[#0A0A0A] text-[#EDEDED] border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838] shadow-sm'
                     >
                         <span>
                             {isAdmin && adminDisplayMode === 'map' ? 'View All Instances' : 'View Instances & Bots'}
@@ -994,16 +994,16 @@ export default ({ servers, onPageSelect }: Props) => {
                             </div>
 
                             {/* Discrete telemetry stat cards (1 level of container nesting) */}
-                            <div className='grid grid-cols-2 md:grid-cols-4 gap-3.5'>
+                            <div className='gta-overview-kpi-grid grid grid-cols-2 md:grid-cols-4 gap-3.5'>
                                 {/* Stat 1: Online Instances */}
-                                <div className='p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
+                                <div className='gta-overview-kpi-card p-4 rounded-xl bg-[#080808] border border-[#1F1F1F] flex flex-col justify-between'>
                                     <div>
                                         <span className='text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block'>
                                             Online Instances
                                         </span>
-                                        <div className='text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
-                                            <span className='truncate'>{telemetry.runningCount}</span>
-                                            <span className='text-xs font-normal text-[#71717A] shrink-0'>
+                                        <div className='gta-kpi-number text-lg sm:text-xl font-mono font-bold text-white mt-1.5 tracking-tight flex items-baseline gap-1 whitespace-nowrap overflow-hidden'>
+                                            <span className='gta-mint-num truncate'>{telemetry.runningCount}</span>
+                                            <span className='gta-kpi-unit text-xs font-normal text-[#71717A] shrink-0'>
                                                 / {telemetry.totalInstances} total
                                             </span>
                                         </div>

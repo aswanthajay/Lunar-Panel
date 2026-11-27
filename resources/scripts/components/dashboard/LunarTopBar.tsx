@@ -263,6 +263,19 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                     </span>
                 </button>
 
+                {/* GTA VI Topbar Breadcrumb (hidden in Light/Dark via CSS) */}
+                <div className="gta-topbar-breadcrumb" aria-label="Breadcrumb">
+                    <span>{panelName.toUpperCase()}</span>
+                    <span className="opacity-40 mx-1.5">/</span>
+                    <span>
+                        {window.location.pathname === '/'
+                            ? 'OVERVIEW'
+                            : window.location.pathname.startsWith('/instances')
+                            ? 'ESSENTIALS / ACTIVE GAME SERVERS'
+                            : window.location.pathname.replace(/^\//, '').replace(/\//g, ' / ').toUpperCase()}
+                    </span>
+                </div>
+
                 {/* ADMIN vs CLIENT ROLE SWITCHER */}
                 {rootAdmin && (
                     <button
