@@ -661,14 +661,14 @@ html[data-theme="gta6"] aside .sidenav-top-sticky button[aria-label="Back to Ser
   border-radius: 9999px !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta),
-html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta),
-html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell),
+html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell),
+html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell) {
   background: rgba(14, 9, 26, 0.62) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(12px) !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell) {
   background: rgba(10, 6, 20, 0.55) !important;
 }
