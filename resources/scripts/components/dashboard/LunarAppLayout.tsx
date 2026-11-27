@@ -70,7 +70,20 @@ export default ({ children }: Props) => {
                 </main>
             </div>
 
-            {/* 3. Global Command Palette Modal */}
+            {/* 3. GTA VI Bottom Keyboard Shortcut Bar */}
+            <div className="gta-keycap-bar" aria-hidden="true">
+                <span>
+                    NAVIGATE <span className="gta-keycap-pill">CTRL K</span>
+                </span>
+                <span>
+                    OPEN CONSOLE <span className="gta-keycap-pill">ENTER</span>
+                </span>
+                <span>
+                    BACK <span className="gta-keycap-pill">ESC</span>
+                </span>
+            </div>
+
+            {/* 4. Global Command Palette Modal */}
             <CommandPalette isOpen={isCmdOpen} onClose={() => setIsCmdOpen(false)} />
         </div>
     );

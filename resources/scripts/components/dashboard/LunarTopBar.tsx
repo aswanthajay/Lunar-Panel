@@ -14,6 +14,7 @@ import {
     clearRecentDownloads,
 } from '@/helpers';
 import { bytesToString } from '@/lib/formatters';
+import { ThemeMode, getActiveTheme, applyTheme, subscribeThemeChange } from '@/lib/theme';
 
 interface DownloadTool {
     id: string;
@@ -948,11 +949,14 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                     )}
                 </div>
 
+                {/* THEME SWITCHER (LIGHT / DARK / GTA VI) */}
+                <ThemeQuickSwitcher />
+
                 {/* UPGRADE LINK */}
                 <button
                     type="button"
                     onClick={() => history.push('/billing')}
-                    className="hidden lg:inline-flex items-center h-8 px-2.5 rounded-md border border-transparent hover:border-[#dedfdf] dark:hover:border-[#262626] text-[13px] font-medium text-[#656b6b] dark:text-[#a0a0a0] hover:text-[#1a1a1a] dark:hover:text-white hover:bg-[#f1f1f1] dark:hover:bg-[#161616] transition-all cursor-pointer"
+                    className="gta-upgrade-btn hidden lg:inline-flex items-center h-8 px-2.5 rounded-md border border-transparent hover:border-[#dedfdf] dark:hover:border-[#262626] text-[13px] font-medium text-[#656b6b] dark:text-[#a0a0a0] hover:text-[#1a1a1a] dark:hover:text-white hover:bg-[#f1f1f1] dark:hover:bg-[#161616] transition-all cursor-pointer"
                 >
                     <span>Upgrade</span>
                 </button>
@@ -1103,5 +1107,73 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                 </div>
             </div>
         </header>
+    );
+};
+
+const ThemeQuickSwitcher: React.FC = () => {
+    const [mode, setMode] = useState<ThemeMode>(() => getActiveTheme());
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => subscribeThemeChange(setMode), []);
+
+    useEffect(() => {
+        const onDocClick = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', onDocClick);
+        return () => document.removeEventListener('mousedown', onDocClick);
+    }, []);
+
+    const options: { id: ThemeMode; label: string; dot: string }[] = [
+        { id: 'light', label: 'Light', dot: '#e5e7eb' },
+        { id: 'dark', label: 'Dark', dot: '#262626' },
+        { id: 'gta6', label: 'GTA VI', dot: '#ff4fa3' },
+    ];
+
+    const current = options.find((o) => o.id === mode) || options[1];
+
+    return (
+        <div className="relative" ref={ref}>
+            <button
+                type="button"
+                onClick={() => setOpen((prev) => !prev)}
+                className="h-8 flex items-center gap-1.5 px-2.5 rounded-md border border-[#dedfdf] dark:border-[#262626] bg-[#fbfaf9] dark:bg-[#141414] text-[12px] font-semibold text-[#1a1a1a] dark:text-[#ededed] hover:bg-[#f1f1f1] dark:hover:bg-[#1a1a1a] transition-colors cursor-pointer"
+                title="Switch panel theme"
+                aria-label="Switch panel theme"
+            >
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: current.dot }} />
+                <span className="hidden sm:inline">{current.label}</span>
+            </button>
+
+            {open && (
+                <div className="absolute right-0 top-10 w-40 bg-white dark:bg-[#121212] border border-[#dedfdf] dark:border-[#262626] rounded-lg shadow-xl py-1.5 z-[350] text-xs">
+                    <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#656b6b] dark:text-[#a0a0a0]">
+                        Theme
+                    </div>
+                    {options.map((opt) => (
+                        <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                                applyTheme(opt.id);
+                                setOpen(false);
+                            }}
+                            className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[#f1f1f1] dark:hover:bg-[#1a1a1a] transition-colors cursor-pointer ${
+                                mode === opt.id ? 'font-bold text-[#1a1a1a] dark:text-white' : 'text-[#656b6b] dark:text-[#a0a0a0]'
+                            }`}
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full border border-white/20" style={{ backgroundColor: opt.dot }} />
+                                {opt.label}
+                            </span>
+                            {mode === opt.id && <span className="text-[10px]">Active</span>}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
     );
 };

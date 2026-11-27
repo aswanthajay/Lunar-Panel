@@ -8,10 +8,14 @@ import ConfigureTwoFactorForm from '@/components/dashboard/forms/ConfigureTwoFac
 import ManagePasskeysForm from '@/components/dashboard/forms/ManagePasskeysForm';
 import MessageBox from '@/components/MessageBox';
 import { useLocation, Link } from 'react-router-dom';
+import { ThemeMode, getActiveTheme, applyTheme, subscribeThemeChange } from '@/lib/theme';
 
 export default () => {
     const { state } = useLocation<undefined | { twoFactorRedirect?: boolean }>();
     const user = useStoreState((store: ApplicationStore) => store.user.data);
+
+    const [themeMode, setThemeMode] = useState<ThemeMode>(() => getActiveTheme());
+    React.useEffect(() => subscribeThemeChange(setThemeMode), []);
 
     const [activeSection, setActiveSection] = useState<'profile' | 'password' | 'email' | '2fa' | 'passkeys' | null>(
         state?.twoFactorRedirect ? '2fa' : null
@@ -26,6 +30,51 @@ export default () => {
                     </MessageBox>
                 </div>
             )}
+
+            {/* INTERFACE THEME SELECTOR */}
+            <section className="bg-[#000000] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-[#050505] border-b border-[#141414] px-6 py-4 flex items-center justify-between">
+                    <div>
+                        <h2 className="font-sans text-sm font-semibold text-[#FFFFFF] tracking-tight m-0">
+                            Interface Theme
+                        </h2>
+                        <p className="text-[11px] font-sans text-[#737373] mt-0.5 m-0">
+                            Switch between Light, Dark Obsidian, or GTA VI Vice City Edition
+                        </p>
+                    </div>
+                </div>
+                <div className="p-6">
+                    <div className="appearance-mode-grid" style={{ marginTop: 0 }}>
+                        {[
+                            {
+                                id: 'light' as ThemeMode,
+                                title: 'Carta Light',
+                                desc: 'Editorial warm paper canvas with high-contrast ink.',
+                            },
+                            {
+                                id: 'dark' as ThemeMode,
+                                title: 'Dark Obsidian',
+                                desc: 'Pure matte black Votion One™ dark workspace.',
+                            },
+                            {
+                                id: 'gta6' as ThemeMode,
+                                title: 'GTA VI — Vice City',
+                                desc: 'Midnight-indigo, atmospheric magenta glow, Oswald display & mint telemetry.',
+                            },
+                        ].map((t) => (
+                            <button
+                                key={t.id}
+                                type="button"
+                                onClick={() => applyTheme(t.id)}
+                                className={`appearance-mode-card cursor-pointer ${themeMode === t.id ? 'is-selected' : ''}`}
+                            >
+                                <span className="appearance-mode-card-title">{t.title}</span>
+                                <span className="appearance-mode-card-description">{t.desc}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </section>
 
             {/* BLOCK 1: ACCOUNT CREDENTIALS (Pure Black Bento) */}
             <section className="bg-[#000000] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-sm">
