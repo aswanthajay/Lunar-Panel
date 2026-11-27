@@ -1308,6 +1308,14 @@ export const BillingOperationsView: React.FC = () => {
         setEditingExpiryInvoice(null);
     };
 
+    const escapeHtml = (val: unknown): string =>
+        String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
     const handlePrintReceipt = (invoice: GameServerInvoice) => {
         const receiptWindow = window.open('', '_blank', 'width=700,height=800');
         if (!receiptWindow) return;
@@ -1316,7 +1324,7 @@ export const BillingOperationsView: React.FC = () => {
             <!DOCTYPE html>
             <html>
             <head>
-                <title>Receipt - ${invoice.id}</title>
+                <title>Receipt - ${escapeHtml(invoice.id)}</title>
                 <style>
                     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #111; max-width: 600px; margin: auto; }
                     .header { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 16px; margin-bottom: 24px; }
@@ -1339,16 +1347,16 @@ export const BillingOperationsView: React.FC = () => {
                     </div>
                     <div style="text-align: right;">
                         <h1 class="title">INVOICE RECEIPT</h1>
-                        <p style="margin: 4px 0 0; font-family: monospace; font-size: 14px;">${invoice.id}</p>
+                        <p style="margin: 4px 0 0; font-family: monospace; font-size: 14px;">${escapeHtml(invoice.id)}</p>
                     </div>
                 </div>
 
                 <div class="meta">
-                    <div><strong>Customer:</strong> ${invoice.clientUsername} (${invoice.clientEmail})</div>
-                    <div><strong>Server:</strong> ${invoice.serverName} (${invoice.game})</div>
-                    <div><strong>Node:</strong> ${invoice.nodeName}</div>
-                    <div><strong>Expiry Date:</strong> ${formatDateDisplay(invoice.expiresAt || invoice.dueAt)}</div>
-                    <div><strong>Status:</strong> <span class="status-paid">${invoice.status}</span></div>
+                    <div><strong>Customer:</strong> ${escapeHtml(invoice.clientUsername)} (${escapeHtml(invoice.clientEmail)})</div>
+                    <div><strong>Server:</strong> ${escapeHtml(invoice.serverName)} (${escapeHtml(invoice.game)})</div>
+                    <div><strong>Node:</strong> ${escapeHtml(invoice.nodeName)}</div>
+                    <div><strong>Expiry Date:</strong> ${escapeHtml(formatDateDisplay(invoice.expiresAt || invoice.dueAt))}</div>
+                    <div><strong>Status:</strong> <span class="status-paid">${escapeHtml(invoice.status)}</span></div>
                 </div>
 
                 <table class="table">

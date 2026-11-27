@@ -123,19 +123,31 @@ class BillingController extends ClientApiController
             @mkdir($destinationPath, 0755, true);
         }
 
-        $fileName = 'proof_' . $server->id . '_' . time() . '_' . Str::random(8) . '.' . $screenshotFile->getClientOriginalExtension();
+        $ext = $screenshotFile->extension() ?: 'png';
+        $fileName = 'proof_' . $server->id . '_' . time() . '_' . Str::random(8) . '.' . $ext;
         $screenshotFile->move($destinationPath, $fileName);
         $screenshotPath = '/uploads/proofs/' . $fileName;
 
         $merchantUpi = Setting::where('key', 'billing:upi_id')->value('value') ?: 'votion@upi';
 
-        // Check if server is currently suspended and eligible for 12-hour grace period
+        // Check if server is currently suspended and eligible for a single 12-hour grace period
         $isExistingServer = !is_null($server->created_at);
         $isSuspended = $server->isSuspended();
         $gracePeriodGranted = false;
         $graceExpiresAt = null;
 
-        if ($isExistingServer && $isSuspended && !$isSuspicious) {
+        $hasRecentGraceOrPending = ServerRenewalPayment::query()
+            ->where('server_id', $server->id)
+            ->where(function ($q) {
+                $q->where('status', ServerRenewalPayment::STATUS_PENDING)
+                    ->orWhere(function ($q2) {
+                        $q2->where('grace_period_granted', true)
+                            ->where('created_at', '>=', Carbon::now()->subHours(24));
+                    });
+            })
+            ->exists();
+
+        if ($isExistingServer && $isSuspended && !$isSuspicious && !$hasRecentGraceOrPending) {
             // Grant 12-hour grace period!
             $gracePeriodGranted = true;
             $graceExpiresAt = Carbon::now()->addHours(12);

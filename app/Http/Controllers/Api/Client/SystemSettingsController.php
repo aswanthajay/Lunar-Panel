@@ -26,8 +26,8 @@ class SystemSettingsController extends ClientApiController
     protected function authorizeAdmin(Request $request): void
     {
         $user = $request->user();
-        if (!$user || (!$user->root_admin && !$user->staff)) {
-            throw new AccessDeniedHttpException('Access restricted to system administrators.');
+        if (!$user || (!$user->root_admin && !$user->hasAdminPermission('admin.settings'))) {
+            throw new AccessDeniedHttpException('Access restricted to authorized system administrators.');
         }
     }
 

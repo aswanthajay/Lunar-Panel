@@ -391,6 +391,14 @@ export const ClientBillingView: React.FC = () => {
             });
     };
 
+    const escapeHtml = (val: unknown): string =>
+        String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
     const handlePrintReceipt = (payment: ClientRenewalRecord) => {
         const win = window.open('', '_blank', 'width=650,height=750');
         if (!win) return;
@@ -399,7 +407,7 @@ export const ClientBillingView: React.FC = () => {
             <!DOCTYPE html>
             <html>
             <head>
-                <title>Receipt - RENEW-${payment.id}</title>
+                <title>Receipt - RENEW-${escapeHtml(payment.id)}</title>
                 <style>
                     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #111; max-width: 580px; margin: auto; }
                     .header { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 16px; margin-bottom: 24px; }
@@ -419,14 +427,14 @@ export const ClientBillingView: React.FC = () => {
                     </div>
                     <div style="text-align: right;">
                         <h1 class="title">RENEWAL RECEIPT</h1>
-                        <p style="margin:4px 0 0; font-family:monospace;">UTR: ${payment.utr_number}</p>
+                        <p style="margin:4px 0 0; font-family:monospace;">UTR: ${escapeHtml(payment.utr_number)}</p>
                     </div>
                 </div>
-                <p><strong>Server:</strong> ${payment.server?.name || 'Game Server'}</p>
-                <p><strong>Payer:</strong> ${payment.payer_name || 'Customer'}</p>
-                ${payment.payment_note ? `<p><strong>Payment Note:</strong> <code style="background:#f4f4f5;padding:2px 6px;border-radius:4px;font-family:monospace;">${payment.payment_note}</code></p>` : ''}
-                <p><strong>Date:</strong> ${new Date(payment.created_at).toLocaleString()}</p>
-                <p><strong>Status:</strong> ${payment.status.toUpperCase()}</p>
+                <p><strong>Server:</strong> ${escapeHtml(payment.server?.name || 'Game Server')}</p>
+                <p><strong>Payer:</strong> ${escapeHtml(payment.payer_name || 'Customer')}</p>
+                ${payment.payment_note ? `<p><strong>Payment Note:</strong> <code style="background:#f4f4f5;padding:2px 6px;border-radius:4px;font-family:monospace;">${escapeHtml(payment.payment_note)}</code></p>` : ''}
+                <p><strong>Date:</strong> ${escapeHtml(new Date(payment.created_at).toLocaleString())}</p>
+                <p><strong>Status:</strong> ${escapeHtml(payment.status.toUpperCase())}</p>
 
                 <table class="table">
                     <thead>

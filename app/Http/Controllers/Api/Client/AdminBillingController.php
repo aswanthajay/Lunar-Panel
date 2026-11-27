@@ -95,7 +95,8 @@ class AdminBillingController extends ClientApiController
             $query->where('is_suspicious', true);
         }
 
-        $payments = $query->get();
+        $limit = min(500, max(1, (int) $request->input('limit', 250)));
+        $payments = $query->limit($limit)->get();
 
         return response()->json([
             'success' => true,
