@@ -115,7 +115,7 @@ export const LiveStatsSidebar: React.FC<SidebarProps> = ({ playerStats: propPlay
         <div className="flex flex-col gap-4" style={{ fontFamily: 'var(--font-sans)' }}>
 
             {/* ── Metrics Panel ── */}
-            <div className="border border-[#1F1F1F] rounded-lg bg-[#000000] overflow-hidden">
+            <div className="gta-metrics-panel border border-[#1F1F1F] rounded-lg bg-[#000000] overflow-hidden">
                 <SectionHeader title="Instance Metrics" />
 
                 <div className="px-4 pt-3.5 pb-2">
