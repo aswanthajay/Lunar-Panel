@@ -335,13 +335,20 @@ const ServerNavigationItems = ({
                     <li key={item.name} className="sidenav-item">
                         <div
                             onClick={() => onNavigate(item.path)}
-                            className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
+                            className={`sidenav-link relative cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
                                 active
                                     ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#1a1a1a] dark:border-white pl-[13px]'
                                     : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                             }`}
                             title={item.name}
                         >
+                            {active && (
+                                <motion.span
+                                    layoutId="gta-active-pill"
+                                    className="gta-active-pill"
+                                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                />
+                            )}
                             <div className="sidenav-link-left flex items-center gap-3">
                                 <span className="sidenav-icon w-4 h-4 flex items-center justify-center shrink-0">
                                     {item.icon}
@@ -367,13 +374,20 @@ const ServerNavigationItems = ({
                             <li key={item.name} className="sidenav-item">
                                 <div
                                     onClick={() => onNavigate(item.path)}
-                                    className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
+                                    className={`sidenav-link relative cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
                                         active
-                                            ? 'bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#10B981] dark:border-[#10B981] pl-[13px]'
+                                            ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#10B981] dark:border-[#10B981] pl-[13px]'
                                             : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                                     }`}
                                     title={item.name}
                                 >
+                                    {active && (
+                                        <motion.span
+                                            layoutId="gta-active-pill"
+                                            className="gta-active-pill"
+                                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                        />
+                                    )}
                                     <div className="sidenav-link-left flex items-center gap-3">
                                         <span className="sidenav-icon w-4 h-4 flex items-center justify-center shrink-0 text-emerald-500">
                                             {item.icon}
@@ -401,13 +415,20 @@ const ServerNavigationItems = ({
                             <li key={item.name} className="sidenav-item">
                                 <div
                                     onClick={() => onNavigate(item.path)}
-                                    className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
+                                    className={`sidenav-link relative cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
                                         active
-                                            ? 'bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#10B981] dark:border-[#10B981] pl-[13px]'
+                                            ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#10B981] dark:border-[#10B981] pl-[13px]'
                                             : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                                     }`}
                                     title={item.name}
                                 >
+                                    {active && (
+                                        <motion.span
+                                            layoutId="gta-active-pill"
+                                            className="gta-active-pill"
+                                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                        />
+                                    )}
                                     <div className="sidenav-link-left flex items-center gap-3">
                                         <span className="sidenav-icon w-4 h-4 flex items-center justify-center shrink-0 text-emerald-500">
                                             {item.icon}
@@ -443,13 +464,20 @@ const ServerNavigationItems = ({
                                             onNavigate(item.path);
                                         }
                                     }}
-                                    className={`sidenav-link cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
+                                    className={`sidenav-link relative cursor-pointer px-4 py-2 text-sm font-medium flex items-center justify-between transition-colors ${
                                         active
-                                            ? 'bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#10B981] dark:border-[#10B981] pl-[13px]'
+                                            ? 'is-active bg-[#f1f1f1] dark:bg-[#161616] font-semibold text-[#1a1a1a] dark:text-white border-l-[3px] border-[#10B981] dark:border-[#10B981] pl-[13px]'
                                             : 'text-[#656b6b] dark:text-[#a0a0a0] hover:bg-[#f1f1f1] dark:hover:bg-[#161616] hover:text-[#1a1a1a] dark:hover:text-white'
                                     }`}
                                     title={item.name}
                                 >
+                                    {active && (
+                                        <motion.span
+                                            layoutId="gta-active-pill"
+                                            className="gta-active-pill"
+                                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                        />
+                                    )}
                                     <div className="sidenav-link-left flex items-center gap-3 min-w-0">
                                         <span className="sidenav-icon w-4 h-4 flex items-center justify-center shrink-0 text-emerald-500">
                                             {item.icon}
