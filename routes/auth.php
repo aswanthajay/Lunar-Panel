@@ -55,12 +55,10 @@ Route::middleware(['throttle:authentication'])->group(function () {
     // Forgot password route (recaptcha removed)
     Route::post('/password', [Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])
         ->name('auth.post.forgot-password');
-});
 
-// Password reset routes. This endpoint is hit after going through
-// the forgot password routes to acquire a token (or after an account
-// is created).
-Route::post('/password/reset', Auth\ResetPasswordController::class)->name('auth.reset-password');
+    // Password reset route (throttled to prevent reset token brute-forcing)
+    Route::post('/password/reset', Auth\ResetPasswordController::class)->name('auth.reset-password');
+});
 
 // Remove the guest middleware and apply the authenticated middleware to this endpoint,
 // so it cannot be used unless you're already logged in.

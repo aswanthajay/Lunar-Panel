@@ -29,7 +29,7 @@ class AbandonedNodeDeletionService
         $client = new Client([
             'timeout' => 2.5,
             'connect_timeout' => 2.0,
-            'verify' => false,
+            'verify' => app()->environment('production'),
         ]);
 
         $url = rtrim($node->getConnectionAddress(), '/') . '/api/system';
@@ -358,15 +358,21 @@ class AbandonedNodeDeletionService
     public function revertFromSqlBackup(string $backupFilename): array
     {
         $backupDir = storage_path(self::BACKUP_DIR);
-        // Prevent path traversal
+        // Prevent path traversal and enforce .sql extension
         $safeName = basename($backupFilename);
-        $filePath = $backupDir . DIRECTORY_SEPARATOR . $safeName;
+        if (!str_ends_with(strtolower($safeName), '.sql') || str_contains($safeName, "\0")) {
+            throw new Exception('Invalid backup filename.');
+        }
 
-        if (!File::exists($filePath)) {
+        $filePath = $backupDir . DIRECTORY_SEPARATOR . $safeName;
+        $realBase = realpath($backupDir);
+        $realFile = realpath($filePath);
+
+        if (!$realBase || !$realFile || !str_starts_with($realFile, $realBase . DIRECTORY_SEPARATOR) || !File::exists($realFile)) {
             throw new Exception("Backup file '{$safeName}' does not exist in storage.");
         }
 
-        $sql = File::get($filePath);
+        $sql = File::get($realFile);
         if (empty($sql)) {
             throw new Exception("Backup file '{$safeName}' is empty.");
         }

@@ -459,7 +459,7 @@
                                     <div class="alert alert-{{ $type }} alert-dismissable" role="alert">
                                         <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
                                         <i class="fa fa-info-circle"></i>
-                                        <div>{!! $message !!}</div>
+                                        <div>{{ $message }}</div>
                                     </div>
                                 @endforeach
                             @endforeach

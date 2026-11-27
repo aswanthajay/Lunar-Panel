@@ -117,15 +117,24 @@ class AbandonedNodeController extends Controller
      */
     public function downloadBackup(string $filename): BinaryFileResponse|RedirectResponse
     {
+        $backupDir = storage_path(AbandonedNodeDeletionService::BACKUP_DIR);
         $safeName = basename($filename);
-        $path = storage_path(AbandonedNodeDeletionService::BACKUP_DIR . DIRECTORY_SEPARATOR . $safeName);
+        $path = $backupDir . DIRECTORY_SEPARATOR . $safeName;
+        $realBase = realpath($backupDir);
+        $realPath = realpath($path);
 
-        if (!file_exists($path)) {
+        if (
+            !str_ends_with(strtolower($safeName), '.sql') ||
+            !$realBase ||
+            !$realPath ||
+            !str_starts_with($realPath, $realBase . DIRECTORY_SEPARATOR) ||
+            !file_exists($realPath)
+        ) {
             $this->alert->danger("Backup file '{$safeName}' does not exist.")->flash();
             return redirect()->route('admin.ip-manager');
         }
 
-        return response()->download($path, $safeName, [
+        return response()->download($realPath, $safeName, [
             'Content-Type' => 'application/sql',
         ]);
     }

@@ -18,11 +18,11 @@ Route::get('/locales/locale.json', Base\LocaleController::class)
 // OAuth 2.0 Identity Server Endpoints (RFC 6749, RFC 7009, OIDC UserInfo)
 Route::prefix('/oauth')->group(function () {
     Route::get('/authorize', [OAuth\OAuthServerController::class, 'authorizeRequest'])
-        ->withoutMiddleware([RequireTwoFactorAuthentication::class, 'auth.session'])
+        ->withoutMiddleware(['auth.session'])
         ->name('oauth.authorize');
 
     Route::post('/authorize', [OAuth\OAuthServerController::class, 'approve'])
-        ->withoutMiddleware([RequireTwoFactorAuthentication::class, 'auth.session'])
+        ->withoutMiddleware(['auth.session'])
         ->name('oauth.authorize.post');
 
     Route::match(['GET', 'POST'], '/token', [OAuth\OAuthServerController::class, 'token'])
@@ -41,10 +41,10 @@ Route::prefix('/oauth')->group(function () {
 // Authentik OIDC Compatibility Endpoints (/application/o/*)
 Route::prefix('/application/o')->group(function () {
     Route::get('/authorize', [OAuth\OAuthServerController::class, 'authorizeRequest'])
-        ->withoutMiddleware([RequireTwoFactorAuthentication::class, 'auth.session']);
+        ->withoutMiddleware(['auth.session']);
 
     Route::post('/authorize', [OAuth\OAuthServerController::class, 'approve'])
-        ->withoutMiddleware([RequireTwoFactorAuthentication::class, 'auth.session']);
+        ->withoutMiddleware(['auth.session']);
 
     Route::match(['GET', 'POST'], '/token', [OAuth\OAuthServerController::class, 'token'])
         ->withoutMiddleware([RequireTwoFactorAuthentication::class, VerifyCsrfToken::class, 'auth.session']);

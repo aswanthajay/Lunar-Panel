@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 use Pterodactyl\Http\Controllers\Admin;
 use Pterodactyl\Http\Middleware\Admin\Servers\ServerInstalled;
 
-Route::get('/', [Admin\BaseController::class, 'index'])->name('admin.index');
+Route::get('/', [Admin\BaseController::class, 'index'])
+    ->middleware('admin.permission:admin.overview')
+    ->name('admin.index');
 
 /*
 |--------------------------------------------------------------------------
@@ -14,7 +16,7 @@ Route::get('/', [Admin\BaseController::class, 'index'])->name('admin.index');
 | Endpoint: /admin/api
 |
 */
-Route::group(['prefix' => 'api'], function () {
+Route::group(['prefix' => 'api', 'middleware' => ['admin.permission:admin.api']], function () {
     Route::get('/', [Admin\ApiController::class, 'index'])->name('admin.api.index');
     Route::get('/new', [Admin\ApiController::class, 'create'])->name('admin.api.new');
 
@@ -31,12 +33,12 @@ Route::group(['prefix' => 'api'], function () {
 | Endpoint: /admin/locations
 |
 */
-Route::group(['prefix' => 'locations'], function () {
+Route::group(['prefix' => 'locations', 'middleware' => ['admin.permission:locations.view,locations.manage']], function () {
     Route::get('/', [Admin\LocationController::class, 'index'])->name('admin.locations');
     Route::get('/view/{location:id}', [Admin\LocationController::class, 'view'])->name('admin.locations.view');
 
-    Route::post('/', [Admin\LocationController::class, 'create']);
-    Route::patch('/view/{location:id}', [Admin\LocationController::class, 'update']);
+    Route::post('/', [Admin\LocationController::class, 'create'])->middleware('admin.permission:locations.manage');
+    Route::patch('/view/{location:id}', [Admin\LocationController::class, 'update'])->middleware('admin.permission:locations.manage');
 });
 
 /*
@@ -47,13 +49,13 @@ Route::group(['prefix' => 'locations'], function () {
 | Endpoint: /admin/databases
 |
 */
-Route::group(['prefix' => 'databases'], function () {
+Route::group(['prefix' => 'databases', 'middleware' => ['admin.permission:databases.view,databases.manage']], function () {
     Route::get('/', [Admin\DatabaseController::class, 'index'])->name('admin.databases');
     Route::get('/view/{host:id}', [Admin\DatabaseController::class, 'view'])->name('admin.databases.view');
 
-    Route::post('/', [Admin\DatabaseController::class, 'create']);
-    Route::patch('/view/{host:id}', [Admin\DatabaseController::class, 'update']);
-    Route::delete('/view/{host:id}', [Admin\DatabaseController::class, 'delete']);
+    Route::post('/', [Admin\DatabaseController::class, 'create'])->middleware('admin.permission:databases.manage');
+    Route::patch('/view/{host:id}', [Admin\DatabaseController::class, 'update'])->middleware('admin.permission:databases.manage');
+    Route::delete('/view/{host:id}', [Admin\DatabaseController::class, 'delete'])->middleware('admin.permission:databases.manage');
 });
 
 /*
@@ -64,12 +66,12 @@ Route::group(['prefix' => 'databases'], function () {
 | Endpoint: /admin/subdomains
 |
 */
-Route::group(['prefix' => 'subdomains'], function () {
+Route::group(['prefix' => 'subdomains', 'middleware' => ['admin.permission:subdomains.manage']], function () {
     Route::get('/', [Admin\SubdomainsController::class, 'index'])->name('admin.subdomains');
     Route::post('/accounts', [Admin\SubdomainsController::class, 'storeAccount'])->name('admin.subdomains.accounts.store');
     Route::delete('/accounts/{account}', [Admin\SubdomainsController::class, 'deleteAccount'])->name('admin.subdomains.accounts.delete');
     Route::post('/domains', [Admin\SubdomainsController::class, 'storeDomain'])->name('admin.subdomains.domains.store');
-    Route::match(['get', 'post'], '/domains/{subdomain_domain}/toggle', [Admin\SubdomainsController::class, 'toggleDomain'])->name('admin.subdomains.domains.toggle');
+    Route::post('/domains/{subdomain_domain}/toggle', [Admin\SubdomainsController::class, 'toggleDomain'])->name('admin.subdomains.domains.toggle');
     Route::delete('/domains/{subdomain_domain}', [Admin\SubdomainsController::class, 'deleteDomain'])->name('admin.subdomains.domains.delete');
 });
 
@@ -81,7 +83,7 @@ Route::group(['prefix' => 'subdomains'], function () {
 | Endpoint: /admin/settings
 |
 */
-Route::group(['prefix' => 'settings'], function () {
+Route::group(['prefix' => 'settings', 'middleware' => ['admin.permission:admin.settings']], function () {
     Route::get('/', [Admin\Settings\IndexController::class, 'index'])->name('admin.settings');
     Route::get('/mail', [Admin\Settings\MailController::class, 'index'])->name('admin.settings.mail');
     Route::get('/advanced', [Admin\Settings\AdvancedController::class, 'index'])->name('admin.settings.advanced');
@@ -101,16 +103,16 @@ Route::group(['prefix' => 'settings'], function () {
 | Endpoint: /admin/users
 |
 */
-Route::group(['prefix' => 'users'], function () {
+Route::group(['prefix' => 'users', 'middleware' => ['admin.permission:users.view,users.create,users.edit,users.delete']], function () {
     Route::get('/', [Admin\UserController::class, 'index'])->name('admin.users');
     Route::get('/accounts.json', [Admin\UserController::class, 'json'])->name('admin.users.json');
-    Route::get('/new', [Admin\UserController::class, 'create'])->name('admin.users.new');
+    Route::get('/new', [Admin\UserController::class, 'create'])->name('admin.users.new')->middleware('admin.permission:users.create');
     Route::get('/view/{user:id}', [Admin\UserController::class, 'view'])->name('admin.users.view');
 
-    Route::post('/new', [Admin\UserController::class, 'store']);
+    Route::post('/new', [Admin\UserController::class, 'store'])->middleware('admin.permission:users.create');
 
-    Route::patch('/view/{user:id}', [Admin\UserController::class, 'update']);
-    Route::delete('/view/{user:id}', [Admin\UserController::class, 'delete']);
+    Route::patch('/view/{user:id}', [Admin\UserController::class, 'update'])->middleware('admin.permission:users.edit');
+    Route::delete('/view/{user:id}', [Admin\UserController::class, 'delete'])->middleware('admin.permission:users.delete');
 });
 
 /*
@@ -121,9 +123,9 @@ Route::group(['prefix' => 'users'], function () {
 | Endpoint: /admin/servers
 |
 */
-Route::group(['prefix' => 'servers'], function () {
+Route::group(['prefix' => 'servers', 'middleware' => ['admin.permission:servers.view,servers.view_details,servers.manage,servers.create,servers.edit_build,servers.edit_startup,servers.database,servers.delete']], function () {
     Route::get('/', [Admin\Servers\ServerController::class, 'index'])->name('admin.servers');
-    Route::get('/new', [Admin\Servers\CreateServerController::class, 'index'])->name('admin.servers.new');
+    Route::get('/new', [Admin\Servers\CreateServerController::class, 'index'])->name('admin.servers.new')->middleware('admin.permission:servers.create');
     Route::get('/view/{server:id}', [Admin\Servers\ServerViewController::class, 'index'])->name('admin.servers.view');
 
     Route::group(['middleware' => [ServerInstalled::class]], function () {
@@ -137,23 +139,23 @@ Route::group(['prefix' => 'servers'], function () {
     Route::get('/view/{server:id}/manage', [Admin\Servers\ServerViewController::class, 'manage'])->name('admin.servers.view.manage');
     Route::get('/view/{server:id}/delete', [Admin\Servers\ServerViewController::class, 'delete'])->name('admin.servers.view.delete');
 
-    Route::post('/new', [Admin\Servers\CreateServerController::class, 'store']);
-    Route::post('/view/{server:id}/build', [Admin\ServersController::class, 'updateBuild']);
-    Route::post('/view/{server:id}/startup', [Admin\ServersController::class, 'saveStartup']);
-    Route::post('/view/{server:id}/database', [Admin\ServersController::class, 'newDatabase']);
-    Route::post('/view/{server:id}/mounts', [Admin\ServersController::class, 'addMount'])->name('admin.servers.view.mounts.store');
-    Route::post('/view/{server:id}/manage/toggle', [Admin\ServersController::class, 'toggleInstall'])->name('admin.servers.view.manage.toggle');
-    Route::post('/view/{server:id}/manage/suspension', [Admin\ServersController::class, 'manageSuspension'])->name('admin.servers.view.manage.suspension');
-    Route::post('/view/{server:id}/manage/reinstall', [Admin\ServersController::class, 'reinstallServer'])->name('admin.servers.view.manage.reinstall');
-    Route::post('/view/{server:id}/manage/transfer', [Admin\Servers\ServerTransferController::class, 'transfer'])->name('admin.servers.view.manage.transfer');
-    Route::post('/view/{server:id}/delete', [Admin\ServersController::class, 'delete']);
+    Route::post('/new', [Admin\Servers\CreateServerController::class, 'store'])->middleware('admin.permission:servers.create');
+    Route::post('/view/{server:id}/build', [Admin\ServersController::class, 'updateBuild'])->middleware('admin.permission:servers.edit_build');
+    Route::post('/view/{server:id}/startup', [Admin\ServersController::class, 'saveStartup'])->middleware('admin.permission:servers.edit_startup');
+    Route::post('/view/{server:id}/database', [Admin\ServersController::class, 'newDatabase'])->middleware('admin.permission:servers.database');
+    Route::post('/view/{server:id}/mounts', [Admin\ServersController::class, 'addMount'])->name('admin.servers.view.mounts.store')->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/manage/toggle', [Admin\ServersController::class, 'toggleInstall'])->name('admin.servers.view.manage.toggle')->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/manage/suspension', [Admin\ServersController::class, 'manageSuspension'])->name('admin.servers.view.manage.suspension')->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/manage/reinstall', [Admin\ServersController::class, 'reinstallServer'])->name('admin.servers.view.manage.reinstall')->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/manage/transfer', [Admin\Servers\ServerTransferController::class, 'transfer'])->name('admin.servers.view.manage.transfer')->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/delete', [Admin\ServersController::class, 'delete'])->middleware('admin.permission:servers.delete');
 
-    Route::patch('/view/{server:id}/details', [Admin\ServersController::class, 'setDetails']);
-    Route::patch('/view/{server:id}/database', [Admin\ServersController::class, 'resetDatabasePassword']);
+    Route::patch('/view/{server:id}/details', [Admin\ServersController::class, 'setDetails'])->middleware('admin.permission:servers.manage');
+    Route::patch('/view/{server:id}/database', [Admin\ServersController::class, 'resetDatabasePassword'])->middleware('admin.permission:servers.database');
 
-    Route::delete('/view/{server:id}/database/{database:id}/delete', [Admin\ServersController::class, 'deleteDatabase'])->name('admin.servers.view.database.delete');
+    Route::delete('/view/{server:id}/database/{database:id}/delete', [Admin\ServersController::class, 'deleteDatabase'])->name('admin.servers.view.database.delete')->middleware('admin.permission:servers.database');
     Route::delete('/view/{server:id}/mounts/{mount:id}', [Admin\ServersController::class, 'deleteMount'])
-        ->name('admin.servers.view.mounts.delete');
+        ->name('admin.servers.view.mounts.delete')->middleware('admin.permission:servers.manage');
 });
 
 /*
@@ -164,9 +166,9 @@ Route::group(['prefix' => 'servers'], function () {
 | Endpoint: /admin/nodes
 |
 */
-Route::group(['prefix' => 'nodes'], function () {
+Route::group(['prefix' => 'nodes', 'middleware' => ['admin.permission:nodes.view,nodes.create,nodes.edit,nodes.delete,allocations.manage']], function () {
     Route::get('/', [Admin\Nodes\NodeController::class, 'index'])->name('admin.nodes');
-    Route::get('/new', [Admin\NodesController::class, 'create'])->name('admin.nodes.new');
+    Route::get('/new', [Admin\NodesController::class, 'create'])->name('admin.nodes.new')->middleware('admin.permission:nodes.create');
     Route::get('/view/{node:id}', [Admin\Nodes\NodeViewController::class, 'index'])->name('admin.nodes.view');
     Route::get('/view/{node:id}/settings', [Admin\Nodes\NodeViewController::class, 'settings'])->name('admin.nodes.view.settings');
     Route::get('/view/{node:id}/configuration', [Admin\Nodes\NodeViewController::class, 'configuration'])->name('admin.nodes.view.configuration');
@@ -174,17 +176,17 @@ Route::group(['prefix' => 'nodes'], function () {
     Route::get('/view/{node:id}/servers', [Admin\Nodes\NodeViewController::class, 'servers'])->name('admin.nodes.view.servers');
     Route::get('/view/{node:id}/system-information', Admin\Nodes\SystemInformationController::class);
 
-    Route::post('/new', [Admin\NodesController::class, 'store']);
-    Route::post('/view/{node:id}/allocation', [Admin\NodesController::class, 'createAllocation']);
-    Route::post('/view/{node:id}/allocation/remove', [Admin\NodesController::class, 'allocationRemoveBlock'])->name('admin.nodes.view.allocation.removeBlock');
-    Route::post('/view/{node:id}/allocation/alias', [Admin\NodesController::class, 'allocationSetAlias'])->name('admin.nodes.view.allocation.setAlias');
-    Route::post('/view/{node:id}/settings/token', Admin\NodeAutoDeployController::class)->name('admin.nodes.view.configuration.token');
+    Route::post('/new', [Admin\NodesController::class, 'store'])->middleware('admin.permission:nodes.create');
+    Route::post('/view/{node:id}/allocation', [Admin\NodesController::class, 'createAllocation'])->middleware('admin.permission:allocations.manage');
+    Route::post('/view/{node:id}/allocation/remove', [Admin\NodesController::class, 'allocationRemoveBlock'])->name('admin.nodes.view.allocation.removeBlock')->middleware('admin.permission:allocations.manage');
+    Route::post('/view/{node:id}/allocation/alias', [Admin\NodesController::class, 'allocationSetAlias'])->name('admin.nodes.view.allocation.setAlias')->middleware('admin.permission:allocations.manage');
+    Route::post('/view/{node:id}/settings/token', Admin\NodeAutoDeployController::class)->name('admin.nodes.view.configuration.token')->middleware('admin.permission:nodes.edit');
 
-    Route::patch('/view/{node:id}/settings', [Admin\NodesController::class, 'updateSettings']);
+    Route::patch('/view/{node:id}/settings', [Admin\NodesController::class, 'updateSettings'])->middleware('admin.permission:nodes.edit');
 
-    Route::delete('/view/{node:id}/delete', [Admin\NodesController::class, 'delete'])->name('admin.nodes.view.delete');
-    Route::delete('/view/{node:id}/allocation/remove/{allocation:id}', [Admin\NodesController::class, 'allocationRemoveSingle'])->name('admin.nodes.view.allocation.removeSingle');
-    Route::delete('/view/{node:id}/allocations', [Admin\NodesController::class, 'allocationRemoveMultiple'])->name('admin.nodes.view.allocation.removeMultiple');
+    Route::delete('/view/{node:id}/delete', [Admin\NodesController::class, 'delete'])->name('admin.nodes.view.delete')->middleware('admin.permission:nodes.delete');
+    Route::delete('/view/{node:id}/allocation/remove/{allocation:id}', [Admin\NodesController::class, 'allocationRemoveSingle'])->name('admin.nodes.view.allocation.removeSingle')->middleware('admin.permission:allocations.manage');
+    Route::delete('/view/{node:id}/allocations', [Admin\NodesController::class, 'allocationRemoveMultiple'])->name('admin.nodes.view.allocation.removeMultiple')->middleware('admin.permission:allocations.manage');
 });
 
 /*
@@ -195,18 +197,18 @@ Route::group(['prefix' => 'nodes'], function () {
 | Endpoint: /admin/mounts
 |
 */
-Route::group(['prefix' => 'mounts'], function () {
+Route::group(['prefix' => 'mounts', 'middleware' => ['admin.permission:mounts.view,mounts.manage']], function () {
     Route::get('/', [Admin\MountController::class, 'index'])->name('admin.mounts');
     Route::get('/view/{mount:id}', [Admin\MountController::class, 'view'])->name('admin.mounts.view');
 
-    Route::post('/', [Admin\MountController::class, 'create']);
-    Route::post('/{mount:id}/eggs', [Admin\MountController::class, 'addEggs'])->name('admin.mounts.eggs');
-    Route::post('/{mount:id}/nodes', [Admin\MountController::class, 'addNodes'])->name('admin.mounts.nodes');
+    Route::post('/', [Admin\MountController::class, 'create'])->middleware('admin.permission:mounts.manage');
+    Route::post('/{mount:id}/eggs', [Admin\MountController::class, 'addEggs'])->name('admin.mounts.eggs')->middleware('admin.permission:mounts.manage');
+    Route::post('/{mount:id}/nodes', [Admin\MountController::class, 'addNodes'])->name('admin.mounts.nodes')->middleware('admin.permission:mounts.manage');
 
-    Route::patch('/view/{mount:id}', [Admin\MountController::class, 'update']);
+    Route::patch('/view/{mount:id}', [Admin\MountController::class, 'update'])->middleware('admin.permission:mounts.manage');
 
-    Route::delete('/{mount:id}/eggs/{egg_id}', [Admin\MountController::class, 'deleteEgg']);
-    Route::delete('/{mount:id}/nodes/{node_id}', [Admin\MountController::class, 'deleteNode']);
+    Route::delete('/{mount:id}/eggs/{egg_id}', [Admin\MountController::class, 'deleteEgg'])->middleware('admin.permission:mounts.manage');
+    Route::delete('/{mount:id}/nodes/{node_id}', [Admin\MountController::class, 'deleteNode'])->middleware('admin.permission:mounts.manage');
 });
 
 /*
@@ -217,31 +219,31 @@ Route::group(['prefix' => 'mounts'], function () {
 | Endpoint: /admin/nests
 |
 */
-Route::group(['prefix' => 'nests'], function () {
+Route::group(['prefix' => 'nests', 'middleware' => ['admin.permission:nests.view,nests.manage']], function () {
     Route::get('/', [Admin\Nests\NestController::class, 'index'])->name('admin.nests');
-    Route::get('/new', [Admin\Nests\NestController::class, 'create'])->name('admin.nests.new');
+    Route::get('/new', [Admin\Nests\NestController::class, 'create'])->name('admin.nests.new')->middleware('admin.permission:nests.manage');
     Route::get('/view/{nest:id}', [Admin\Nests\NestController::class, 'view'])->name('admin.nests.view');
-    Route::get('/egg/new', [Admin\Nests\EggController::class, 'create'])->name('admin.nests.egg.new');
+    Route::get('/egg/new', [Admin\Nests\EggController::class, 'create'])->name('admin.nests.egg.new')->middleware('admin.permission:nests.manage');
     Route::get('/egg/{egg:id}', [Admin\Nests\EggController::class, 'view'])->name('admin.nests.egg.view');
     Route::get('/egg/{egg:id}/export', [Admin\Nests\EggShareController::class, 'export'])->name('admin.nests.egg.export');
     Route::get('/egg/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'view'])->name('admin.nests.egg.variables');
     Route::get('/egg/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'index'])->name('admin.nests.egg.scripts');
 
-    Route::post('/new', [Admin\Nests\NestController::class, 'store']);
-    Route::post('/import', [Admin\Nests\EggShareController::class, 'import'])->name('admin.nests.egg.import');
-    Route::post('/egg/new', [Admin\Nests\EggController::class, 'store']);
-    Route::post('/egg/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'store']);
+    Route::post('/new', [Admin\Nests\NestController::class, 'store'])->middleware('admin.permission:nests.manage');
+    Route::post('/import', [Admin\Nests\EggShareController::class, 'import'])->name('admin.nests.egg.import')->middleware('admin.permission:nests.manage');
+    Route::post('/egg/new', [Admin\Nests\EggController::class, 'store'])->middleware('admin.permission:nests.manage');
+    Route::post('/egg/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'store'])->middleware('admin.permission:nests.manage');
 
-    Route::put('/egg/{egg:id}', [Admin\Nests\EggShareController::class, 'update']);
+    Route::put('/egg/{egg:id}', [Admin\Nests\EggShareController::class, 'update'])->middleware('admin.permission:nests.manage');
 
-    Route::patch('/view/{nest:id}', [Admin\Nests\NestController::class, 'update']);
-    Route::patch('/egg/{egg:id}', [Admin\Nests\EggController::class, 'update']);
-    Route::patch('/egg/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'update']);
-    Route::patch('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'update'])->name('admin.nests.egg.variables.edit');
+    Route::patch('/view/{nest:id}', [Admin\Nests\NestController::class, 'update'])->middleware('admin.permission:nests.manage');
+    Route::patch('/egg/{egg:id}', [Admin\Nests\EggController::class, 'update'])->middleware('admin.permission:nests.manage');
+    Route::patch('/egg/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'update'])->middleware('admin.permission:nests.manage');
+    Route::patch('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'update'])->name('admin.nests.egg.variables.edit')->middleware('admin.permission:nests.manage');
 
-    Route::delete('/view/{nest:id}', [Admin\Nests\NestController::class, 'destroy']);
-    Route::delete('/egg/{egg:id}', [Admin\Nests\EggController::class, 'destroy']);
-    Route::delete('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'destroy']);
+    Route::delete('/view/{nest:id}', [Admin\Nests\NestController::class, 'destroy'])->middleware('admin.permission:nests.manage');
+    Route::delete('/egg/{egg:id}', [Admin\Nests\EggController::class, 'destroy'])->middleware('admin.permission:nests.manage');
+    Route::delete('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'destroy'])->middleware('admin.permission:nests.manage');
 });
 
 /*
@@ -252,7 +254,7 @@ Route::group(['prefix' => 'nests'], function () {
 | Endpoint: /admin/ksm
 |
 */
-Route::group(['prefix' => 'ksm'], function () {
+Route::group(['prefix' => 'ksm', 'middleware' => ['admin.permission:ksm.manage']], function () {
     Route::get('/', [Admin\KsmController::class, 'index'])->name('admin.ksm');
     Route::get('/metrics', [Admin\KsmController::class, 'metrics'])->name('admin.ksm.metrics');
     Route::post('/update', [Admin\KsmController::class, 'update'])->name('admin.ksm.update');
@@ -268,7 +270,7 @@ Route::group(['prefix' => 'ksm'], function () {
 | Endpoint: /admin/ip-manager
 |
 */
-Route::group(['prefix' => 'ip-manager'], function () {
+Route::group(['prefix' => 'ip-manager', 'middleware' => ['admin.permission:allocations.manage']], function () {
     Route::get('/', [Admin\IpManagerController::class, 'index'])->name('admin.ip-manager');
     Route::post('/migrate', [Admin\IpManagerController::class, 'migrate'])->name('admin.ip-manager.migrate');
     Route::post('/delete-abandoned', [Admin\IpManagerController::class, 'deleteAbandoned'])->name('admin.ip-manager.delete-abandoned');
@@ -285,9 +287,9 @@ Route::group(['prefix' => 'ip-manager'], function () {
 | Endpoint: /admin/nodes/abandoned
 |
 */
-Route::group(['prefix' => 'nodes/abandoned'], function () {
+Route::group(['prefix' => 'nodes/abandoned', 'middleware' => ['admin.permission:nodes.delete']], function () {
     Route::get('/{node:id}/check-offline', [Admin\AbandonedNodeController::class, 'checkStatus'])->name('admin.nodes.abandoned.check');
-    Route::match(['GET', 'POST'], '/{node:id}/destroy', [Admin\AbandonedNodeController::class, 'destroy'])->name('admin.nodes.abandoned.destroy');
+    Route::post('/{node:id}/destroy', [Admin\AbandonedNodeController::class, 'destroy'])->name('admin.nodes.abandoned.destroy');
     Route::post('/revert', [Admin\AbandonedNodeController::class, 'revert'])->name('admin.nodes.abandoned.revert');
     Route::get('/backup/{filename}', [Admin\AbandonedNodeController::class, 'downloadBackup'])->name('admin.nodes.abandoned.download');
 });
@@ -300,7 +302,7 @@ Route::group(['prefix' => 'nodes/abandoned'], function () {
 | Endpoint: /admin/license
 |
 */
-Route::group(['prefix' => 'license'], function () {
+Route::group(['prefix' => 'license', 'middleware' => ['admin.permission:admin.license']], function () {
     Route::get('/', [Admin\LicenseController::class, 'index'])->name('admin.license');
     Route::post('/', [Admin\LicenseController::class, 'update'])->name('admin.license.update');
     Route::post('/refresh', [Admin\LicenseController::class, 'refresh'])->name('admin.license.refresh');
@@ -314,7 +316,7 @@ Route::group(['prefix' => 'license'], function () {
 | Endpoint: /admin/gdrive
 |
 */
-Route::group(['prefix' => 'gdrive'], function () {
+Route::group(['prefix' => 'gdrive', 'middleware' => ['admin.permission:gdrive.manage']], function () {
     Route::get('/', [Admin\GoogleDriveController::class, 'index'])->name('admin.gdrive');
     Route::post('/', [Admin\GoogleDriveController::class, 'update'])->name('admin.gdrive.update');
     Route::post('/test', [Admin\GoogleDriveController::class, 'test'])->name('admin.gdrive.test');
@@ -332,7 +334,7 @@ Route::group(['prefix' => 'gdrive'], function () {
 | Endpoint: /admin/authentik
 |
 */
-Route::group(['prefix' => 'authentik'], function () {
+Route::group(['prefix' => 'authentik', 'middleware' => ['admin.permission:authentik.manage']], function () {
     Route::get('/', [Admin\AuthentikController::class, 'index'])->name('admin.authentik');
     Route::post('/', [Admin\AuthentikController::class, 'update'])->name('admin.authentik.update');
     Route::post('/test', [Admin\AuthentikController::class, 'test'])->name('admin.authentik.test');
@@ -346,7 +348,7 @@ Route::group(['prefix' => 'authentik'], function () {
 | Endpoint: /admin/oauth
 |
 */
-Route::group(['prefix' => 'oauth'], function () {
+Route::group(['prefix' => 'oauth', 'middleware' => ['admin.permission:oauth.manage']], function () {
     // OAuth 2.0 Server Client Applications
     Route::get('/apps', [Admin\OAuthAppController::class, 'index'])->name('admin.oauth.apps');
     Route::post('/apps', [Admin\OAuthAppController::class, 'store'])->name('admin.oauth.apps.store');

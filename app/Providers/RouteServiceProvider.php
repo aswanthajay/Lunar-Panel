@@ -103,19 +103,23 @@ class RouteServiceProvider extends ServiceProvider
         // trigger email spam.
         RateLimiter::for('authentication', function (Request $request) {
             if ($request->route()->named('auth.post.forgot-password')) {
-                return Limit::perMinute(2)->by($request->ip());
+                return Limit::perMinute(3)->by($request->ip());
             }
 
-            return Limit::perMinute(10);
+            $identifier = strtolower(trim((string) $request->input('user', $request->input('email', ''))));
+
+            return Limit::perMinute(15)->by($request->ip() . '|' . $identifier);
         });
 
-        // Completely remove rate limits for both the client and application APIs
+        // High-throughput rate limits tailored for 1000+ daily users without breaking UI polling
         RateLimiter::for('api.client', function (Request $request) {
-            return Limit::none();
+            return Limit::perMinute(300)->by($request->user()?->id ?: $request->ip());
         });
 
         RateLimiter::for('api.application', function (Request $request) {
-            return Limit::none();
+            $token = $request->bearerToken();
+
+            return Limit::perMinute(600)->by($token ? hash('sha256', $token) : $request->ip());
         });
     }
 }

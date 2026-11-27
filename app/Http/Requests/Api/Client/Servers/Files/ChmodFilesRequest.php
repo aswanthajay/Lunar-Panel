@@ -19,7 +19,7 @@ class ChmodFilesRequest extends ClientApiRequest implements ClientPermissionsReq
             'root' => 'required|nullable|string',
             'files' => 'required|array',
             'files.*.file' => 'required|string',
-            'files.*.mode' => 'required|numeric',
+            'files.*.mode' => ['required', 'regex:/^[0-7]{3,4}$/'],
         ];
     }
 }

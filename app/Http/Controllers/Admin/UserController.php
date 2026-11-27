@@ -106,6 +106,10 @@ class UserController extends Controller
             throw new DisplayException($this->translator->get('admin/user.exceptions.user_has_servers'));
         }
 
+        if ($user->root_admin && !$request->user()?->root_admin) {
+            abort(403, 'Only root administrators can delete root administrator accounts.');
+        }
+
         $this->deletionService->handle($user);
 
         return redirect()->route('admin.users');
@@ -119,7 +123,12 @@ class UserController extends Controller
      */
     public function store(NewUserFormRequest $request): RedirectResponse
     {
-        $user = $this->creationService->handle($request->normalize());
+        $data = $request->normalize();
+        if (!$request->user()?->root_admin) {
+            $data['root_admin'] = false;
+        }
+
+        $user = $this->creationService->handle($data);
         $this->alert->success($this->translator->get('admin/user.notices.account_created'))->flash();
 
         return redirect()->route('admin.users.view', $user->id);
@@ -133,14 +142,24 @@ class UserController extends Controller
      */
     public function update(UserFormRequest $request, User $user): RedirectResponse
     {
+        $caller = $request->user();
+        $data = $request->normalize();
+
+        // Prevent privilege escalation: non-root staff cannot modify root admins or grant root_admin
+        if (!$caller || !$caller->root_admin) {
+            if ($user->root_admin) {
+                abort(403, 'Only root administrators can modify root administrator accounts.');
+            }
+            unset($data['root_admin']);
+        }
+
         $this->updateService
             ->setUserLevel(User::USER_LEVEL_ADMIN)
-            ->handle($user, $request->normalize());
+            ->handle($user, $data);
 
         // Handle staff role and scoping assignment if caller is authorized
-        $caller = $request->user();
         if ($caller && ($caller->root_admin || $caller->hasAdminPermission('roles.manage'))) {
-            $isRootAdmin = (bool) $request->input('root_admin', 0);
+            $isRootAdmin = $caller->root_admin ? (bool) $request->input('root_admin', 0) : false;
             $staffRoleId = $request->input('staff_role_id');
 
             if ($isRootAdmin) {

@@ -30,7 +30,8 @@ class DatabaseDumpService
         $connectionName = 'dynamic_export_' . $database->id;
         $this->dynamic->set($connectionName, $database->database_host_id, $database->database);
 
-        $filename = sprintf('%s_%s.sql', $database->database, date('Y-m-d_His'));
+        $safeDb = preg_replace('/[^a-zA-Z0-9._-]/', '_', $database->database);
+        $filename = sprintf('%s_%s.sql', $safeDb, date('Y-m-d_His'));
 
         return response()->stream(function () use ($connectionName, $database) {
             $pdo = DB::connection($connectionName)->getPdo();
@@ -194,6 +195,7 @@ class DatabaseDumpService
                     $queryToRun = trim($queryToRun);
 
                     if (!empty($queryToRun)) {
+                        $this->assertSafeImportStatement($queryToRun);
                         $pdo->exec($queryToRun);
                         $executedQueries++;
                     }
@@ -205,6 +207,7 @@ class DatabaseDumpService
             // Run any remaining query if file didn't end with a delimiter
             $finalQuery = trim($currentQuery);
             if (!empty($finalQuery)) {
+                $this->assertSafeImportStatement($finalQuery);
                 $pdo->exec($finalQuery);
                 $executedQueries++;
             }
@@ -230,5 +233,28 @@ class DatabaseDumpService
             'queries_executed' => $executedQueries,
             'message' => "Successfully imported {$executedQueries} SQL statement(s).",
         ];
+    }
+
+    /**
+     * Block dangerous server-level or filesystem SQL operations during client SQL imports.
+     *
+     * @throws \Exception
+     */
+    protected function assertSafeImportStatement(string $sql): void
+    {
+        $blockedPatterns = [
+            '/\bINTO\s+(?:OUTFILE|DUMPFILE)\b/i',
+            '/\bLOAD_FILE\s*\(/i',
+            '/\bLOAD\s+DATA\b/i',
+            '/\b(?:CREATE|ALTER|DROP|RENAME)\s+USER\b/i',
+            '/\bGRANT\s+/i',
+            '/\bSET\s+GLOBAL\b/i',
+        ];
+
+        foreach ($blockedPatterns as $pattern) {
+            if (preg_match($pattern, $sql) === 1) {
+                throw new Exception('SQL import rejected: statement contains restricted server-level or filesystem operation.');
+            }
+        }
     }
 }
