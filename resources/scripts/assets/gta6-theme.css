@@ -138,10 +138,10 @@ html[data-theme="gta6"] .gta-collapse-btn {
 }
 
 html[data-theme="gta6"] .gta-search-pill {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
   border-radius: 9999px !important;
-  height: 34px !important;
+  height: 36px !important;
   padding: 0 14px !important;
 }
 
@@ -174,10 +174,18 @@ html[data-theme="gta6"] .gta-essentials-trigger .sidenav-twiddle {
 html[data-theme="gta6"] .sidenav-subitems {
   margin: 0 !important;
   padding: 0 !important;
+  border-left: none !important;
+}
+
+html[data-theme="gta6"] .sidenav-subitems::before,
+html[data-theme="gta6"] .sidenav-subitems::after {
+  display: none !important;
+  content: none !important;
 }
 
 html[data-theme="gta6"] .sidenav-sublink {
-  padding: 8px 18px 8px 22px !important;
+  padding: 9px 18px !important;
+  margin: 0 !important;
   font-size: 13px !important;
   color: #b8b2d0 !important;
   border-radius: 0 !important;
@@ -214,7 +222,8 @@ html[data-theme="gta6"] .sidenav-link.is-active > span.absolute {
 }
 
 html[data-theme="gta6"] .sidenav-link.is-active .sidenav-icon,
-html[data-theme="gta6"] .sidenav-link.is-active svg {
+html[data-theme="gta6"] .sidenav-link.is-active svg,
+html[data-theme="gta6"] .sidenav-sublink.active svg {
   color: #0b0714 !important;
   stroke: #0b0714 !important;
 }
@@ -510,7 +519,8 @@ html[data-theme="gta6"] aside .sidenav-sublink {
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
-  padding-left: 16px !important;
+  padding: 9px 18px !important;
+  margin: 0 !important;
 }
 
 html[data-theme="gta6"] aside .gta-sublink-icon {
