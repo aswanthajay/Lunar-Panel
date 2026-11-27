@@ -205,10 +205,35 @@ html[data-theme="gta6"] .sidenav-section-label {
   padding-left: 18px !important;
 }
 
-/* Edge-to-edge horizontal white-to-transparent active gradient pill */
+/* Edge-to-edge horizontal white-to-transparent active gradient pill (animated via Framer Motion layoutId) */
+.gta-active-pill {
+  display: none;
+}
+
+html[data-theme="gta6"] .sidenav-link,
+html[data-theme="gta6"] .sidenav-sublink {
+  position: relative !important;
+  transition: color 0.18s ease, background-color 0.18s ease !important;
+}
+
+html[data-theme="gta6"] .sidenav-link > *:not(.gta-active-pill),
+html[data-theme="gta6"] .sidenav-sublink > *:not(.gta-active-pill) {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="gta6"] .gta-active-pill {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.72) 48%, rgba(255, 255, 255, 0.06) 100%);
+  pointer-events: none;
+}
+
 html[data-theme="gta6"] .sidenav-link.is-active,
 html[data-theme="gta6"] .sidenav-sublink.active {
-  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.72) 48%, rgba(255, 255, 255, 0.06) 100%) !important;
+  background: transparent !important;
   color: #0b0714 !important;
   font-weight: 700 !important;
   border-left: none !important;

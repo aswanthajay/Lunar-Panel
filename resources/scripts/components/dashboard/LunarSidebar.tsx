@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useUserRole } from '@/plugins/useUserRole';
 import { useHistory, useLocation, useRouteMatch } from 'react-router-dom';
 import { ServerContext } from '@/state/server';
@@ -763,7 +764,14 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                             title={activeNavItems[0].title}
                                         >
                                             {active && (
-                                                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-[#1a1a1a] dark:bg-zinc-200 rounded-r" />
+                                                <>
+                                                    <motion.span
+                                                        layoutId="gta-active-pill"
+                                                        className="gta-active-pill"
+                                                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                                    />
+                                                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-[#1a1a1a] dark:bg-zinc-200 rounded-r" />
+                                                </>
                                             )}
                                             <div className="sidenav-link-left flex items-center gap-3 min-w-0">
                                                 <span className={`sidenav-icon w-4 h-4 flex items-center justify-center shrink-0 ${
@@ -831,9 +839,16 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                                     <li key={sub.title}>
                                                         <div
                                                             onClick={() => onNavigate(sub.path)}
-                                                            className={`sidenav-sublink cursor-pointer ${active ? 'active' : ''}`}
+                                                            className={`sidenav-sublink relative cursor-pointer ${active ? 'active' : ''}`}
                                                             title={sub.title}
                                                         >
+                                                            {active && (
+                                                                <motion.span
+                                                                    layoutId="gta-active-pill"
+                                                                    className="gta-active-pill"
+                                                                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                                                />
+                                                            )}
                                                             <span className="gta-sublink-icon">{sub.icon}</span>
                                                             <span>{sub.title}</span>
                                                         </div>
@@ -861,7 +876,14 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                             title={item.title}
                                         >
                                             {active && (
-                                                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-[#1a1a1a] dark:bg-zinc-200 rounded-r" />
+                                                <>
+                                                    <motion.span
+                                                        layoutId="gta-active-pill"
+                                                        className="gta-active-pill"
+                                                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                                    />
+                                                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-[#1a1a1a] dark:bg-zinc-200 rounded-r" />
+                                                </>
                                             )}
                                             <div className="sidenav-link-left flex items-center gap-3 min-w-0">
                                                 <span className={`sidenav-icon w-4 h-4 flex items-center justify-center shrink-0 ${
