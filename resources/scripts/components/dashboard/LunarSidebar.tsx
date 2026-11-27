@@ -604,8 +604,16 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                 {/* GTA VI Sidebar Brand Header (hidden in Light/Dark via CSS) */}
                 {!isCollapsed && (
                     <div className="gta-sidebar-brand">
-                        <div className="gta-v-badge" onClick={() => onNavigate('/')} role="button" tabIndex={0}>
-                            V
+                        <div className="gta-v-badge" onClick={() => onNavigate('/')} role="button" tabIndex={0} aria-label="Votion One Home">
+                            <svg className="w-[30px] h-[36px]" viewBox="0 0 32 38" fill="none">
+                                <polygon
+                                    points="3,3 10.5,3 16,25 21.5,3 29,3 19.5,35 12.5,35"
+                                    stroke="#ff4fa3"
+                                    strokeWidth="1.75"
+                                    strokeLinejoin="round"
+                                    fill="rgba(255, 79, 163, 0.05)"
+                                />
+                            </svg>
                         </div>
                         <div className="gta-brand-sub">VOTION ONE™ PLATFORM</div>
                     </div>

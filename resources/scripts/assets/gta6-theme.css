@@ -113,18 +113,13 @@ html[data-theme="gta6"] .gta-sidebar-brand {
 }
 
 html[data-theme="gta6"] .gta-v-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 7px;
-  border: 1.5px solid #ff4fa3;
-  background: rgba(255, 79, 163, 0.08);
-  box-shadow: 0 0 16px rgba(255, 79, 163, 0.32), inset 0 0 8px rgba(255, 79, 163, 0.15);
-  color: #ff4fa3;
-  font-family: 'Oswald', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-  display: flex;
+  width: auto;
+  height: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 79, 163, 0.35));
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
