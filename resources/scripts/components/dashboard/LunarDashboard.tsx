@@ -573,7 +573,7 @@ const LunarServerTableRow: React.FC<ServerTableRowProps> = ({
             <td className='py-3 px-3.5 whitespace-nowrap min-w-[130px]'>
                 {host ? (
                     <CopyOnClick text={`${host}:${port}`}>
-                        <span className='inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0A0A0A] border border-[#1F1F1F] group-hover:border-[#2D2D2D] text-white font-mono text-[11px] cursor-pointer hover:text-blue-400 transition-colors'>
+                        <span className='gta-row-address inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0A0A0A] border border-[#1F1F1F] group-hover:border-[#2D2D2D] text-white font-mono text-[11px] cursor-pointer hover:text-blue-400 transition-colors'>
                             <span>
                                 {host}:{port}
                             </span>
@@ -615,7 +615,7 @@ const LunarServerTableRow: React.FC<ServerTableRowProps> = ({
             </td>
 
             {/* Actions */}
-            <td className='py-3 px-3.5 whitespace-nowrap text-right sticky right-0 bg-[#050505] group-hover:bg-[#0A0A0A] z-10 min-w-[170px] transition-colors shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.5)]'>
+            <td className='gta-table-sticky py-3 px-3.5 whitespace-nowrap text-right sticky right-0 bg-[#050505] group-hover:bg-[#0A0A0A] z-10 min-w-[170px] transition-colors shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.5)]'>
                 <div className='inline-flex items-center justify-end gap-1.5'>
                     {server.isFiveM && (server as any).txadminUrl && (
                         <a
@@ -632,7 +632,7 @@ const LunarServerTableRow: React.FC<ServerTableRowProps> = ({
                     <button
                         type='button'
                         onClick={() => onOpenDetails(server)}
-                        className='px-2.5 py-1 rounded text-[11px] font-medium transition-all bg-[#0A0A0A] text-[#EDEDED] hover:text-white border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838] cursor-pointer'
+                        className='gta-details-btn px-2.5 py-1 rounded text-[11px] font-medium transition-all bg-[#0A0A0A] text-[#EDEDED] hover:text-white border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838] cursor-pointer'
                     >
                         Details
                     </button>
@@ -646,7 +646,7 @@ const LunarServerTableRow: React.FC<ServerTableRowProps> = ({
                             setCachedServer(server);
                             history.push(`/server/${server.id}`);
                         }}
-                        className='px-2.5 py-1 rounded bg-[#FFFFFF] hover:bg-[#EAEAEA] text-[#0A0A0A] text-[11px] font-semibold transition-all inline-flex items-center gap-1 cursor-pointer border border-[#E5E5E5] shadow-sm active:scale-[0.98]'
+                        className='gta-pill-cta px-2.5 py-1 rounded bg-[#FFFFFF] hover:bg-[#EAEAEA] text-[#0A0A0A] text-[11px] font-semibold transition-all inline-flex items-center gap-1 cursor-pointer border border-[#E5E5E5] shadow-sm active:scale-[0.98]'
                     >
                         Console &rarr;
                     </button>
@@ -1229,7 +1229,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                     ))}
                                 </div>
                             ) : (
-                                <div className='w-full overflow-x-auto rounded-xl border border-[#1F1F1F] bg-[#050505] shadow-lg'>
+                                <div className='gta-fleet-table-wrap w-full overflow-x-auto rounded-xl border border-[#1F1F1F] bg-[#050505] shadow-lg'>
                                     <table className='w-full min-w-[760px] text-left border-collapse text-xs font-mono'>
                                         <thead>
                                             <tr className='border-b border-[#1F1F1F] bg-[#080808] text-[10px] text-[#6B7280] uppercase tracking-wider font-semibold'>
@@ -1241,7 +1241,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                                 <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[185px]'>
                                                     Compute &amp; Limits
                                                 </th>
-                                                <th className='py-2.5 px-3.5 whitespace-nowrap text-right sticky right-0 bg-[#080808] z-10 min-w-[170px] shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.5)]'>
+                                                <th className='gta-table-sticky py-2.5 px-3.5 whitespace-nowrap text-right sticky right-0 bg-[#080808] z-10 min-w-[170px] shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.5)]'>
                                                     Actions
                                                 </th>
                                             </tr>

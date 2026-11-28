@@ -661,16 +661,76 @@ html[data-theme="gta6"] aside .sidenav-top-sticky button[aria-label="Back to Ser
   border-radius: 9999px !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar),
-html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar),
-html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar) {
-  background: rgba(14, 9, 26, 0.62) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(12px) !important;
+html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(input):not(textarea):not(select):not(button),
+html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(input):not(textarea):not(select):not(button),
+html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(input):not(textarea):not(select):not(button) {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar) {
-  background: rgba(11, 7, 20, 0.42) !important;
+html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button) {
+  background: rgba(11, 7, 20, 0.36) !important;
+}
+
+html[data-theme="gta6"] .gta-fleet-table-wrap thead tr,
+html[data-theme="gta6"] #main-content table thead,
+html[data-theme="gta6"] #main-content table thead tr {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="gta6"] .gta-table-sticky {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 17. Global Subpages: Theme Cards, Pills, Inputs & Hairline Dividers (Billing, Support, Account) */
+html[data-theme="gta6"] #main-content .appearance-mode-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f8f6fc !important;
+}
+
+html[data-theme="gta6"] #main-content .appearance-mode-card .appearance-mode-card-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="gta6"] #main-content .appearance-mode-card .appearance-mode-card-description {
+  color: #938aad !important;
+}
+
+html[data-theme="gta6"] #main-content .appearance-mode-card.is-selected {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="gta6"] #main-content .appearance-mode-card.is-selected .appearance-mode-card-title {
+  color: #0b0714 !important;
+}
+
+html[data-theme="gta6"] #main-content .appearance-mode-card.is-selected .appearance-mode-card-description {
+  color: #4b4560 !important;
+}
+
+html[data-theme="gta6"] #main-content input:not([type="checkbox"]):not([type="radio"]):not(.gta-console-input),
+html[data-theme="gta6"] #main-content textarea,
+html[data-theme="gta6"] #main-content select {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f8f6fc !important;
+}
+
+html[data-theme="gta6"] #main-content input[placeholder*="Search" i],
+html[data-theme="gta6"] #main-content input[placeholder*="Filter" i] {
+  border-radius: 9999px !important;
+}
+
+html[data-theme="gta6"] #main-content button.rounded-md,
+html[data-theme="gta6"] #main-content button.rounded {
+  border-radius: 9999px !important;
 }
 
 /* 14. Server Console Open Vice City Blending */
