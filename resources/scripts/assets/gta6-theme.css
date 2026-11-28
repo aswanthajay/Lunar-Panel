@@ -661,15 +661,15 @@ html[data-theme="gta6"] aside .sidenav-top-sticky button[aria-label="Back to Ser
   border-radius: 9999px !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel),
-html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel),
-html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar),
+html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar),
+html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar) {
   background: rgba(14, 9, 26, 0.62) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(12px) !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar) {
   background: rgba(11, 7, 20, 0.42) !important;
 }
 
@@ -782,4 +782,113 @@ html[data-theme="gta6"] .gta-map-noc-aside .border-b {
 
 html[data-theme="gta6"] .gta-map-noc-aside button.text-\[\#8A8A8A\] {
   color: #ff4fa3 !important;
+}
+
+/* 16. Server Console Hero Header, Pill Tabs & Return Pill (1:1 Vice City Server View) */
+html[data-theme="gta6"] .gta-srv-accent,
+html[data-theme="gta6"] .gta-srv-divider {
+  display: none !important;
+}
+
+html[data-theme="gta6"] .gta-srv-bar {
+  background: transparent !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  padding: 4px 0 10px 0 !important;
+  align-items: flex-end !important;
+}
+
+html[data-theme="gta6"] .gta-srv-left {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+}
+
+html[data-theme="gta6"] .gta-srv-title {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.015em !important;
+  line-height: 1.05 !important;
+}
+
+html[data-theme="gta6"] .gta-srv-id,
+html[data-theme="gta6"] .gta-srv-header button[title*="copy" i] {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #938aad !important;
+}
+
+html[data-theme="gta6"] .gta-srv-power button,
+html[data-theme="gta6"] .gta-srv-admin {
+  border-radius: 9999px !important;
+  padding: 7px 16px !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="gta6"] .gta-srv-admin {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #b8b2d0 !important;
+}
+
+html[data-theme="gta6"] .gta-console-tabs {
+  border-bottom: none !important;
+  gap: 6px !important;
+}
+
+html[data-theme="gta6"] .gta-console-tab {
+  border-bottom: none !important;
+  border-radius: 9999px !important;
+  padding: 6px 16px !important;
+  font-size: 12px !important;
+  margin-bottom: 0 !important;
+}
+
+html[data-theme="gta6"] .gta-console-tab.is-active {
+  background: #ffffff !important;
+  color: #0b0714 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="gta6"] .gta-console-tabs > div:last-child > div {
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-theme="gta6"] .gta-metrics-panel span.text-base {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="gta6"] #main-content button[title="Toggle auto-scroll lock"],
+html[data-theme="gta6"] #main-content button[title="Clear terminal buffer"],
+html[data-theme="gta6"] #main-content button[title="Export current terminal buffer as .log file"],
+html[data-theme="gta6"] #main-content button[title="Toggle fullscreen terminal"] {
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-theme="gta6"] .gta-console-cmd-bar {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 6px 8px 6px 18px !important;
+  margin-top: 10px !important;
+}
+
+html[data-theme="gta6"] .gta-console-return {
+  background: #ffffff !important;
+  color: #0b0714 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 7px 18px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="gta6"] .gta-console-return span:last-child {
+  color: #0b0714 !important;
 }

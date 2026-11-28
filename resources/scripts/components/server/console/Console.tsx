@@ -574,7 +574,7 @@ export default () => {
             {/* Command Bar */}
             {canSendCommands && (
                 <div className={classNames('relative', styles.overflows_container)}>
-                    <div className="flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
+                    <div className="gta-console-cmd-bar flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
                         <span className="font-mono text-xs text-[#10B981] select-none mr-2.5 font-semibold">$</span>
                         <input
                             className="flex-1 bg-transparent text-[#FFFFFF] font-mono text-xs outline-none placeholder-[#71717A]"
@@ -597,7 +597,7 @@ export default () => {
                                     setCommandInputValue('');
                                 }
                             }}
-                            className="px-3 py-1 rounded bg-[#18181B] hover:bg-[#27272A] text-[#E4E4E7] hover:text-[#FFFFFF] border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                            className="gta-console-return px-3 py-1 rounded bg-[#18181B] hover:bg-[#27272A] text-[#E4E4E7] hover:text-[#FFFFFF] border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                         >
                             <span>Return</span>
                             <span className="text-[10px] text-[#71717A]">↵</span>

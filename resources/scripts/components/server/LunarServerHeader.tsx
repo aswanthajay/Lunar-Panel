@@ -33,35 +33,35 @@ export default () => {
     };
 
     return (
-        <div className="w-full mb-5 select-none">
+        <div className="gta-srv-header w-full mb-5 select-none">
             {/* Thin top accent line */}
             <div
-                className="h-0.5 w-full transition-colors duration-500"
+                className="gta-srv-accent h-0.5 w-full transition-colors duration-500"
                 style={{ backgroundColor: s.accent }}
             />
 
             {/* Main service bar */}
-            <div className="bg-[#000000] border-x border-b border-[#1F1F1F] px-6 py-3 flex items-center justify-between gap-6">
+            <div className="gta-srv-bar bg-[#000000] border-x border-b border-[#1F1F1F] px-6 py-3 flex items-center justify-between gap-6">
 
                 {/* LEFT: status + name */}
-                <div className="flex items-center gap-5 min-w-0">
+                <div className="gta-srv-left flex items-center gap-5 min-w-0">
                     {/* Status Indicator Box */}
                     <ServerStatusBox status={status} isRestarting={isRestarting} size="medium" />
 
                     {/* Divider */}
-                    <span className="w-px h-4 bg-[#1F1F1F] hidden sm:block shrink-0" />
+                    <span className="gta-srv-divider w-px h-4 bg-[#1F1F1F] hidden sm:block shrink-0" />
 
                     {/* Name — editorial serif */}
                     <div className="min-w-0 hidden sm:block">
                         <div className="flex items-center gap-2.5">
                             <h1
-                                className="text-[20px] sm:text-[22px] text-[#FFFFFF] font-semibold truncate m-0 font-sans tracking-tight leading-none"
+                                className="gta-srv-title text-[20px] sm:text-[22px] text-[#FFFFFF] font-semibold truncate m-0 font-sans tracking-tight leading-none"
                             >
                                 {serverName}
                             </h1>
                             <CopyOnClick text={serverShortId}>
                                 <code
-                                    className="text-[11px] font-mono text-[#71717A] hover:text-[#D4D4D8] bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#383838] px-2 py-0.5 rounded shrink-0 cursor-pointer transition-colors tabular-nums font-medium"
+                                    className="gta-srv-id text-[11px] font-mono text-[#71717A] hover:text-[#D4D4D8] bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#383838] px-2 py-0.5 rounded shrink-0 cursor-pointer transition-colors tabular-nums font-medium"
                                     style={{ fontFamily: 'var(--font-mono)' }}
                                     title="Click to copy server ID"
                                 >
@@ -112,7 +112,7 @@ export default () => {
                 </div>
 
                 {/* RIGHT: power controls */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="gta-srv-power flex items-center gap-2 shrink-0">
                     <Can action={['control.start', 'control.stop', 'control.restart']} matchAny>
                         <PowerButtons className="flex items-center gap-2" />
                     </Can>
@@ -122,7 +122,7 @@ export default () => {
                             href={`/admin/servers/view/${serverId}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-2.5 py-1.5 rounded text-[11px] text-[#909090] hover:text-[#A0A0A0] border border-[#1F1F1F] hover:border-[#2B2B2B] bg-[#000000] transition-colors no-underline"
+                            className="gta-srv-admin px-2.5 py-1.5 rounded text-[11px] text-[#909090] hover:text-[#A0A0A0] border border-[#1F1F1F] hover:border-[#2B2B2B] bg-[#000000] transition-colors no-underline"
                             style={{ fontFamily: 'var(--font-sans)', fontWeight: 500 }}
                         >
                             Admin
