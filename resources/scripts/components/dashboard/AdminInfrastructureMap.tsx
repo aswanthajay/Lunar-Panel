@@ -714,7 +714,7 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                     </div>
 
                     {/* Region Presets Bar (Matches LunarDashboard Pill Bar) */}
-                    <div className="flex items-center gap-0.5 bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg">
+                    <div className="gta-map-regions flex items-center gap-0.5 bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg">
                         {Object.entries(REGION_PRESETS).map(([key, r]) => {
                             const isActive = activeRegionKey === key;
                             return (
@@ -722,9 +722,9 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                                     key={key}
                                     type="button"
                                     onClick={() => setTargetViewport(r.viewport, key)}
-                                    className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all cursor-pointer border-none flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                                    className={`gta-map-region-btn px-2.5 py-1 rounded-md text-xs font-mono transition-all cursor-pointer border-none flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                                         isActive
-                                            ? 'bg-[#1F1F1F] text-white font-semibold shadow-sm'
+                                            ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
                                             : 'bg-transparent text-[#8A8A8A] hover:text-white hover:bg-[#141414]'
                                     }`}
                                 >
@@ -752,7 +752,7 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search Map & DCs"
-                            className="bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#383838] text-xs px-3 py-1.5 pl-8 rounded-md text-[#EDEDED] placeholder-[#666666] outline-none transition-colors w-44 sm:w-52"
+                            className="gta-map-search bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#383838] text-xs px-3 py-1.5 pl-8 rounded-md text-[#EDEDED] placeholder-[#666666] outline-none transition-colors w-44 sm:w-52"
                         />
                         <svg
                             className="w-3.5 h-3.5 text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -1336,7 +1336,7 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
             </div>
 
                 {/* ---------- RIGHT: NOC TELEMETRY SIDEBAR (SINGLE-PAGE FIT) ---------- */}
-                <div className="w-full lg:w-[330px] xl:w-[360px] shrink-0 h-full flex flex-col gap-2.5 overflow-y-auto hide-scrollbar">
+                <div className="gta-map-noc-aside w-full lg:w-[330px] xl:w-[360px] shrink-0 h-full flex flex-col gap-2.5 overflow-y-auto hide-scrollbar">
                     {/* 1. Server Fleet Status Card */}
                     <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-3 rounded-xl shadow-lg shrink-0">
                         <div className="flex items-center justify-between pb-1.5 border-b border-[#1F1F1F]">

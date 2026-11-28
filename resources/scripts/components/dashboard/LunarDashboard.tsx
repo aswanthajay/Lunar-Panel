@@ -912,13 +912,13 @@ export default ({ servers, onPageSelect }: Props) => {
 
                 <div className='flex items-center gap-2.5'>
                     {isAdmin && (
-                        <div className='flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg mr-1'>
+                        <div className='gta-view-switcher flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg mr-1'>
                             <button
                                 type='button'
                                 onClick={() => setAdminDisplayMode('map')}
-                                className={`px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
+                                className={`gta-view-btn px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
                                     adminDisplayMode === 'map'
-                                        ? 'bg-[#1F1F1F] text-white font-semibold shadow-sm'
+                                        ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
                                         : 'bg-transparent text-[#8A8A8A] hover:text-white'
                                 }`}
                                 title='World Map & Cluster Telemetry'
@@ -928,9 +928,9 @@ export default ({ servers, onPageSelect }: Props) => {
                             <button
                                 type='button'
                                 onClick={() => setAdminDisplayMode('instances')}
-                                className={`px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
+                                className={`gta-view-btn px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
                                     adminDisplayMode === 'instances'
-                                        ? 'bg-[#1F1F1F] text-white font-semibold shadow-sm'
+                                        ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
                                         : 'bg-transparent text-[#8A8A8A] hover:text-white'
                                 }`}
                                 title='Instance Fleet List'
