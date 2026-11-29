@@ -64,12 +64,26 @@
                         <i class="fa fa-infinity" style="margin-right: 4px;"></i> Permanent
                     </a>
                 </div>
+                {{-- Bulk Operations Toolbar (Admin Efficiency) --}}
+                <form id="bulkServerActionForm" action="{{ route('admin.servers.bulk-action') }}" method="POST" style="margin: 0; display: none; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    {!! csrf_field() !!}
+                    <div id="bulkSelectedIdsContainer"></div>
+                    <span id="bulkSelectedCount" class="label label-info" style="font-size: 11px; padding: 4px 8px;">0 selected</span>
+                    <button type="submit" name="action" value="extend_7" class="btn btn-xs btn-default">+7 Days</button>
+                    <button type="submit" name="action" value="extend_30" class="btn btn-xs btn-success">+30 Days</button>
+                    <button type="submit" name="action" value="extend_90" class="btn btn-xs btn-default">+90 Days</button>
+                    <button type="submit" name="action" value="unsuspend" class="btn btn-xs btn-info">Unsuspend</button>
+                    <button type="submit" name="action" value="suspend" class="btn btn-xs btn-danger" onclick="return confirm('Suspend all selected servers?');">Suspend</button>
+                </form>
             </div>
             <div class="box-body table-responsive no-padding">
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th style="padding-left: 20px;">Server Name</th>
+                            <th style="padding-left: 16px; width: 32px;">
+                                <input type="checkbox" id="selectAllServers" title="Select all servers on page" style="cursor: pointer;">
+                            </th>
+                            <th>Server Name</th>
                             <th>Identifier</th>
                             <th>Owner</th>
                             <th>Node</th>
@@ -82,7 +96,10 @@
                     <tbody>
                         @forelse ($servers as $server)
                             <tr data-server="{{ $server->uuidShort }}">
-                                <td style="padding-left: 20px;">
+                                <td style="padding-left: 16px;">
+                                    <input type="checkbox" class="server-row-checkbox" value="{{ $server->id }}" style="cursor: pointer;">
+                                </td>
+                                <td>
                                     <div style="display: flex; align-items: center; gap: 10px;">
                                         <div style="width: 28px; height: 28px; border-radius: 6px; background: #121214; border: 1px solid #222226; display: flex; align-items: center; justify-content: center; color: #A0A0A0; flex-shrink: 0;">
                                             <i class="fa fa-server" style="font-size: 11px;"></i>
@@ -92,7 +109,7 @@
                                                 {{ $server->name }}
                                             </a>
                                             <div style="font-size: 10px; color: #71717A; font-family: var(--font-mono); margin-top: 1px;">
-                                                {{ $server->uuidShort }}
+                                                {{ $server->memory > 0 ? round($server->memory / 1024, 1) . 'GB RAM' : '∞ RAM' }} &bull; {{ $server->cpu > 0 ? $server->cpu . '% CPU' : '∞ CPU' }}@if(!is_null($server->billing_amount)) &bull; ₹{{ number_format((int) $server->billing_amount) }}@endif
                                             </div>
                                         </div>
                                     </div>
@@ -187,6 +204,16 @@
                                 </td>
                                 <td class="text-right" style="padding-right: 20px;">
                                     <div style="display: inline-flex; align-items: center; gap: 4px;">
+                                        <form action="{{ route('admin.servers.quick-suspend', $server->id) }}" method="POST" style="margin: 0; display: inline;">
+                                            {!! csrf_field() !!}
+                                            <button type="submit"
+                                                class="btn btn-xs {{ $server->isSuspended() ? 'btn-success' : 'btn-warning' }}"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="{{ $server->isSuspended() ? 'Quick Unsuspend Server' : 'Quick Suspend Server' }}">
+                                                <i class="fa {{ $server->isSuspended() ? 'fa-play' : 'fa-pause' }}"></i>
+                                            </button>
+                                        </form>
                                         <a class="btn btn-xs btn-default" href="{{ route('admin.servers.view', $server->id) }}" data-toggle="tooltip" data-placement="top" title="Configure Server in Admin">
                                             <i class="fa fa-cog"></i>
                                         </a>
@@ -198,7 +225,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" style="text-align: center; padding: 48px 16px;">
+                                <td colspan="9" style="text-align: center; padding: 48px 16px;">
                                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
                                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                             <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
@@ -239,5 +266,25 @@
             event.preventDefault();
             window.open($(this).attr('href'), 'Pterodactyl Console', 'width=800,height=400');
         });
+
+        function syncBulkBar() {
+            var checked = $('.server-row-checkbox:checked');
+            var count = checked.length;
+            var $form = $('#bulkServerActionForm');
+            var $container = $('#bulkSelectedIdsContainer');
+            $container.empty();
+            checked.each(function () {
+                $container.append('<input type="hidden" name="server_ids[]" value="' + $(this).val() + '">');
+            });
+            $('#bulkSelectedCount').text(count + ' selected');
+            $form.css('display', count > 0 ? 'flex' : 'none');
+        }
+
+        $('#selectAllServers').on('change', function () {
+            $('.server-row-checkbox').prop('checked', $(this).is(':checked'));
+            syncBulkBar();
+        });
+
+        $(document).on('change', '.server-row-checkbox', syncBulkBar);
     </script>
 @endsection

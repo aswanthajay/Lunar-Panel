@@ -140,7 +140,19 @@ Route::group(['prefix' => 'servers', 'middleware' => ['admin.permission:servers.
     Route::get('/view/{server:id}/delete', [Admin\Servers\ServerViewController::class, 'delete'])->name('admin.servers.view.delete');
 
     Route::post('/new', [Admin\Servers\CreateServerController::class, 'store'])->middleware('admin.permission:servers.create');
+    Route::post('/new/allocations', [Admin\Servers\CreateServerController::class, 'createAllocation'])
+        ->name('admin.servers.new.allocations')
+        ->middleware(['admin.permission:servers.create', 'admin.permission:allocations.manage']);
+    Route::post('/bulk-action', [Admin\Servers\ServerController::class, 'bulkAction'])
+        ->name('admin.servers.bulk-action')
+        ->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/quick-suspend', [Admin\Servers\ServerController::class, 'quickSuspend'])
+        ->name('admin.servers.quick-suspend')
+        ->middleware('admin.permission:servers.manage');
     Route::post('/view/{server:id}/build', [Admin\ServersController::class, 'updateBuild'])->middleware('admin.permission:servers.edit_build');
+    Route::post('/view/{server:id}/build/allocations', [Admin\ServersController::class, 'createBuildAllocation'])
+        ->name('admin.servers.view.build.allocations')
+        ->middleware(['admin.permission:servers.edit_build', 'admin.permission:allocations.manage']);
     Route::post('/view/{server:id}/startup', [Admin\ServersController::class, 'saveStartup'])->middleware('admin.permission:servers.edit_startup');
     Route::post('/view/{server:id}/database', [Admin\ServersController::class, 'newDatabase'])->middleware('admin.permission:servers.database');
     Route::post('/view/{server:id}/mounts', [Admin\ServersController::class, 'addMount'])->name('admin.servers.view.mounts.store')->middleware('admin.permission:servers.manage');

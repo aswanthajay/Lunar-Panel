@@ -164,6 +164,33 @@
                                 </div>
                                 <p class="text-muted small">Simply select which ports you would like to remove from the list above. If you want to assign a port on a different IP that is already in use you can select it from the left and delete it here.</p>
                             </div>
+
+                            {{-- Inline Quick Add Port(s) on Node --}}
+                            <div style="margin-top: 16px; padding: 12px 14px; background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.35); border-radius: 8px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                                    <span style="font-size: 12px; font-weight: 600; color: #34D399;">
+                                        <i class="fa fa-plus-circle"></i> Quick Add Port(s) Directly on Node ({{ $server->node->name }})
+                                    </span>
+                                    <span class="text-muted small">Creates ports on the node without leaving this page</span>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-4" style="margin-bottom: 6px;">
+                                        <input type="text" id="buildQuickIp" class="form-control input-sm" value="{{ $nodeIps[0] ?? '' }}" placeholder="Node IP (auto if blank)">
+                                    </div>
+                                    <div class="col-sm-3" style="margin-bottom: 6px;">
+                                        <input type="text" id="buildQuickPorts" class="form-control input-sm" value="{{ $suggestedPort ?? 25565 }}" placeholder="25565 or 25570-25575">
+                                    </div>
+                                    <div class="col-sm-5" style="display: flex; gap: 6px; margin-bottom: 6px;">
+                                        <button type="button" id="btnBuildAutoPort" class="btn btn-default btn-sm" title="Auto-find next available port">
+                                            <i class="fa fa-magic"></i> Auto
+                                        </button>
+                                        <button type="button" id="btnBuildQuickAddPort" class="btn btn-success btn-sm" style="flex: 1;">
+                                            <i class="fa fa-plus"></i> Add &amp; Select Port
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="buildQuickPortStatus" class="small" style="display: none; margin-top: 6px;"></div>
+                            </div>
                         </div>
                         <div class="box-footer">
                             {!! csrf_field() !!}
@@ -183,5 +210,43 @@
     $('#pAddAllocations').select2();
     $('#pRemoveAllocations').select2();
     $('#pAllocation').select2();
+
+    function buildAddPortRequest(portsOverride) {
+        var ip = $('#buildQuickIp').val().trim();
+        var ports = portsOverride || $('#buildQuickPorts').val().trim() || 'auto';
+        var token = $('input[name="_token"]').val();
+        var $status = $('#buildQuickPortStatus');
+        $('#btnBuildQuickAddPort').prop('disabled', true);
+
+        $.ajax({
+            url: '{{ route("admin.servers.view.build.allocations", $server->id) }}',
+            method: 'POST',
+            data: { _token: token, allocation_ip: ip, ports: ports },
+            dataType: 'json',
+        }).done(function (res) {
+            if (res.created && res.created.length > 0) {
+                var selected = $('#pAddAllocations').val() || [];
+                res.created.forEach(function (item) {
+                    if ($('#pAddAllocations option[value="' + item.id + '"]').length === 0) {
+                        $('#pAddAllocations').append(new Option(item.text, item.id, true, true));
+                    }
+                    selected.push(String(item.id));
+                });
+                $('#pAddAllocations').val(selected).trigger('change');
+                $status.removeClass('text-danger').addClass('text-success').html('<i class="fa fa-check-circle"></i> Created <strong>' + res.created.length + ' port(s)</strong> and pre-selected under Additional Ports. Click <strong>Update Build Configuration</strong> to attach!').show();
+            } else {
+                $status.removeClass('text-danger').addClass('text-info').html('<i class="fa fa-info-circle"></i> Port already exists on this node.').show();
+            }
+            if (res.next_port) $('#buildQuickPorts').val(res.next_port);
+        }).fail(function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Failed to create port(s).';
+            $status.removeClass('text-success').addClass('text-danger').html('<i class="fa fa-times-circle"></i> ' + err).show();
+        }).always(function () {
+            $('#btnBuildQuickAddPort').prop('disabled', false);
+        });
+    }
+
+    $('#btnBuildQuickAddPort').on('click', function () { buildAddPortRequest(); });
+    $('#btnBuildAutoPort').on('click', function () { buildAddPortRequest('auto'); });
     </script>
 @endsection

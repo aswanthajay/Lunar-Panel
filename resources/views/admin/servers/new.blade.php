@@ -14,7 +14,123 @@
 @endsection
 
 @section('content')
-<form action="{{ route('admin.servers.new') }}" method="POST">
+<style>
+    .votion-preset-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 10px;
+    }
+    .votion-preset-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid #232329;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .votion-preset-card:hover {
+        border-color: #10B981;
+        background: rgba(16, 185, 129, 0.06);
+        transform: translateY(-1px);
+    }
+    .votion-preset-card.is-active {
+        border-color: #10B981;
+        background: rgba(16, 185, 129, 0.14);
+        box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4);
+    }
+    .votion-preset-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+    .votion-preset-meta {
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: #9CA3AF;
+    }
+    .votion-preset-price {
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: #34D399;
+        font-weight: 600;
+        margin-top: 2px;
+    }
+    .votion-inline-port-box {
+        margin-top: 10px;
+        padding: 14px 16px;
+        background: rgba(16, 185, 129, 0.05);
+        border: 1px dashed rgba(16, 185, 129, 0.35);
+        border-radius: 8px;
+    }
+</style>
+
+<form id="createServerForm" action="{{ route('admin.servers.new') }}" method="POST">
+    {{-- 1-Click Game Server Express Builder --}}
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-success">
+                <div class="box-header with-border" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                    <div>
+                        <h3 class="box-title"><i class="fa fa-bolt text-green"></i> 1-Click Game Server Express Setup</h3>
+                        <span class="small text-muted" style="margin-left:8px;">Click any preset to auto-fill Nest, Egg, RAM, CPU, Disk, Game Type, Node, Port &amp; Billing</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span id="expressReadyStatus"></span>
+                        <button type="button" id="btnExpressLaunch" class="btn btn-success btn-sm" style="font-weight:600;">
+                            <i class="fa fa-bolt"></i> 1-Click Create Server
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="votion-preset-grid">
+                        <button type="button" class="votion-preset-card" data-preset="paper_4gb">
+                            <span class="votion-preset-title"><i class="fa fa-cube text-green"></i> PaperMC 4GB</span>
+                            <span class="votion-preset-meta">4 GB RAM &bull; 200% CPU &bull; 20 GB</span>
+                            <span class="votion-preset-price">₹499 / 30d &bull; Auto Port</span>
+                        </button>
+                        <button type="button" class="votion-preset-card" data-preset="mc_starter">
+                            <span class="votion-preset-title"><i class="fa fa-cubes text-aqua"></i> MC Starter 2GB</span>
+                            <span class="votion-preset-meta">2 GB RAM &bull; 100% CPU &bull; 10 GB</span>
+                            <span class="votion-preset-price">₹249 / 30d &bull; Auto Port</span>
+                        </button>
+                        <button type="button" class="votion-preset-card" data-preset="mc_modded">
+                            <span class="votion-preset-title"><i class="fa fa-fire text-yellow"></i> Modded SMP 8GB</span>
+                            <span class="votion-preset-meta">8 GB RAM &bull; 400% CPU &bull; 40 GB</span>
+                            <span class="votion-preset-price">₹899 / 30d &bull; Auto Port</span>
+                        </button>
+                        <button type="button" class="votion-preset-card" data-preset="bedrock_2gb">
+                            <span class="votion-preset-title"><i class="fa fa-gamepad text-purple"></i> Bedrock / Geyser</span>
+                            <span class="votion-preset-meta">2 GB RAM &bull; 150% CPU &bull; 10 GB</span>
+                            <span class="votion-preset-price">₹299 / 30d &bull; UDP 19132</span>
+                        </button>
+                        <button type="button" class="votion-preset-card" data-preset="fivem_8gb">
+                            <span class="votion-preset-title"><i class="fa fa-car text-red"></i> FiveM GTA V RP</span>
+                            <span class="votion-preset-meta">8 GB RAM &bull; 400% CPU &bull; 40 GB</span>
+                            <span class="votion-preset-price">₹999 / 30d &bull; 30120</span>
+                        </button>
+                        <button type="button" class="votion-preset-card" data-preset="samp_1gb">
+                            <span class="votion-preset-title"><i class="fa fa-flag text-yellow"></i> SA-MP / Open.MP</span>
+                            <span class="votion-preset-meta">1 GB RAM &bull; 100% CPU &bull; 5 GB</span>
+                            <span class="votion-preset-price">₹149 / 30d &bull; 7777</span>
+                        </button>
+                        <button type="button" class="votion-preset-card" data-preset="discord_bot">
+                            <span class="votion-preset-title"><i class="fa fa-robot fa-microchip text-blue"></i> Discord Bot</span>
+                            <span class="votion-preset-meta">512 MB RAM &bull; 100% CPU &bull; 5 GB</span>
+                            <span class="votion-preset-price">₹99 / 30d &bull; Node/Py</span>
+                        </button>
+                    </div>
+                    <div id="presetSummaryText" class="small text-muted" style="margin-top:10px;">
+                        Tip: Selecting a preset automatically picks the matching Egg, best Node, and an open Port (or creates one inline if none are free).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-xs-12">
             <div class="box">
@@ -26,12 +142,24 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="pName">Server Name</label>
-                            <input type="text" class="form-control" id="pName" name="name" value="{{ old('name') }}" placeholder="Server Name">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="pName" name="name" value="{{ old('name') }}" placeholder="Server Name">
+                                <span class="input-group-btn">
+                                    <button type="button" id="btnRandomServerName" class="btn btn-default" title="Generate random game server name">
+                                        <i class="fa fa-random"></i> Generate
+                                    </button>
+                                </span>
+                            </div>
                             <p class="small text-muted no-margin">Character limits: <code>a-z A-Z 0-9 _ - .</code> and <code>[Space]</code>.</p>
                         </div>
 
                         <div class="form-group">
-                            <label for="pUserId">Server Owner</label>
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                                <label for="pUserId" style="margin:0;">Server Owner</label>
+                                <button type="button" id="btnAssignMeOwner" class="btn btn-xs btn-default">
+                                    <i class="fa fa-user"></i> Assign to Me
+                                </button>
+                            </div>
                             <select id="pUserId" name="owner_id" class="form-control" style="padding-left:0;"></select>
                             <p class="small text-muted no-margin">Email address of the Server Owner.</p>
                         </div>
@@ -134,8 +262,9 @@
         <div class="col-xs-12">
             <div class="box">
                 <div class="overlay" id="allocationLoader" style="display:none;"><i class="fa fa-refresh fa-spin"></i></div>
-                <div class="box-header with-border">
+                <div class="box-header with-border" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <h3 class="box-title">Allocation Management</h3>
+                    <span id="nodeCapacityMeta" class="small text-muted" style="font-family:var(--font-mono);"></span>
                 </div>
 
                 <div class="box-body row">
@@ -168,6 +297,47 @@
                         <label for="pAllocationAdditional">Additional Allocation(s)</label>
                         <select id="pAllocationAdditional" name="allocation_additional[]" class="form-control" multiple></select>
                         <p class="small text-muted no-margin">Additional allocations to assign to this server on creation.</p>
+                    </div>
+
+                    {{-- Inline Port Creator right inside Server Creation --}}
+                    <div class="col-xs-12">
+                        <div class="votion-inline-port-box">
+                            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                                <span style="font-size:12px;font-weight:700;color:#34D399;">
+                                    <i class="fa fa-plus-circle"></i> Direct Port Creator (No Need to Leave This Page)
+                                </span>
+                                <span class="small text-muted">Supports single port (<code>25565</code>), comma list (<code>25565,25566</code>), or range (<code>25570-25575</code>)</span>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-3" style="margin-bottom:8px;">
+                                    <label class="small text-muted" style="margin-bottom:3px;">Node IP</label>
+                                    <select id="quickAllocIp" class="form-control input-sm"></select>
+                                    <div id="quickAllocCustomIpWrap" style="display:none;margin-top:6px;">
+                                        <input type="text" id="quickAllocCustomIp" class="form-control input-sm" placeholder="Enter IP or CIDR">
+                                    </div>
+                                </div>
+                                <div class="col-sm-3" style="margin-bottom:8px;">
+                                    <label class="small text-muted" style="margin-bottom:3px;">Port / Range</label>
+                                    <input type="text" id="quickAllocPorts" class="form-control input-sm" placeholder="e.g. 25565 or 25570-25575">
+                                </div>
+                                <div class="col-sm-2" style="margin-bottom:8px;">
+                                    <label class="small text-muted" style="margin-bottom:3px;">IP Alias (Optional)</label>
+                                    <input type="text" id="quickAllocAlias" class="form-control input-sm" placeholder="play.domain.com">
+                                </div>
+                                <div class="col-sm-4" style="margin-bottom:8px;">
+                                    <label class="small text-muted" style="margin-bottom:3px;">Actions</label>
+                                    <div style="display:flex;gap:6px;">
+                                        <button type="button" id="btnAutoFindPort" class="btn btn-default btn-sm" title="Automatically find & add the next unused port">
+                                            <i class="fa fa-magic"></i> Next Free Port
+                                        </button>
+                                        <button type="button" id="btnQuickAddAllocation" class="btn btn-success btn-sm" style="flex:1;font-weight:600;">
+                                            <i class="fa fa-plus"></i> Add Port &amp; Select
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="quickAllocFeedback" class="small" style="display:none;margin-top:4px;"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -211,8 +381,16 @@
     <div class="row">
         <div class="col-xs-12">
             <div class="box">
-                <div class="box-header with-border">
+                <div class="box-header with-border" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <h3 class="box-title">Resource Management</h3>
+                    <div class="btn-group btn-group-xs" role="group" aria-label="Quick Resource Tiers">
+                        <button type="button" class="btn btn-default votion-tier-btn" data-mem="1024" data-cpu="100" data-disk="5120">1 GB / 1vCPU</button>
+                        <button type="button" class="btn btn-default votion-tier-btn" data-mem="2048" data-cpu="150" data-disk="10240">2 GB / 1.5vCPU</button>
+                        <button type="button" class="btn btn-default votion-tier-btn" data-mem="4096" data-cpu="200" data-disk="20480">4 GB / 2vCPU</button>
+                        <button type="button" class="btn btn-default votion-tier-btn" data-mem="8192" data-cpu="400" data-disk="40960">8 GB / 4vCPU</button>
+                        <button type="button" class="btn btn-default votion-tier-btn" data-mem="16384" data-cpu="600" data-disk="81920">16 GB / 6vCPU</button>
+                        <button type="button" class="btn btn-default votion-tier-btn" data-mem="0" data-cpu="0" data-disk="0">Unlimited</button>
+                    </div>
                 </div>
 
                 <div class="box-body row">
@@ -412,7 +590,10 @@
         // END Persist 'Service Variables'
     </script>
 
-    {!! Theme::js('js/admin/new-server.js?v=20220530') !!}
+    <script type="application/javascript">
+        window.VotionCreateAllocUrl = '{{ route("admin.servers.new.allocations") }}';
+    </script>
+    {!! Theme::js('js/admin/new-server.js?v=20261130') !!}
 
     <script type="application/javascript">
         $(document).ready(function() {

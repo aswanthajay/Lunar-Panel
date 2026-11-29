@@ -106,4 +106,109 @@ class AssignmentService
 
         $this->connection->commit();
     }
+
+    /**
+     * Determine the most likely IP address for creating new allocations on a node.
+     */
+    public function resolveDefaultIp(Node $node): ?string
+    {
+        $existingIp = $node->allocations()->orderByDesc('id')->value('ip');
+        if ($existingIp) {
+            return $existingIp;
+        }
+
+        if (!empty($node->fqdn)) {
+            $resolved = @gethostbyname($node->fqdn);
+            if ($resolved && filter_var($resolved, FILTER_VALIDATE_IP)) {
+                return $resolved;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Suggest the next available port on a node (optionally scoped to an IP).
+     */
+    public function suggestNextFreePort(Node $node, ?string $ip = null, int $preferredStart = 25565): int
+    {
+        $query = $node->allocations();
+        if ($ip) {
+            $query->where('ip', $ip);
+        }
+
+        $usedPorts = $query->pluck('port')->map(fn ($p) => (int) $p)->flip()->all();
+        $candidate = max(self::PORT_FLOOR + 1, min(self::PORT_CEIL, $preferredStart));
+
+        while (isset($usedPorts[$candidate]) && $candidate < self::PORT_CEIL) {
+            ++$candidate;
+        }
+
+        if (isset($usedPorts[$candidate])) {
+            $candidate = self::PORT_FLOOR + 1;
+            while (isset($usedPorts[$candidate]) && $candidate < self::PORT_CEIL) {
+                ++$candidate;
+            }
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Create one or more ports from admin inline UI ("25565", "25565,25566", "25570-25575", or "auto")
+     * and return metadata about newly available unassigned allocations on the node.
+     *
+     * @throws \Pterodactyl\Exceptions\DisplayException
+     */
+    public function createFromInput(Node $node, ?string $ip, string $portsInput, ?string $alias = null): array
+    {
+        $targetIp = trim((string) $ip) !== '' ? trim((string) $ip) : $this->resolveDefaultIp($node);
+        if (!$targetIp) {
+            throw new DisplayException('Could not determine a valid node IP address. Please enter the node IP manually.');
+        }
+
+        $trimmed = trim($portsInput);
+        if (strtolower($trimmed) === 'auto' || $trimmed === '') {
+            $ports = [(string) $this->suggestNextFreePort($node, $targetIp)];
+        } else {
+            $ports = array_values(array_filter(array_map('trim', explode(',', $trimmed)), fn ($v) => $v !== ''));
+            if (empty($ports)) {
+                throw new DisplayException('Please provide at least one valid port (1025-65535) or port range.');
+            }
+        }
+
+        $beforeIds = $node->allocations()->pluck('id')->all();
+
+        $this->handle($node, [
+            'allocation_ip' => $targetIp,
+            'allocation_alias' => $alias ? trim($alias) : null,
+            'allocation_ports' => $ports,
+        ]);
+
+        $unassigned = $node->allocations()
+            ->whereNull('server_id')
+            ->orderBy('ip')
+            ->orderBy('port')
+            ->get(['id', 'ip', 'ip_alias', 'port']);
+
+        $created = $unassigned->whereNotIn('id', $beforeIds)->values();
+
+        return [
+            'ip' => $targetIp,
+            'created' => $created->map(fn ($a) => [
+                'id' => $a->id,
+                'ip' => $a->ip,
+                'port' => $a->port,
+                'text' => sprintf('%s:%s', $a->ip_alias ?: $a->ip, $a->port),
+            ])->all(),
+            'allocations' => $unassigned->map(fn ($a) => [
+                'id' => $a->id,
+                'ip' => $a->ip,
+                'port' => $a->port,
+                'text' => sprintf('%s:%s', $a->ip, $a->port),
+            ])->all(),
+            'ips' => $node->allocations()->select('ip')->distinct()->pluck('ip')->values()->all(),
+            'next_port' => $this->suggestNextFreePort($node, $targetIp),
+        ];
+    }
 }

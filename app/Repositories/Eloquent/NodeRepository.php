@@ -116,8 +116,15 @@ class NodeRepository extends EloquentRepository implements NodeRepositoryInterfa
      */
     public function getNodesForServerCreation(): Collection
     {
-        return $this->getBuilder()->with('allocations')->get()->map(function (Node $item) {
-            $filtered = $item->getRelation('allocations')->where('server_id', null)->map(function ($map) {
+        $usedByNode = \Pterodactyl\Models\Server::query()
+            ->selectRaw('node_id, COALESCE(SUM(memory), 0) as used_memory, COALESCE(SUM(disk), 0) as used_disk')
+            ->groupBy('node_id')
+            ->get()
+            ->keyBy('node_id');
+
+        return $this->getBuilder()->with('allocations')->get()->map(function (Node $item) use ($usedByNode) {
+            $allAllocations = $item->getRelation('allocations');
+            $filtered = $allAllocations->where('server_id', null)->map(function ($map) {
                 return collect($map)->only(['id', 'ip', 'port']);
             });
 
@@ -128,9 +135,38 @@ class NodeRepository extends EloquentRepository implements NodeRepositoryInterfa
                 ];
             })->values();
 
+            $ips = $allAllocations->pluck('ip')->unique()->values()->all();
+            $usedPorts = $allAllocations->pluck('port')->map(fn ($p) => (int) $p)->flip()->all();
+            $nextPort = 25565;
+            while (isset($usedPorts[$nextPort]) && $nextPort < 65535) {
+                ++$nextPort;
+            }
+
+            $resolvedIp = $ips[0] ?? null;
+            if (!$resolvedIp && !empty($item->fqdn)) {
+                $dns = @gethostbyname($item->fqdn);
+                if ($dns && filter_var($dns, FILTER_VALIDATE_IP)) {
+                    $resolvedIp = $dns;
+                }
+            }
+
+            $usage = $usedByNode->get($item->id);
+            $usedMem = $usage ? (int) $usage->used_memory : 0;
+            $usedDisk = $usage ? (int) $usage->used_disk : 0;
+            $memLimit = (int) ($item->memory * (1 + ($item->memory_overallocate / 100)));
+            $diskLimit = (int) ($item->disk * (1 + ($item->disk_overallocate / 100)));
+
             return [
                 'id' => $item->id,
                 'text' => $item->name,
+                'fqdn' => $item->fqdn,
+                'ips' => $ips,
+                'resolved_ip' => $resolvedIp,
+                'next_port' => $nextPort,
+                'memory' => (int) $item->memory,
+                'free_memory' => max(0, $memLimit - $usedMem),
+                'disk' => (int) $item->disk,
+                'free_disk' => max(0, $diskLimit - $usedDisk),
                 'allocations' => $item->ports,
             ];
         })->values();

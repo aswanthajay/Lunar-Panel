@@ -81,11 +81,19 @@ class ServerViewController extends Controller
         $this->authorizeServerAccess($request, $server, 'servers.build');
 
         $allocations = $server->node->allocations->toBase();
+        $nodeIps = $allocations->pluck('ip')->unique()->values()->all();
+        $usedPorts = $allocations->pluck('port')->map(fn ($p) => (int) $p)->flip()->all();
+        $suggestedPort = 25565;
+        while (isset($usedPorts[$suggestedPort]) && $suggestedPort < 65535) {
+            ++$suggestedPort;
+        }
 
         return $this->view->make('admin.servers.view.build', [
             'server' => $server,
             'assigned' => $allocations->where('server_id', $server->id)->sortBy('port')->sortBy('ip'),
             'unassigned' => $allocations->where('server_id', null)->sortBy('port')->sortBy('ip'),
+            'nodeIps' => $nodeIps,
+            'suggestedPort' => $suggestedPort,
         ]);
     }
 

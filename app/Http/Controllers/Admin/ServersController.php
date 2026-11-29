@@ -5,6 +5,7 @@ namespace Pterodactyl\Http\Controllers\Admin;
 use Illuminate\Http\Request;
 use Pterodactyl\Models\User;
 use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
 use Pterodactyl\Models\Mount;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Database;
@@ -16,6 +17,7 @@ use Pterodactyl\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Pterodactyl\Services\Servers\SuspensionService;
+use Pterodactyl\Services\Allocations\AssignmentService;
 use Pterodactyl\Repositories\Eloquent\MountRepository;
 use Pterodactyl\Services\Servers\ServerDeletionService;
 use Pterodactyl\Services\Servers\ReinstallServerService;
@@ -279,5 +281,39 @@ class ServersController extends Controller
         $this->alert->success('Mount was removed successfully.')->flash();
 
         return redirect()->route('admin.servers.view.mounts', $server->id);
+    }
+
+    /**
+     * Inline-create allocations on the server's node directly from Build Configuration.
+     */
+    public function createBuildAllocation(Request $request, Server $server, AssignmentService $assignmentService): JsonResponse
+    {
+        $validated = $request->validate([
+            'allocation_ip' => 'nullable|string|max:191',
+            'allocation_alias' => 'nullable|string|max:191',
+            'ports' => 'required|string|max:191',
+        ]);
+
+        $node = $server->node;
+        $user = $request->user();
+        if ($user && !$user->root_admin) {
+            $allowedNodes = $user->getAllowedNodeIds();
+            if ($allowedNodes !== null && !in_array($node->id, $allowedNodes, true)) {
+                return response()->json(['error' => 'You do not have permission to manage allocations on this node.'], 403);
+            }
+        }
+
+        try {
+            $result = $assignmentService->createFromInput(
+                $node,
+                $validated['allocation_ip'] ?? null,
+                $validated['ports'],
+                $validated['allocation_alias'] ?? null
+            );
+
+            return response()->json($result);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
     }
 }
