@@ -483,7 +483,7 @@ export default () => {
                 <div className="flex items-center gap-1.5 font-mono text-xs">
                     {/* Hardware Acceleration Indicator */}
                     <div
-                        className={`hidden md:flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono cursor-default select-none ${
+                        className={`gta-webgl-badge hidden md:flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono cursor-default select-none ${
                             isWebglActive
                                 ? 'bg-[#0B231A] border-[#134E3A] text-[#34D399]'
                                 : 'bg-[#18181B] border-[#27272A] text-[#71717A]'
@@ -577,7 +577,7 @@ export default () => {
                     <div className="gta-console-cmd-bar flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
                         <span className="font-mono text-xs text-[#10B981] select-none mr-2.5 font-semibold">$</span>
                         <input
-                            className="flex-1 bg-transparent text-[#FFFFFF] font-mono text-xs outline-none placeholder-[#71717A]"
+                            className="gta-console-input flex-1 bg-transparent text-[#FFFFFF] font-mono text-xs outline-none placeholder-[#71717A]"
                             type={'text'}
                             value={commandInputValue}
                             onChange={(e) => setCommandInputValue(e.target.value)}

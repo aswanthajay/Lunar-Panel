@@ -924,6 +924,7 @@ html[data-theme="gta6"] .gta-metrics-panel span.text-base {
   font-weight: 700 !important;
 }
 
+html[data-theme="gta6"] #main-content .gta-webgl-badge,
 html[data-theme="gta6"] #main-content button[title="Toggle auto-scroll lock"],
 html[data-theme="gta6"] #main-content button[title="Clear terminal buffer"],
 html[data-theme="gta6"] #main-content button[title="Export current terminal buffer as .log file"],
@@ -938,6 +939,12 @@ html[data-theme="gta6"] .gta-console-cmd-bar {
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   padding: 6px 8px 6px 18px !important;
   margin-top: 10px !important;
+}
+
+html[data-theme="gta6"] .gta-console-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="gta6"] .gta-console-return {
