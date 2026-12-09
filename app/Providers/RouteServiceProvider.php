@@ -102,13 +102,19 @@ class RouteServiceProvider extends ServiceProvider
         // limit of two per minute for the requester so that there is less ability to
         // trigger email spam.
         RateLimiter::for('authentication', function (Request $request) {
-            if ($request->route()->named('auth.post.forgot-password')) {
-                return Limit::perMinute(3)->by($request->ip());
+            if ($request->route()?->named('auth.post.forgot-password')) {
+                return Limit::perMinute(5)->by($request->ip());
             }
 
-            $identifier = strtolower(trim((string) $request->input('user', $request->input('email', ''))));
+            $rawId = $request->input('user')
+                ?? $request->input('email')
+                ?? $request->input('verification_token')
+                ?? $request->input('confirmation_token')
+                ?? '';
+            $identifier = is_scalar($rawId) ? strtolower(trim((string) $rawId)) : '';
+            $key = $identifier !== '' ? ($request->ip() . '|' . $identifier) : $request->ip();
 
-            return Limit::perMinute(15)->by($request->ip() . '|' . $identifier);
+            return Limit::perMinute(30)->by($key);
         });
 
         // High-throughput rate limits tailored for 1000+ daily users without breaking UI polling

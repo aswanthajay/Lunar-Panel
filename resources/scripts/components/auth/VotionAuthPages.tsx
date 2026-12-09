@@ -258,6 +258,20 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         else if (mode === 'forgot-password') history.push('/auth/password');
     };
 
+    const extractAuthError = (err: any, fallback: string): string => {
+        const errors = err?.response?.data?.errors;
+        if (Array.isArray(errors) && errors[0]?.detail) {
+            return errors[0].detail;
+        }
+        if (errors && typeof errors === 'object') {
+            const first = Object.values(errors).flat()[0];
+            if (typeof first === 'string' && first.trim()) {
+                return first;
+            }
+        }
+        return err?.response?.data?.error || err?.response?.data?.message || fallback;
+    };
+
     const handleAuthSuccess = (intended?: string, promptPasskey?: boolean) => {
         const targetUrl = intended || '/';
         setPendingRedirectUrl(targetUrl);
@@ -330,19 +344,18 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
 
             if (res.data?.data?.complete) {
                 handleAuthSuccess(res.data.data.intended, res.data.data.prompt_passkey);
-            } else if (res.data?.data?.use_totp || res.data?.data?.use_checkpoint) {
-                setTempToken(res.data.data.token || '');
+            } else if (
+                res.data?.data?.confirmation_token ||
+                res.data?.data?.use_totp ||
+                res.data?.data?.use_checkpoint
+            ) {
+                setTempToken(res.data.data.confirmation_token || res.data.data.token || '');
                 setAuthMode('2fa');
             } else {
                 handleAuthSuccess('/', false);
             }
         } catch (err: any) {
-            const msg =
-                err.response?.data?.errors?.[0]?.detail ||
-                err.response?.data?.error ||
-                err.response?.data?.message ||
-                'Authentication failed. Please check your credentials.';
-            setErrorMsg(msg);
+            setErrorMsg(extractAuthError(err, 'Authentication failed. Please check your credentials.'));
         } finally {
             setIsLoading(false);
         }
@@ -355,8 +368,8 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
 
         try {
             const res = await http.post('/auth/login/checkpoint', {
-                code: totpCode.trim(),
-                token: tempToken,
+                confirmation_token: tempToken,
+                authentication_code: totpCode.trim(),
             });
 
             if (res.data?.data?.complete) {
@@ -365,11 +378,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                 handleAuthSuccess('/', false);
             }
         } catch (err: any) {
-            const msg =
-                err.response?.data?.errors?.[0]?.detail ||
-                err.response?.data?.error ||
-                'Invalid authenticator code. Please try again.';
-            setErrorMsg(msg);
+            setErrorMsg(extractAuthError(err, 'Invalid authenticator code. Please try again.'));
         } finally {
             setIsLoading(false);
         }
@@ -406,11 +415,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                 setTimeout(() => changeMode('login'), 1500);
             }
         } catch (err: any) {
-            const msg =
-                err.response?.data?.errors?.[0]?.detail ||
-                err.response?.data?.message ||
-                'Registration failed. Please check your details.';
-            setErrorMsg(msg);
+            setErrorMsg(extractAuthError(err, 'Registration failed. Please check your details.'));
         } finally {
             setIsLoading(false);
         }
@@ -435,11 +440,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                 setTimeout(() => changeMode('login'), 1500);
             }
         } catch (err: any) {
-            const msg =
-                err.response?.data?.errors?.[0]?.detail ||
-                err.response?.data?.error ||
-                'Invalid verification code. Please check and try again.';
-            setErrorMsg(msg);
+            setErrorMsg(extractAuthError(err, 'Invalid verification code. Please check and try again.'));
         } finally {
             setIsLoading(false);
         }
