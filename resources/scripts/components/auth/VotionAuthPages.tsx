@@ -264,7 +264,8 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
             return errors[0].detail;
         }
         if (errors && typeof errors === 'object') {
-            const first = Object.values(errors).flat()[0];
+            const firstVal = Object.values(errors)[0];
+            const first = Array.isArray(firstVal) ? firstVal[0] : firstVal;
             if (typeof first === 'string' && first.trim()) {
                 return first;
             }
