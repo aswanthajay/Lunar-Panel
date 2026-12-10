@@ -333,7 +333,7 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                     </button>
 
                     {notificationsOpen && (
-                        <div className="notification-panel absolute right-0 top-11 w-72 bg-white dark:bg-[#121212] border border-[#dedfdf] dark:border-[#262626] rounded-xl shadow-2xl p-4 z-[200] text-xs">
+                        <div className="notification-panel absolute right-0 top-11 w-[calc(100vw-24px)] max-w-[18rem] sm:w-72 bg-white dark:bg-[#121212] border border-[#dedfdf] dark:border-[#262626] rounded-xl shadow-2xl p-4 z-[200] text-xs">
                             <div className="flex items-center justify-between pb-2 border-b border-[#dedfdf] dark:border-[#262626]">
                                 <span className="font-bold text-[#1a1a1a] dark:text-white">Notifications</span>
                                 <span className="text-[10px] text-[#16a34a] font-semibold">Up to date</span>
@@ -477,7 +477,7 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                     </button>
 
                     {downloadsOpen && (
-                        <div className="downloads-dropdown-menu active absolute right-0 top-11 w-80 sm:w-[460px] max-h-[85vh] flex flex-col bg-white dark:bg-[#0c0c0c] border border-[#dedfdf] dark:border-[#222222] rounded-xl shadow-2xl p-4 z-[200] text-xs font-sans">
+                        <div className="downloads-dropdown-menu active absolute right-0 top-11 w-[calc(100vw-24px)] max-w-[460px] sm:w-[460px] max-h-[85vh] flex flex-col bg-white dark:bg-[#0c0c0c] border border-[#dedfdf] dark:border-[#222222] rounded-xl shadow-2xl p-4 z-[200] text-xs font-sans">
                             {/* Header */}
                             <div className="flex items-center justify-between pb-2.5 border-b border-[#dedfdf] dark:border-[#222222] shrink-0">
                                 <div className="flex items-center gap-2">

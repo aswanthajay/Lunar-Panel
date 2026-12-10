@@ -50,7 +50,7 @@ const ServerConsoleContainer = () => {
                 <div className="flex-1 min-w-0 flex flex-col gap-4">
 
                     {/* Tab strip at top of canvas */}
-                    <div className="gta-console-tabs flex items-center border-b border-[#111111]" style={{ fontFamily: 'var(--font-sans)' }}>
+                    <div className="gta-console-tabs flex items-center gap-1 overflow-x-auto hide-scrollbar border-b border-[#111111]" style={{ fontFamily: 'var(--font-sans)' }}>
                         {([
                             { id: 'stream'    as const, label: 'Console' },
                             { id: 'telemetry' as const, label: 'Analytics' },
@@ -60,7 +60,7 @@ const ServerConsoleContainer = () => {
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`gta-console-tab px-4 py-2.5 text-[12px] transition-colors cursor-pointer border-b-[1.5px] -mb-px ${
+                                className={`gta-console-tab px-3 sm:px-4 py-2.5 text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-[1.5px] -mb-px ${
                                     activeTab === tab.id
                                         ? 'is-active text-[#FFFFFF] border-[#FFFFFF]'
                                         : 'text-[#606060] border-transparent hover:text-[#A0A0A0]'

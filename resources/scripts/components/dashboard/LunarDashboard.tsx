@@ -910,7 +910,7 @@ export default ({ servers, onPageSelect }: Props) => {
                     </p>
                 </div>
 
-                <div className='flex items-center gap-2.5'>
+                <div className='flex flex-wrap items-center gap-2 sm:gap-2.5'>
                     {isAdmin && (
                         <div className='gta-view-switcher flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg mr-1'>
                             <button
@@ -982,7 +982,7 @@ export default ({ servers, onPageSelect }: Props) => {
                         <div>
                             {/* 1. Cluster Telemetry Header - Unboxed plain-text label with thin bottom divider */}
                             <div className='flex items-center pb-3 mb-4 border-b border-[#1F1F1F]'>
-                                <div className='flex items-center gap-2.5'>
+                                <div className='flex flex-wrap items-center gap-2 sm:gap-2.5'>
                                     <h2 className='font-sans font-semibold text-sm text-white tracking-tight m-0'>
                                         {isAdmin ? 'Cluster Telemetry' : 'Resource Allocation'}
                                     </h2>
@@ -1125,7 +1125,7 @@ export default ({ servers, onPageSelect }: Props) => {
                         <div className='pt-2'>
                             {/* 2. Active Instances Header & Toolbar - Unboxed plain-text label with thin bottom divider */}
                             <div className='flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-[#1F1F1F]'>
-                                <div className='flex items-center gap-2.5'>
+                                <div className='flex flex-wrap items-center gap-2 sm:gap-2.5'>
                                     <h2 className='font-sans font-semibold text-sm text-white tracking-tight m-0'>
                                         My Active Instances & Bots
                                     </h2>
@@ -1143,7 +1143,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                     </span>
                                 </div>
 
-                                <div className='flex items-center gap-3'>
+                                <div className='flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto'>
                                     {/* Segmented View Switcher: Card Grid vs. Compact Data Table */}
                                     <div className='gta-view-switcher h-[32px] box-border flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg'>
                                         <button
@@ -1197,13 +1197,13 @@ export default ({ servers, onPageSelect }: Props) => {
                                         </button>
                                     </div>
 
-                                    <div className='relative'>
+                                    <div className='relative flex-1 min-w-[150px] sm:flex-none'>
                                         <input
                                             type='text'
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             placeholder='Search servers, bots, nodes...'
-                                            className='h-[32px] box-border border border-[#1F1F1F] hover:border-[#383838] focus:border-[#383838] rounded-lg px-3 text-xs text-white bg-[#0A0A0A] outline-none w-52 sm:w-56 font-mono placeholder-[#525252] transition-colors flex items-center'
+                                            className='h-[32px] box-border border border-[#1F1F1F] hover:border-[#383838] focus:border-[#383838] rounded-lg px-3 text-xs text-white bg-[#0A0A0A] outline-none w-full sm:w-56 font-mono placeholder-[#525252] transition-colors flex items-center'
                                         />
                                     </div>
                                 </div>
@@ -1666,7 +1666,7 @@ export default ({ servers, onPageSelect }: Props) => {
                                                 )}
                                             </div>
                                             <div className='flex items-center justify-between text-[10px] font-mono text-[#71717A] pt-0.5'>
-                                                <div className='flex items-center gap-2.5'>
+                                                <div className='flex flex-wrap items-center gap-2 sm:gap-2.5'>
                                                     <span className='flex items-center gap-1' title='Running instances'>
                                                         <span className='w-1.5 h-1.5 rounded-full bg-[#10B981]' />
                                                         <span className='text-[#EDEDED] font-medium'>

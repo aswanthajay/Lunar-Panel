@@ -959,3 +959,146 @@ html[data-theme="gta6"] .gta-console-return {
 html[data-theme="gta6"] .gta-console-return span:last-child {
   color: #0b0714 !important;
 }
+
+/* 18. Responsive Mobile & Tablet Layouts (Desktop >= 1024px untouched) */
+@media (max-width: 1023px) {
+  html[data-theme="gta6"] #main-content {
+    padding: 18px 18px 28px 18px !important;
+  }
+
+  html[data-theme="gta6"] .gta-map-noc-aside {
+    height: auto !important;
+    max-height: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-theme="gta6"],
+  html[data-theme="gta6"] body,
+  html[data-theme="gta6"] #app,
+  html[data-theme="gta6"] .app-container {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  html[data-theme="gta6"] .app-header {
+    height: 52px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
+  }
+
+  html[data-theme="gta6"] .mobile-menu-trigger {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+  }
+
+  html[data-theme="gta6"] .gta-topbar-breadcrumb {
+    max-width: 44vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px !important;
+  }
+
+  html[data-theme="gta6"] .gta-role-right,
+  html[data-theme="gta6"] .gta-keycap-bar {
+    display: none !important;
+  }
+
+  html[data-theme="gta6"] #main-content {
+    padding: 14px 12px 24px 12px !important;
+  }
+
+  html[data-theme="gta6"] #main-content h1 {
+    font-size: clamp(26px, 7.2vw, 34px) !important;
+    line-height: 1.08 !important;
+  }
+
+  html[data-theme="gta6"] .gta-kpi-number {
+    font-size: clamp(26px, 7vw, 32px) !important;
+  }
+
+  html[data-theme="gta6"] .gta-overview-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 16px !important;
+  }
+
+  html[data-theme="gta6"] .gta-fleet-header {
+    gap: 14px !important;
+  }
+
+  html[data-theme="gta6"] .gta-fleet-controls {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  html[data-theme="gta6"] .gta-fleet-status-group {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  html[data-theme="gta6"] .gta-fleet-status-btn {
+    padding: 7px 14px !important;
+    min-height: 36px;
+  }
+
+  html[data-theme="gta6"] .gta-fleet-search {
+    width: 100% !important;
+    order: 4 !important;
+    margin-left: 0 !important;
+  }
+
+  html[data-theme="gta6"] .gta-srv-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  html[data-theme="gta6"] .gta-srv-title {
+    font-size: clamp(22px, 6vw, 28px) !important;
+  }
+
+  html[data-theme="gta6"] .gta-srv-power {
+    flex-wrap: wrap !important;
+  }
+
+  html[data-theme="gta6"] .gta-srv-power button,
+  html[data-theme="gta6"] .gta-srv-admin,
+  html[data-theme="gta6"] .gta-pill-cta {
+    min-height: 38px;
+    padding: 7px 14px !important;
+  }
+
+  html[data-theme="gta6"] .gta-console-tabs {
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  html[data-theme="gta6"] .gta-console-cmd-bar {
+    padding: 6px 8px 6px 14px !important;
+    gap: 8px;
+  }
+
+  html[data-theme="gta6"] .gta-console-input {
+    font-size: 14px !important;
+    min-width: 0;
+  }
+
+  html[data-theme="gta6"] .gta-fleet-table-wrap,
+  html[data-theme="gta6"] #main-content .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  html[data-theme="gta6"] #main-content .appearance-mode-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 479px) {
+  html[data-theme="gta6"] .gta-topbar-breadcrumb {
+    display: none !important;
+  }
+}

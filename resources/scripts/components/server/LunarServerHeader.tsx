@@ -41,10 +41,10 @@ export default () => {
             />
 
             {/* Main service bar */}
-            <div className="gta-srv-bar bg-[#000000] border-x border-b border-[#1F1F1F] px-6 py-3 flex items-center justify-between gap-6">
+            <div className="gta-srv-bar bg-[#000000] border-x border-b border-[#1F1F1F] px-3 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
 
                 {/* LEFT: status + name */}
-                <div className="gta-srv-left flex items-center gap-5 min-w-0">
+                <div className="gta-srv-left flex items-center gap-3 sm:gap-5 min-w-0 w-full sm:w-auto">
                     {/* Status Indicator Box */}
                     <ServerStatusBox status={status} isRestarting={isRestarting} size="medium" />
 
@@ -52,10 +52,10 @@ export default () => {
                     <span className="gta-srv-divider w-px h-4 bg-[#1F1F1F] hidden sm:block shrink-0" />
 
                     {/* Name — editorial serif */}
-                    <div className="min-w-0 hidden sm:block">
-                        <div className="flex items-center gap-2.5">
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2.5 flex-wrap">
                             <h1
-                                className="gta-srv-title text-[20px] sm:text-[22px] text-[#FFFFFF] font-semibold truncate m-0 font-sans tracking-tight leading-none"
+                                className="gta-srv-title text-[18px] sm:text-[22px] text-[#FFFFFF] font-semibold truncate m-0 font-sans tracking-tight leading-none"
                             >
                                 {serverName}
                             </h1>
@@ -72,7 +72,7 @@ export default () => {
 
                         {/* Meta row */}
                         <div
-                            className="flex items-center gap-2 mt-1 text-xs"
+                            className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-xs"
                         >
                             {primaryAlloc ? (
                                 <CopyOnClick text={address}>
@@ -112,7 +112,7 @@ export default () => {
                 </div>
 
                 {/* RIGHT: power controls */}
-                <div className="gta-srv-power flex items-center gap-2 shrink-0">
+                <div className="gta-srv-power flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
                     <Can action={['control.start', 'control.stop', 'control.restart']} matchAny>
                         <PowerButtons className="flex items-center gap-2" />
                     </Can>

@@ -66,6 +66,17 @@
         border: 1px dashed rgba(16, 185, 129, 0.35);
         border-radius: 8px;
     }
+    @media (max-width: 767px) {
+        .votion-preset-grid {
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        }
+        .set-expiry-btn {
+            min-width: 92px;
+        }
+        #quickAllocIp, #quickAllocPorts, #quickAllocAlias, #btnAutoFindPort, #btnQuickAddAllocation {
+            min-height: 38px;
+        }
+    }
 </style>
 
 <form id="createServerForm" action="{{ route('admin.servers.new') }}" method="POST">
@@ -230,7 +241,7 @@
                     <div class="col-md-6">
                         <label class="control-label">Quick Expiry Presets</label>
                         <p class="small text-muted no-margin" style="margin-bottom: 8px;">Click to quickly configure standard game server billing intervals:</p>
-                        <div class="btn-group btn-group-justified" style="display: flex; gap: 4px; margin-bottom: 12px;" role="group">
+                        <div class="btn-group btn-group-justified" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;" role="group">
                             <a href="javascript:void(0)" class="btn btn-default btn-sm set-expiry-btn" data-days="7" style="flex: 1 1 auto; border-radius: 5px;">+7 Days</a>
                             <a href="javascript:void(0)" class="btn btn-default btn-sm set-expiry-btn" data-days="30" style="flex: 1 1 auto; border-radius: 5px;">+30 Days</a>
                             <a href="javascript:void(0)" class="btn btn-default btn-sm set-expiry-btn" data-days="90" style="flex: 1 1 auto; border-radius: 5px;">+90 Days</a>

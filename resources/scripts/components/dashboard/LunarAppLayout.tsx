@@ -35,7 +35,7 @@ export default ({ children }: Props) => {
 
     if (isGta6) {
         return (
-            <div className="app-container h-screen w-full max-w-full flex flex-row overflow-hidden font-sans bg-[#0b0714] text-[#f8fafc] select-none transition-colors duration-150">
+            <div className="app-container h-screen h-[100dvh] w-full max-w-full flex flex-row overflow-hidden font-sans bg-[#0b0714] text-[#f8fafc] select-none transition-colors duration-150">
                 {isMobileNavOpen && (
                     <div
                         className="fixed inset-0 bg-black/60 z-[200] md:hidden backdrop-blur-sm transition-opacity"
@@ -87,7 +87,7 @@ export default ({ children }: Props) => {
     }
 
     return (
-        <div className="app-container h-screen w-full max-w-full flex flex-col overflow-hidden font-sans bg-[#fbfaf9] dark:bg-[#000000] text-[#1a1a1a] dark:text-[#ededed] select-none transition-colors duration-150">
+        <div className="app-container h-screen h-[100dvh] w-full max-w-full flex flex-col overflow-hidden font-sans bg-[#fbfaf9] dark:bg-[#000000] text-[#1a1a1a] dark:text-[#ededed] select-none transition-colors duration-150">
             {/* 1. Top Navigation Region (AppSwitcher + LunarTopBar) */}
             <div className="shrink-0 z-40 flex flex-col">
                 <AppSwitcher />

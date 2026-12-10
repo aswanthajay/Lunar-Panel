@@ -430,9 +430,9 @@ export default () => {
     return (
         <div className={classNames(styles.terminal, 'relative select-none w-full')}>
             {/* Pro Stream Toolbar */}
-            <div className="bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div className="bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-2.5 text-xs">
                 {/* Left: Stream Level Filter Pills */}
-                <div className="flex items-center gap-1 font-mono">
+                <div className="flex flex-wrap items-center gap-1 font-mono">
                     <button
                         type="button"
                         onClick={() => applyFilter('all', textQuery)}
@@ -469,7 +469,7 @@ export default () => {
                 </div>
 
                 {/* Middle: Live Filter Input */}
-                <div className="flex-1 max-w-xs min-w-[160px]">
+                <div className="w-full sm:w-auto sm:flex-1 sm:max-w-xs min-w-0">
                     <input
                         type="text"
                         placeholder="Search or regex filter..."
@@ -480,7 +480,7 @@ export default () => {
                 </div>
 
                 {/* Right: Stream Utilities & WebGL GPU Indicator */}
-                <div className="flex items-center gap-1.5 font-mono text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs w-full sm:w-auto">
                     {/* Hardware Acceleration Indicator */}
                     <div
                         className={`gta-webgl-badge hidden md:flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono cursor-default select-none ${

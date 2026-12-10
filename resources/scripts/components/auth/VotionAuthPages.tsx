@@ -521,7 +521,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         <div className="w-full min-h-screen flex flex-col lg:flex-row bg-[#000000] text-white font-sans select-none overflow-x-hidden selection:bg-white selection:text-black">
             
             {/* LEFT COLUMN: Swiss Luxury Branding & Astral Starburst Reticle */}
-            <div className="w-full lg:w-5/12 xl:w-5/12 min-h-[300px] lg:min-h-screen bg-[#000000] flex flex-col justify-between p-8 sm:p-12 lg:p-14 relative overflow-hidden">
+            <div className="w-full lg:w-5/12 xl:w-5/12 min-h-[140px] sm:min-h-[220px] lg:min-h-screen bg-[#000000] flex flex-col justify-between px-6 py-5 sm:p-12 lg:p-14 relative overflow-hidden">
                 {/* Top-Left: Company Wordmark */}
                 <div className="flex items-center gap-3 z-10">
                     <img src="/votion-logo-metallic.png" alt="Logo" className="w-6 h-6 object-contain" />
@@ -532,7 +532,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                 </div>
 
                 {/* Center: Astral Starburst Reticle */}
-                <div className="my-auto py-8 sm:py-12 flex items-center justify-center relative w-full">
+                <div className="my-auto py-3 sm:py-12 flex items-center justify-center relative w-full">
                     <ReticleStar />
                 </div>
 
