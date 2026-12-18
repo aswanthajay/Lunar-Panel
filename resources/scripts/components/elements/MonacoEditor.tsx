@@ -278,16 +278,16 @@ export default ({
     return (
         <div className="w-full flex flex-col bg-[#000000] border border-[#1F1F1F] rounded-md overflow-hidden" style={style}>
             {/* Monaco Header Toolbar */}
-            <div className="bg-[#0A0A0A] border-b border-[#1F1F1F] px-4 py-2 flex items-center justify-between text-xs select-none">
-                <div className="flex items-center gap-2">
+            <div className="bg-[#0A0A0A] border-b border-[#1F1F1F] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs select-none">
+                <div className="flex items-center gap-2 min-w-0">
                     <svg className="w-3.5 h-3.5 text-[#71717A] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <span className="text-[#D4D4D8] font-mono text-xs truncate max-w-xs">{filename || 'Untitled'}</span>
+                    <span className="text-[#D4D4D8] font-mono text-xs truncate max-w-[160px] sm:max-w-xs">{filename || 'Untitled'}</span>
                 </div>
 
                 {/* Monaco Controls Toolbar */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <button
                         type="button"
                         onClick={handleFormat}
@@ -337,7 +337,7 @@ export default ({
             </div>
 
             {/* Editor Canvas */}
-            <div className="relative w-full h-[calc(100vh-22rem)] min-h-[440px]">
+            <div className="relative w-full h-[50dvh] sm:h-[calc(100vh-22rem)] min-h-[280px] sm:min-h-[440px]">
                 {!isReady && (
                     <div className="absolute inset-0 flex items-center justify-center bg-[#0A0A0A] text-xs text-[#656B6B] font-mono z-10">
                         <div className="flex items-center gap-2">

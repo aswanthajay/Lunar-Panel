@@ -317,9 +317,40 @@ export default () => {
                     </NavLink>
                 </div>
 
-                {/* Right controls: Create File CTA & Split view */}
+                {/* Right controls: Save / Create File CTA & Split view */}
                 <div className="flex items-center gap-2 shrink-0 pb-1">
-                    {action !== 'edit' && (
+                    {action === 'edit' ? (
+                        <Can action={'file.update'}>
+                            <button
+                                type="button"
+                                onClick={() => save()}
+                                disabled={isSaving || loading}
+                                className={`px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5 ${
+                                    isSaved
+                                        ? 'bg-[#10B981] text-black'
+                                        : 'text-black bg-white hover:bg-zinc-200'
+                                }`}
+                            >
+                                {isSaving ? (
+                                    <span>Saving...</span>
+                                ) : isSaved ? (
+                                    <>
+                                        <svg className="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span>Saved</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span>Save</span>
+                                    </>
+                                )}
+                            </button>
+                        </Can>
+                    ) : (
                         <Can action={'file.create'}>
                             <button
                                 type="button"
@@ -535,7 +566,7 @@ export default () => {
                                 ) : (
                                     <>
                                         <span>Save Content</span>
-                                        <span className="text-[10px] font-mono text-[#404040]">Ctrl+S</span>
+                                        <span className="hidden sm:inline text-[10px] font-mono text-[#404040]">Ctrl+S</span>
                                     </>
                                 )}
                             </button>
