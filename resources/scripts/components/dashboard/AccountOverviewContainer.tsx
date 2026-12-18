@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { useStoreState } from 'easy-peasy';
+import { Actions, useStoreActions, useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
+import http from '@/api/http';
 import UpdateProfileForm from '@/components/dashboard/forms/UpdateProfileForm';
 import UpdatePasswordForm from '@/components/dashboard/forms/UpdatePasswordForm';
 import UpdateEmailAddressForm from '@/components/dashboard/forms/UpdateEmailAddressForm';
@@ -13,6 +14,22 @@ import { ThemeMode, getActiveTheme, applyTheme, subscribeThemeChange } from '@/l
 export default () => {
     const { state } = useLocation<undefined | { twoFactorRedirect?: boolean }>();
     const user = useStoreState((store: ApplicationStore) => store.user.data);
+    const updateUserData = useStoreActions((actions: Actions<ApplicationStore>) => actions.user.updateUserData);
+    const [discordUnlinking, setDiscordUnlinking] = useState(false);
+
+    const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+    const discordLinkedParam = searchParams.get('discord_linked');
+    const discordErrorParam = searchParams.get('discord_error');
+
+    const handleUnlinkDiscord = () => {
+        if (discordUnlinking) return;
+        setDiscordUnlinking(true);
+        http.delete('/api/client/account/discord')
+            .then(() => {
+                updateUserData({ discordId: null, discordUsername: null });
+            })
+            .finally(() => setDiscordUnlinking(false));
+    };
 
     const [themeMode, setThemeMode] = useState<ThemeMode>(() => getActiveTheme());
     React.useEffect(() => subscribeThemeChange(setThemeMode), []);
@@ -27,6 +44,24 @@ export default () => {
                 <div className="mb-4">
                     <MessageBox title="2-Factor Required" type="error">
                         Your account must have two-factor authentication enabled in order to continue.
+                    </MessageBox>
+                </div>
+            )}
+            {discordLinkedParam === '1' && (
+                <div className="mb-4">
+                    <MessageBox title="Discord Linked" type="info">
+                        Your Discord account has been linked. Support AI can now automatically identify your servers in Discord tickets.
+                    </MessageBox>
+                </div>
+            )}
+            {discordErrorParam && (
+                <div className="mb-4">
+                    <MessageBox title="Discord Link Failed" type="error">
+                        {discordErrorParam === 'already_linked'
+                            ? 'That Discord account is already linked to another panel account.'
+                            : discordErrorParam === 'not_configured'
+                            ? 'Discord OAuth credentials are not configured on this panel yet.'
+                            : 'Could not link your Discord account. Please try again.'}
                     </MessageBox>
                 </div>
             )}
@@ -233,6 +268,52 @@ export default () => {
                             >
                                 {activeSection === 'passkeys' ? 'Close Editor' : 'Manage Passkeys'}
                             </button>
+                        </div>
+                    </div>
+
+                    {/* ROW 3.7: DISCORD LINKING */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 gap-4 hover:bg-[#050505] transition-colors">
+                        <div className="w-52 shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#737373]">
+                            Discord Account
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            {user?.discordId ? (
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#10B981] bg-[#10B981]/10 border border-[#10B981]/20 px-2 py-0.5 rounded">
+                                        Linked
+                                    </span>
+                                    <span className="font-mono text-xs text-[#FFFFFF]">
+                                        {user.discordUsername ? `@${user.discordUsername}` : user.discordId}
+                                    </span>
+                                    <span className="font-mono text-[10px] text-[#525252]">
+                                        ({user.discordId})
+                                    </span>
+                                </div>
+                            ) : (
+                                <span className="text-[#A0A0A0] text-xs">Not linked</span>
+                            )}
+                            <div className="text-[11px] font-sans text-[#525252] mt-0.5">
+                                Automatically links your Discord tickets with your panel servers for instant AI support
+                            </div>
+                        </div>
+                        <div className="shrink-0 flex items-center gap-2">
+                            {user?.discordId ? (
+                                <button
+                                    type="button"
+                                    disabled={discordUnlinking}
+                                    onClick={handleUnlinkDiscord}
+                                    className="px-3.5 py-1.5 rounded-md text-xs font-sans bg-[#0A0A0A] hover:bg-[#141414] text-[#EF4444] border border-[#1F1F1F] hover:border-[#EF4444]/40 transition-all cursor-pointer disabled:opacity-50"
+                                >
+                                    {discordUnlinking ? 'Unlinking...' : 'Unlink Discord'}
+                                </button>
+                            ) : (
+                                <a
+                                    href="/account/discord/link"
+                                    className="px-3.5 py-1.5 rounded-md text-xs font-sans font-medium text-[#000000] bg-[#FFFFFF] hover:bg-[#E5E5E5] transition-colors no-underline inline-block"
+                                >
+                                    Link Discord
+                                </a>
+                            )}
                         </div>
                     </div>
 

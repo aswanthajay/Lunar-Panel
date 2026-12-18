@@ -11,6 +11,14 @@ Route::get('/account', [Base\IndexController::class, 'index'])
     ->withoutMiddleware(RequireTwoFactorAuthentication::class)
     ->name('account');
 
+Route::get('/account/discord/link', [\Pterodactyl\Http\Controllers\Api\Client\DiscordLinkController::class, 'redirect'])
+    ->withoutMiddleware(RequireTwoFactorAuthentication::class)
+    ->name('account.discord.link');
+
+Route::get('/account/discord/callback', [\Pterodactyl\Http\Controllers\Api\Client\DiscordLinkController::class, 'callback'])
+    ->withoutMiddleware(RequireTwoFactorAuthentication::class)
+    ->name('account.discord.callback');
+
 Route::get('/locales/locale.json', Base\LocaleController::class)
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
     ->where('namespace', '.*');

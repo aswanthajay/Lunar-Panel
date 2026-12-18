@@ -36,7 +36,7 @@ class UserController extends ApplicationApiController
     public function index(GetUsersRequest $request): array
     {
         $users = QueryBuilder::for(User::query())
-            ->allowedFilters(['email', 'uuid', 'username', 'external_id'])
+            ->allowedFilters(['email', 'uuid', 'username', 'external_id', 'discord_id'])
             ->allowedSorts(['id', 'uuid'])
             ->paginate($request->query('per_page') ?? 50);
 

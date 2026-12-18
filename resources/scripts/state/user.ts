@@ -6,6 +6,8 @@ export interface UserData {
     uuid: string;
     username: string;
     email: string;
+    discordId?: string | null;
+    discordUsername?: string | null;
     name?: string;
     nameFirst?: string;
     nameLast?: string;

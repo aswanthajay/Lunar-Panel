@@ -4,12 +4,16 @@ namespace Pterodactyl\Providers;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Ticket;
 use Pterodactyl\Models\Subuser;
 use Pterodactyl\Models\EggVariable;
+use Pterodactyl\Models\TicketMessage;
 use Pterodactyl\Observers\UserObserver;
 use Pterodactyl\Observers\ServerObserver;
+use Pterodactyl\Observers\TicketObserver;
 use Pterodactyl\Observers\SubuserObserver;
 use Pterodactyl\Observers\EggVariableObserver;
+use Pterodactyl\Observers\TicketMessageObserver;
 use Pterodactyl\Listeners\Auth\AuthenticationListener;
 use Pterodactyl\Events\Server\Installed as ServerInstalledEvent;
 use Pterodactyl\Notifications\ServerInstalled as ServerInstalledNotification;
@@ -42,5 +46,7 @@ class EventServiceProvider extends ServiceProvider
         Server::observe(ServerObserver::class);
         Subuser::observe(SubuserObserver::class);
         EggVariable::observe(EggVariableObserver::class);
+        Ticket::observe(TicketObserver::class);
+        TicketMessage::observe(TicketMessageObserver::class);
     }
 }

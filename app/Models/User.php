@@ -114,6 +114,8 @@ class User extends Model implements
      */
     protected $fillable = [
         'external_id',
+        'discord_id',
+        'discord_username',
         'username',
         'email',
         'name_first',

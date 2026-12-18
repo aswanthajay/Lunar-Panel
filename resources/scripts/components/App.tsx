@@ -29,6 +29,8 @@ interface ExtendedWindow extends Window {
         username: string;
         email: string;
         /* eslint-disable camelcase */
+        discord_id?: string | null;
+        discord_username?: string | null;
         name_first?: string;
         name_last?: string;
         root_admin: boolean;
@@ -49,6 +51,8 @@ const App = () => {
             uuid: PterodactylUser.uuid,
             username: PterodactylUser.username,
             email: PterodactylUser.email,
+            discordId: PterodactylUser.discord_id || null,
+            discordUsername: PterodactylUser.discord_username || null,
             name:
                 (PterodactylUser as any).name ||
                 [PterodactylUser.name_first, PterodactylUser.name_last].filter(Boolean).join(' ').trim(),
