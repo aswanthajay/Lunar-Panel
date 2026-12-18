@@ -61,6 +61,10 @@ export default () => {
     useEffect(() => {
         setError('');
 
+        if (id && id !== match.params.id && uuid !== match.params.id) {
+            clearServerState();
+        }
+
         const cached = getCachedServer(match.params.id);
         if (cached && (!id || (id !== cached.server.id && uuid !== cached.server.uuid))) {
             setServer(cached.server);
@@ -127,7 +131,7 @@ export default () => {
                     <ServerViewSkeleton />
                 )
             ) : (
-                <div className="w-full">
+                <div key={uuid} className="w-full">
                     <LunarServerHeader />
                     <InstallListener />
                     <TransferListener />

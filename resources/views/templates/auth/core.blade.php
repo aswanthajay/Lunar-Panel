@@ -14,12 +14,14 @@
             color: #ffffff !important;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
             min-height: 100vh !important;
-            height: 100% !important;
+            min-height: 100dvh !important;
+            height: auto !important;
             width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
             overflow-x: hidden !important;
             overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
@@ -30,8 +32,9 @@
             background-color: #000000 !important;
             background: #000000 !important;
             min-height: 100vh !important;
+            min-height: 100dvh !important;
             width: 100% !important;
-            height: 100% !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
         }

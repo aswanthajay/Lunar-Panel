@@ -16,6 +16,15 @@ http.interceptors.request.use((req) => {
         store.getActions().progress.startContinuous();
     }
 
+    // Fallback to <meta name="csrf-token"> if XSRF-TOKEN cookie is unavailable (e.g. strict mobile/proxy setups)
+    if (typeof document !== 'undefined' && !document.cookie.includes('XSRF-TOKEN=')) {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        const token = meta?.getAttribute('content');
+        if (token && req.headers) {
+            (req.headers as Record<string, string>)['X-CSRF-TOKEN'] = token;
+        }
+    }
+
     return req;
 });
 

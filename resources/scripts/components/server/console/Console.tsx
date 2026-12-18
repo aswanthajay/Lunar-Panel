@@ -121,6 +121,15 @@ export default () => {
     const rawBufferRef = useRef<{ raw: string; formatted: string }[]>([]);
     const inHtmlBlockRef = useRef(false);
     const currentPhaseRef = useRef<BootPhase | null>(null);
+    const streamFilterRef = useRef(streamFilter);
+    const textQueryRef = useRef(textQuery);
+    const autoScrollRef = useRef(autoScroll);
+
+    useEffect(() => {
+        streamFilterRef.current = streamFilter;
+        textQueryRef.current = textQuery;
+        autoScrollRef.current = autoScroll;
+    }, [streamFilter, textQuery, autoScroll]);
 
     const zIndex = `
     .xterm-search-bar__addon {
@@ -167,9 +176,9 @@ export default () => {
                 const summary = `${prelude ? TERMINAL_PRELUDE : ''}\u001b[38;2;248;113;113m[Gateway Error: ${errorName}] Upstream daemon connection error — raw HTML suppressed\u001b[0m`;
 
                 rawBufferRef.current.push({ raw: `[Gateway Error: ${errorName}] Upstream daemon error`, formatted: summary });
-                if (matchesFilter(summary, streamFilter, textQuery)) {
+                if (matchesFilter(summary, streamFilterRef.current, textQueryRef.current)) {
                     terminal.writeln(summary);
-                    if (autoScroll && !isScrolledUpRef.current) {
+                    if (autoScrollRef.current && !isScrolledUpRef.current) {
                         terminal.scrollToBottom();
                     } else if (isScrolledUpRef.current) {
                         setUnreadLines((prev) => prev + 1);
@@ -198,7 +207,7 @@ export default () => {
             const dividerText = `─── [Phase: ${phase}] ───────────────────────────────────────────────`;
             const dividerFormatted = `\r\n\u001b[38;2;82;82;91m─── \u001b[1m\u001b[38;2;212;212;216m[Phase: ${phase}]\u001b[0m \u001b[38;2;82;82;91m───────────────────────────────────────────────\u001b[0m`;
             rawBufferRef.current.push({ raw: dividerText, formatted: dividerFormatted });
-            if (matchesFilter(dividerText, streamFilter, textQuery)) {
+            if (matchesFilter(dividerText, streamFilterRef.current, textQueryRef.current)) {
                 terminal.writeln(dividerFormatted);
             }
         }
@@ -225,9 +234,9 @@ export default () => {
             rawBufferRef.current.shift();
         }
 
-        if (matchesFilter(strippedLine, streamFilter, textQuery)) {
+        if (matchesFilter(strippedLine, streamFilterRef.current, textQueryRef.current)) {
             terminal.writeln(formatted);
-            if (autoScroll && !isScrolledUpRef.current) {
+            if (autoScrollRef.current && !isScrolledUpRef.current) {
                 terminal.scrollToBottom();
             } else if (isScrolledUpRef.current) {
                 setUnreadLines((prev) => prev + 1);
@@ -245,7 +254,7 @@ export default () => {
             '\u001b[0m';
         rawBufferRef.current.push({ raw: strippedLine, formatted });
         terminal.writeln(formatted);
-        if (autoScroll && !isScrolledUpRef.current) {
+        if (autoScrollRef.current && !isScrolledUpRef.current) {
             terminal.scrollToBottom();
         } else if (isScrolledUpRef.current) {
             setUnreadLines((prev) => prev + 1);
@@ -396,6 +405,12 @@ export default () => {
     }, [isFullscreen]);
 
     useEffect(() => {
+        return () => {
+            terminal.dispose();
+        };
+    }, [terminal]);
+
+    useEffect(() => {
         const listeners: Record<string, (s: string) => void> = {
             [SocketEvent.STATUS]: handlePowerChangeEvent,
             [SocketEvent.CONSOLE_OUTPUT]: handleConsoleOutput,
@@ -410,6 +425,9 @@ export default () => {
             if (!isTransferring) {
                 terminal.clear();
                 rawBufferRef.current = [];
+                currentPhaseRef.current = null;
+                inHtmlBlockRef.current = false;
+                setUnreadLines(0);
             }
 
             Object.keys(listeners).forEach((key: string) => {
@@ -425,7 +443,7 @@ export default () => {
                 });
             }
         };
-    }, [connected, instance, streamFilter, textQuery, autoScroll]);
+    }, [connected, instance, serverId]);
 
     return (
         <div className={classNames(styles.terminal, 'relative select-none w-full')}>

@@ -7,18 +7,12 @@
             (function() {
                 try {
                     var mode = localStorage.getItem('votion_theme');
-                    if (mode === 'gta6') {
-                        document.documentElement.setAttribute('data-theme', 'gta6');
+                    if (mode === 'dark') {
+                        document.documentElement.setAttribute('data-theme', 'dark');
                         document.documentElement.classList.add('dark');
                     } else {
-                        var isDark = mode === 'dark' || (!mode && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                        if (isDark) {
-                            document.documentElement.setAttribute('data-theme', 'dark');
-                            document.documentElement.classList.add('dark');
-                        } else {
-                            document.documentElement.removeAttribute('data-theme');
-                            document.documentElement.classList.remove('dark');
-                        }
+                        document.documentElement.setAttribute('data-theme', 'gta6');
+                        document.documentElement.classList.add('dark');
                     }
                 } catch(e) {}
             })();
@@ -62,7 +56,7 @@
         <link rel="stylesheet" href="/assets/votion.css?v={{ file_exists(public_path('assets/votion.css')) ? filemtime(public_path('assets/votion.css')) : time() }}">
 
         <style>
-            /* Global Preloader — White background in Light Mode, Black in Dark Mode */
+            /* Global Preloader — Vice City dark by default, Pure Black in Dark Mode */
             .votion-preloader {
                 position: fixed;
                 top: 0; left: 0;
@@ -72,23 +66,20 @@
                 align-items: center;
                 height: 100vh;
                 width: 100vw;
-                background-color: #ffffff;
+                background-color: #0b0714;
                 transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
             }
             .votion-preloader.dark,
-            html[data-theme="dark"] .votion-preloader,
-            html.dark .votion-preloader {
+            html[data-theme="dark"] .votion-preloader {
                 background-color: #000000;
+            }
+            html[data-theme="gta6"] .votion-preloader {
+                background-color: #0b0714;
             }
             .votion-preloader-logo {
                 width: 120px;
                 height: auto;
                 animation: votion-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-                filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.12));
-            }
-            .votion-preloader.dark .votion-preloader-logo,
-            html[data-theme="dark"] .votion-preloader-logo,
-            html.dark .votion-preloader-logo {
                 filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
             }
             @keyframes votion-pulse {
@@ -101,7 +92,7 @@
 
         @include('layouts.scripts')
     </head>
-    <body class="{{ $css['body'] ?? 'bg-[#fbfaf9] dark:bg-[#000000]' }}">
+    <body class="{{ $css['body'] ?? 'bg-[#0b0714]' }}">
         <div id="votion-global-preloader" class="votion-preloader">
             <img class="votion-preloader-logo" src="/votion-logo-metallic.png" alt="Loading Votion One..." />
         </div>

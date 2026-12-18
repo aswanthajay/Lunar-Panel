@@ -193,8 +193,10 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
     const [regEmail, setRegEmail] = useState('');
     const [regPassword, setRegPassword] = useState('');
     const [regPasswordConfirmation, setRegPasswordConfirmation] = useState('');
+    const [showRegPassword, setShowRegPassword] = useState(false);
     const [registrationVerificationToken, setRegistrationVerificationToken] = useState<string | null>(null);
     const [registrationOtp, setRegistrationOtp] = useState('');
+    const [isResendingOtp, setIsResendingOtp] = useState(false);
 
     // Password reset form inputs
     const [resetEmail, setResetEmail] = useState('');
@@ -259,6 +261,13 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
     };
 
     const extractAuthError = (err: any, fallback: string): string => {
+        const status = err?.response?.status;
+        if (status === 419) {
+            return 'Your session expired. Please refresh the page and try again.';
+        }
+        if (status === 429) {
+            return 'Too many attempts. Please wait a moment and try again.';
+        }
         const errors = err?.response?.data?.errors;
         if (Array.isArray(errors) && errors[0]?.detail) {
             return errors[0].detail;
@@ -271,6 +280,14 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
             }
         }
         return err?.response?.data?.error || err?.response?.data?.message || fallback;
+    };
+
+    const ensureCsrfCookie = async () => {
+        try {
+            await http.get('/sanctum/csrf-cookie');
+        } catch {
+            // Fall back to <meta name="csrf-token"> if /sanctum/csrf-cookie is unavailable
+        }
     };
 
     const handleAuthSuccess = (intended?: string, promptPasskey?: boolean) => {
@@ -301,7 +318,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setSuccessMsg(null);
 
         if (!isPasskeySupported()) {
-            window.location.href = '/auth/sso/apple';
+            setErrorMsg('Passkeys are not supported on this browser or connection (HTTPS required).');
             return;
         }
 
@@ -337,7 +354,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setIsLoading(true);
 
         try {
-            await http.get('/sanctum/csrf-cookie');
+            await ensureCsrfCookie();
             const res = await http.post('/auth/login', {
                 user: email.trim(),
                 password: password,
@@ -368,9 +385,10 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setIsLoading(true);
 
         try {
+            await ensureCsrfCookie();
             const res = await http.post('/auth/login/checkpoint', {
                 confirmation_token: tempToken,
-                authentication_code: totpCode.trim(),
+                authentication_code: totpCode.replace(/\s+/g, '').trim(),
             });
 
             if (res.data?.data?.complete) {
@@ -390,6 +408,21 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setErrorMsg(null);
         setSuccessMsg(null);
 
+        const trimmedName = regName.trim();
+        const trimmedEmail = regEmail.trim();
+
+        if (!trimmedName) {
+            setErrorMsg('Please enter your full name.');
+            return;
+        }
+        if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+            setErrorMsg('Please enter a valid email address.');
+            return;
+        }
+        if (regPassword.length < 8) {
+            setErrorMsg('Password must be at least 8 characters long.');
+            return;
+        }
         if (regPassword !== regPasswordConfirmation) {
             setErrorMsg('The password confirmation does not match.');
             return;
@@ -398,21 +431,24 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setIsLoading(true);
 
         try {
-            await http.get('/sanctum/csrf-cookie');
+            await ensureCsrfCookie();
             const res = await http.post('/auth/register', {
-                name: regName.trim(),
-                email: regEmail.trim(),
+                name: trimmedName,
+                email: trimmedEmail,
                 password: regPassword,
                 password_confirmation: regPasswordConfirmation,
             });
 
-            if (res.data?.requires_verification) {
-                setRegistrationVerificationToken(res.data.verification_token);
-                setSuccessMsg('A 6-digit verification code has been sent to your email.');
-            } else if (res.data?.data?.complete) {
-                handleAuthSuccess(res.data.data.intended, false);
+            const requiresVerification = Boolean(res.data?.verificationRequired ?? res.data?.requires_verification);
+            const verificationToken = res.data?.verificationToken ?? res.data?.verification_token;
+
+            if (requiresVerification && verificationToken) {
+                setRegistrationVerificationToken(verificationToken);
+                setSuccessMsg(res.data?.message || 'A 6-digit verification code has been sent to your email.');
+            } else if (res.data?.data?.complete || res.data?.complete) {
+                handleAuthSuccess(res.data?.data?.intended || res.data?.intended, false);
             } else {
-                setSuccessMsg('Account created successfully! You may now log in.');
+                setSuccessMsg(res.data?.message || 'Account created successfully! You may now log in.');
                 setTimeout(() => changeMode('login'), 1500);
             }
         } catch (err: any) {
@@ -429,15 +465,20 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setIsLoading(true);
 
         try {
+            await ensureCsrfCookie();
             const res = await http.post('/auth/register/verify', {
-                verification_token: registrationVerificationToken,
-                code: registrationOtp.trim(),
+                email: regEmail.trim(),
+                verificationToken: registrationVerificationToken,
+                otp: registrationOtp.replace(/\s+/g, '').trim(),
             });
 
-            if (res.data?.data?.complete) {
-                handleAuthSuccess(res.data.data.intended, res.data.data.prompt_passkey);
+            if (res.data?.data?.complete || res.data?.complete) {
+                handleAuthSuccess(
+                    res.data?.data?.intended || res.data?.intended,
+                    res.data?.data?.prompt_passkey ?? res.data?.prompt_passkey
+                );
             } else {
-                setSuccessMsg('Email verified successfully! You may now log in.');
+                setSuccessMsg(res.data?.message || 'Email verified successfully! You may now log in.');
                 setTimeout(() => changeMode('login'), 1500);
             }
         } catch (err: any) {
@@ -448,16 +489,25 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
     };
 
     const handleResendRegistrationOtp = async () => {
-        if (!registrationVerificationToken) return;
+        if (!registrationVerificationToken || isResendingOtp) return;
         setErrorMsg(null);
         setSuccessMsg(null);
+        setIsResendingOtp(true);
         try {
-            await http.post('/auth/register/resend', {
-                verification_token: registrationVerificationToken,
+            await ensureCsrfCookie();
+            const res = await http.post('/auth/register/resend', {
+                email: regEmail.trim(),
+                verificationToken: registrationVerificationToken,
             });
-            setSuccessMsg('A new verification code has been sent to your email.');
+            const nextToken = res.data?.verificationToken ?? res.data?.verification_token;
+            if (nextToken) {
+                setRegistrationVerificationToken(nextToken);
+            }
+            setSuccessMsg(res.data?.message || 'A new verification code has been sent to your email.');
         } catch (err: any) {
-            setErrorMsg('Failed to resend verification code.');
+            setErrorMsg(extractAuthError(err, 'Failed to resend verification code.'));
+        } finally {
+            setIsResendingOtp(false);
         }
     };
 
@@ -468,7 +518,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setIsLoading(true);
 
         try {
-            await http.get('/sanctum/csrf-cookie');
+            await ensureCsrfCookie();
             await http.post('/auth/password', {
                 email: resetEmail.trim(),
             });
@@ -497,7 +547,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         setIsLoading(true);
 
         try {
-            await http.get('/sanctum/csrf-cookie');
+            await ensureCsrfCookie();
             await http.post('/auth/password/reset', {
                 token: params.token || '',
                 email: resetEmail.trim(),
@@ -521,7 +571,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
         <div className="w-full min-h-screen flex flex-col lg:flex-row bg-[#000000] text-white font-sans select-none overflow-x-hidden selection:bg-white selection:text-black">
             
             {/* LEFT COLUMN: Swiss Luxury Branding & Astral Starburst Reticle */}
-            <div className="w-full lg:w-5/12 xl:w-5/12 min-h-[140px] sm:min-h-[220px] lg:min-h-screen bg-[#000000] flex flex-col justify-between px-6 py-5 sm:p-12 lg:p-14 relative overflow-hidden">
+            <div className="w-full lg:w-5/12 xl:w-5/12 lg:min-h-screen bg-[#000000] flex flex-col justify-between px-6 pt-6 pb-2 sm:p-12 lg:p-14 relative overflow-hidden shrink-0">
                 {/* Top-Left: Company Wordmark */}
                 <div className="flex items-center gap-3 z-10">
                     <img src="/votion-logo-metallic.png" alt="Logo" className="w-6 h-6 object-contain" />
@@ -531,22 +581,22 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                     <span className="text-[10px] text-neutral-500 font-normal">®</span>
                 </div>
 
-                {/* Center: Astral Starburst Reticle */}
-                <div className="my-auto py-3 sm:py-12 flex items-center justify-center relative w-full">
+                {/* Center: Astral Starburst Reticle (Desktop) */}
+                <div className="hidden lg:flex my-auto py-12 items-center justify-center relative w-full">
                     <ReticleStar />
                 </div>
 
-                {/* Bottom-Left: Subtle Copyright Notice */}
-                <div className="text-[11px] text-neutral-600 font-normal tracking-wide z-10">
+                {/* Bottom-Left: Subtle Copyright Notice (Desktop) */}
+                <div className="hidden lg:block text-[11px] text-neutral-600 font-normal tracking-wide z-10">
                     &copy; {panelName} {new Date().getFullYear()}. All rights reserved.
                 </div>
             </div>
 
             {/* RIGHT COLUMN: Golden Suisse Luxury Centered Inset Card */}
-            <div className="w-full lg:w-7/12 xl:w-7/12 min-h-screen bg-[#000000] flex items-center justify-center p-4 sm:p-8 lg:p-10 xl:p-12 relative">
+            <div className="w-full lg:w-7/12 xl:w-7/12 flex-1 lg:min-h-screen bg-[#000000] flex items-start lg:items-center justify-center p-4 sm:p-8 lg:p-10 xl:p-12 relative">
                 {/* Framed Luxury Charcoal Card with zero trailing gap and unified edges */}
                 <div
-                    className="w-full max-w-[700px] min-h-[580px] lg:h-[calc(100vh-5rem)] lg:max-h-[820px] bg-[#0c0c0c] border border-neutral-900/90 rounded-[28px] sm:rounded-[36px] lg:rounded-[40px] flex flex-col justify-between p-8 sm:p-12 lg:p-14 xl:p-16 relative shadow-[0_25px_60px_rgba(0,0,0,0.9)] overflow-y-auto"
+                    className="w-full max-w-[700px] lg:min-h-[580px] lg:h-[calc(100vh-5rem)] lg:max-h-[820px] bg-[#0c0c0c] border border-neutral-900/90 rounded-[24px] sm:rounded-[36px] lg:rounded-[40px] flex flex-col justify-between p-6 sm:p-12 lg:p-14 xl:p-16 relative shadow-[0_25px_60px_rgba(0,0,0,0.9)] lg:overflow-y-auto"
                     style={{
                         background: 'radial-gradient(circle at 100% 0%, rgba(255,255,255,0.035) 0%, transparent 60%), #0c0c0c',
                     }}
@@ -577,17 +627,17 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
 
                     {/* Notification Alerts */}
                     {errorMsg && (
-                        <div className="text-xs text-red-400 bg-red-950/40 border border-red-800/60 rounded-xl px-4 py-3 flex items-center justify-between mb-6">
-                            <span className="truncate pr-2">{errorMsg}</span>
-                            <button type="button" onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-white text-sm leading-none cursor-pointer">
+                        <div className="text-xs text-red-400 bg-red-950/40 border border-red-800/60 rounded-xl px-4 py-3 flex items-start justify-between gap-2 mb-6 select-text">
+                            <span className="break-words pr-2">{errorMsg}</span>
+                            <button type="button" onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-white text-sm leading-none cursor-pointer shrink-0 touch-manipulation">
                                 ✕
                             </button>
                         </div>
                     )}
                     {successMsg && (
-                        <div className="text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 rounded-xl px-4 py-3 flex items-center justify-between mb-6">
-                            <span className="truncate pr-2">{successMsg}</span>
-                            <button type="button" onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-white text-sm leading-none cursor-pointer">
+                        <div className="text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 rounded-xl px-4 py-3 flex items-start justify-between gap-2 mb-6 select-text">
+                            <span className="break-words pr-2">{successMsg}</span>
+                            <button type="button" onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-white text-sm leading-none cursor-pointer shrink-0 touch-manipulation">
                                 ✕
                             </button>
                         </div>
@@ -606,10 +656,10 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
 
                             {/* 2-Column Minimalist Underline Form — Filling the width */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 w-full">
-                                {/* Left Column: Email */}
+                                {/* Left Column: Email or Username */}
                                 <div>
                                     <label className="block text-xs text-neutral-400 font-medium tracking-wide mb-1.5">
-                                        Email
+                                        Email or Username
                                     </label>
                                     <input
                                         type="text"
@@ -618,8 +668,11 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                         onChange={(e) => setEmail(e.target.value)}
                                         required
                                         autoComplete="username email"
+                                        autoCapitalize="none"
+                                        autoCorrect="off"
+                                        spellCheck={false}
                                         style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                        className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                        className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                     />
 
                                     {/* Remember Me Checkbox */}
@@ -659,7 +712,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                             required
                                             autoComplete="current-password"
                                             style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                            className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 pr-8 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                            className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 pr-8 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                         />
                                         <button
                                             type="button"
@@ -759,8 +812,9 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                                     value={regName}
                                                     onChange={(e) => setRegName(e.target.value)}
                                                     required
+                                                    autoComplete="name"
                                                     style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                                    className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                                    className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                                 />
                                             </div>
 
@@ -774,8 +828,12 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                                     value={regEmail}
                                                     onChange={(e) => setRegEmail(e.target.value)}
                                                     required
+                                                    autoComplete="email"
+                                                    autoCapitalize="none"
+                                                    autoCorrect="off"
+                                                    spellCheck={false}
                                                     style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                                    className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                                    className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                                 />
                                             </div>
                                         </div>
@@ -786,15 +844,37 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                                 <label className="block text-xs text-neutral-400 font-medium tracking-wide mb-1.5">
                                                     Password
                                                 </label>
-                                                <input
-                                                    type="password"
-                                                    placeholder="••••••••"
-                                                    value={regPassword}
-                                                    onChange={(e) => setRegPassword(e.target.value)}
-                                                    required
-                                                    style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                                    className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
-                                                />
+                                                <div className="relative">
+                                                    <input
+                                                        type={showRegPassword ? 'text' : 'password'}
+                                                        placeholder="••••••••"
+                                                        value={regPassword}
+                                                        onChange={(e) => setRegPassword(e.target.value)}
+                                                        required
+                                                        minLength={8}
+                                                        autoComplete="new-password"
+                                                        style={{ backgroundColor: 'transparent', color: '#ffffff' }}
+                                                        className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 pr-8 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowRegPassword(!showRegPassword)}
+                                                        className="absolute right-0 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition cursor-pointer touch-manipulation"
+                                                        tabIndex={-1}
+                                                        aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                                                    >
+                                                        {showRegPassword ? (
+                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                                                            </svg>
+                                                        ) : (
+                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                            </svg>
+                                                        )}
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <div>
@@ -802,13 +882,15 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                                     Confirm Password
                                                 </label>
                                                 <input
-                                                    type="password"
+                                                    type={showRegPassword ? 'text' : 'password'}
                                                     placeholder="••••••••"
                                                     value={regPasswordConfirmation}
                                                     onChange={(e) => setRegPasswordConfirmation(e.target.value)}
                                                     required
+                                                    minLength={8}
+                                                    autoComplete="new-password"
                                                     style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                                    className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                                    className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                                 />
                                             </div>
                                         </div>
@@ -842,23 +924,26 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                         </label>
                                         <input
                                             type="text"
+                                            inputMode="numeric"
+                                            autoComplete="one-time-code"
                                             placeholder="123456"
                                             maxLength={6}
                                             value={registrationOtp}
-                                            onChange={(e) => setRegistrationOtp(e.target.value)}
+                                            onChange={(e) => setRegistrationOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                                             required
                                             style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                            className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-xl font-mono tracking-widest py-2.5 px-0 focus:outline-none transition-colors"
+                                            className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-xl font-mono tracking-widest py-2.5 px-0 focus:outline-none transition-colors"
                                         />
                                     </div>
 
                                     <div className="flex items-center justify-between mt-10 pt-6 border-t border-neutral-900/80">
                                         <button
                                             type="button"
+                                            disabled={isResendingOtp}
                                             onClick={handleResendRegistrationOtp}
-                                            className="text-xs text-neutral-400 hover:text-white transition underline cursor-pointer"
+                                            className="text-xs text-neutral-400 hover:text-white transition underline cursor-pointer disabled:opacity-50 touch-manipulation"
                                         >
-                                            Resend Code
+                                            {isResendingOtp ? 'Sending...' : 'Resend Code'}
                                         </button>
 
                                         <LuxuryActionButton
@@ -896,8 +981,12 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                     value={resetEmail}
                                     onChange={(e) => setResetEmail(e.target.value)}
                                     required
+                                    autoComplete="email"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
                                     style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                    className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                    className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                 />
                             </div>
 
@@ -933,8 +1022,10 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                         value={resetPassword}
                                         onChange={(e) => setResetPassword(e.target.value)}
                                         required
+                                        minLength={8}
+                                        autoComplete="new-password"
                                         style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                        className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                        className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                     />
                                 </div>
                                 <div>
@@ -947,8 +1038,10 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                         value={resetPasswordConfirmation}
                                         onChange={(e) => setResetPasswordConfirmation(e.target.value)}
                                         required
+                                        minLength={8}
+                                        autoComplete="new-password"
                                         style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                        className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
+                                        className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-base sm:text-sm py-2.5 px-0 placeholder:text-neutral-600 focus:outline-none transition-colors"
                                     />
                                 </div>
                             </div>
@@ -983,14 +1076,16 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
                                 </label>
                                 <input
                                     type="text"
+                                    inputMode="numeric"
+                                    autoComplete="one-time-code"
                                     placeholder="000000"
                                     maxLength={6}
                                     value={totpCode}
-                                    onChange={(e) => setTotpCode(e.target.value)}
+                                    onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                                     required
                                     autoFocus
                                     style={{ backgroundColor: 'transparent', color: '#ffffff' }}
-                                    className="w-full bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-2xl font-mono tracking-[0.4em] py-2.5 px-0 focus:outline-none transition-colors"
+                                    className="w-full select-text bg-transparent border-0 border-b border-neutral-700 focus:border-white text-white text-2xl font-mono tracking-[0.4em] py-2.5 px-0 focus:outline-none transition-colors"
                                 />
                             </div>
 

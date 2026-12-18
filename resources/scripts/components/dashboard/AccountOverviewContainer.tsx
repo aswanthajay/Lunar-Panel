@@ -39,7 +39,7 @@ export default () => {
                             Interface Theme
                         </h2>
                         <p className="text-[11px] font-sans text-[#737373] mt-0.5 m-0">
-                            Switch between Light, Dark Obsidian, or GTA VI Vice City Edition
+                            Switch between GTA VI Vice City Edition or Dark Obsidian
                         </p>
                     </div>
                 </div>
@@ -47,19 +47,14 @@ export default () => {
                     <div className="appearance-mode-grid" style={{ marginTop: 0 }}>
                         {[
                             {
-                                id: 'light' as ThemeMode,
-                                title: 'Carta Light',
-                                desc: 'Editorial warm paper canvas with high-contrast ink.',
+                                id: 'gta6' as ThemeMode,
+                                title: 'GTA VI — Vice City',
+                                desc: 'Midnight-indigo, atmospheric magenta glow, Oswald display & mint telemetry.',
                             },
                             {
                                 id: 'dark' as ThemeMode,
                                 title: 'Dark Obsidian',
                                 desc: 'Pure matte black Votion One™ dark workspace.',
-                            },
-                            {
-                                id: 'gta6' as ThemeMode,
-                                title: 'GTA VI — Vice City',
-                                desc: 'Midnight-indigo, atmospheric magenta glow, Oswald display & mint telemetry.',
                             },
                         ].map((t) => (
                             <button

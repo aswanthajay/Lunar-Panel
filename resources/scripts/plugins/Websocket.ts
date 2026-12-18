@@ -81,6 +81,10 @@ export class Websocket extends EventEmitter {
     }
 
     close(code?: number, reason?: string) {
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+        }
         this.url = null;
         this.token = '';
         this.socket && this.socket.close(code, reason);

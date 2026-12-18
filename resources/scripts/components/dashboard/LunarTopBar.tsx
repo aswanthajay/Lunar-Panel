@@ -972,7 +972,7 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                     )}
                 </div>
 
-                {/* THEME SWITCHER (LIGHT / DARK / GTA VI) */}
+                {/* THEME SWITCHER (GTA VI / DARK) */}
                 <ThemeQuickSwitcher />
 
                 {/* UPGRADE LINK */}
@@ -1151,12 +1151,11 @@ const ThemeQuickSwitcher: React.FC = () => {
     }, []);
 
     const options: { id: ThemeMode; label: string; dot: string }[] = [
-        { id: 'light', label: 'Light', dot: '#e5e7eb' },
-        { id: 'dark', label: 'Dark', dot: '#262626' },
         { id: 'gta6', label: 'GTA VI', dot: '#ff4fa3' },
+        { id: 'dark', label: 'Dark', dot: '#262626' },
     ];
 
-    const current = options.find((o) => o.id === mode) || options[1];
+    const current = options.find((o) => o.id === mode) || options[0];
 
     return (
         <div className="relative" ref={ref}>
