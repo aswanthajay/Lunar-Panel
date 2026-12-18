@@ -276,7 +276,7 @@ export default ({
     };
 
     return (
-        <div className="w-full flex flex-col bg-[#000000] border border-[#1F1F1F] rounded-md overflow-hidden" style={style}>
+        <div className="gta-monaco-wrapper w-full flex flex-col bg-[#000000] border border-[#1F1F1F] rounded-md overflow-hidden" style={style}>
             {/* Monaco Header Toolbar */}
             <div className="bg-[#0A0A0A] border-b border-[#1F1F1F] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs select-none">
                 <div className="flex items-center gap-2 min-w-0">

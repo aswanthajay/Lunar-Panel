@@ -716,7 +716,7 @@ html[data-theme="gta6"] #main-content .appearance-mode-card.is-selected .appeara
 }
 
 html[data-theme="gta6"] #main-content input:not([type="checkbox"]):not([type="radio"]):not(.gta-console-input),
-html[data-theme="gta6"] #main-content textarea,
+html[data-theme="gta6"] #main-content textarea:not(.inputarea),
 html[data-theme="gta6"] #main-content select {
   background: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
@@ -731,6 +731,23 @@ html[data-theme="gta6"] #main-content input[placeholder*="Filter" i] {
 html[data-theme="gta6"] #main-content button.rounded-md,
 html[data-theme="gta6"] #main-content button.rounded {
   border-radius: 9999px !important;
+}
+
+/* 18. Monaco File Editor — Vice City Surface & Contrast */
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper {
+  background: rgba(14, 9, 27, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor,
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor-background,
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .margin {
+  background-color: #0e091b !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .view-lines {
+  color: #f8f6fc;
 }
 
 /* 14. Server Console Open Vice City Blending */
