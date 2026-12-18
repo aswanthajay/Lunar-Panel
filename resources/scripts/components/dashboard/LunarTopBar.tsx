@@ -240,27 +240,19 @@ export default ({ onOpenCmd, isMobileNavOpen, onToggleMobileNav, selectedServerN
                     </button>
                 )}
 
-                {/* BRAND LOGO: VOTION BOX LOGO & DYNAMIC PANEL NAME WITH SIGNATURE FONT */}
+                {/* BRAND LOGO: VOTION CLOUD */}
                 <button
                     type="button"
                     onClick={() => history.push('/')}
-                    className="brand-logo cursor-pointer bg-transparent border-none p-0 flex items-center gap-2.5 sm:gap-3 shrink-0 group"
-                    title={panelName}
-                    aria-label={`Go to ${panelName} Dashboard`}
+                    className="brand-logo cursor-pointer bg-transparent border-none p-0 flex items-center gap-2.5 shrink-0 group"
+                    title="Votion Cloud"
+                    aria-label="Go to Votion Cloud Dashboard"
                 >
-                    <div className="theme-brand-logo relative h-[31px] p-[3px] bg-[#1a1a1a] dark:bg-[#3f3f46] flex items-center justify-center select-none transition-transform group-hover:scale-[1.02] overflow-hidden">
-                        <span className="comet-trace-beam" />
-                        <span className="theme-brand-logo-inner h-full px-[11px] bg-white dark:bg-[#0a0a0a] text-[#1a1a1a] dark:text-[#ededed] text-base font-extrabold lowercase tracking-tight flex items-center justify-center shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] relative z-[2]">
-                            votion
-                        </span>
-                    </div>
-                    <span className="text-[#c4c7c7] dark:text-[#383838] text-sm select-none font-light">/</span>
-                    <span
-                        className="font-serif text-[18px] sm:text-[20px] font-normal text-[#1a1a1a] dark:text-white tracking-tight select-none leading-none"
-                        style={{ fontFamily: '"Newsreader", "Playfair Display", Georgia, serif' }}
-                    >
-                        {panelName}
-                    </span>
+                    <img
+                        src="/votion-cloud-logo.png"
+                        alt="Votion Cloud"
+                        className="h-6 sm:h-7 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+                    />
                 </button>
 
                 {/* GTA VI Topbar Breadcrumb (hidden in Light/Dark via CSS) */}
