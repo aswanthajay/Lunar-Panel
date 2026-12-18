@@ -123,6 +123,35 @@ class DaemonServerRepository extends DaemonRepository
     }
 
     /**
+     * Returns recent console log lines for a server from the Wings daemon.
+     *
+     * @return string[]
+     * @throws \Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException
+     */
+    public function getLogs(int $size = 50): array
+    {
+        Assert::isInstanceOf($this->server, Server::class);
+
+        try {
+            $response = $this->getHttpClient()->get(
+                sprintf('/api/servers/%s/logs', $this->server->uuid),
+                [
+                    'query' => ['size' => max(1, min($size, 200))],
+                ]
+            );
+        } catch (TransferException $exception) {
+            throw new DaemonConnectionException($exception, false);
+        }
+
+        $decoded = json_decode($response->getBody()->__toString(), true);
+        if (is_array($decoded) && isset($decoded['data']) && is_array($decoded['data'])) {
+            return array_values(array_filter($decoded['data'], 'is_string'));
+        }
+
+        return is_array($decoded) ? array_values(array_filter($decoded, 'is_string')) : [];
+    }
+
+    /**
      * Revokes a single user's JTI by using their ID. This is simply a helper function to
      * make it easier to revoke tokens on the fly. This ensures that the JTI key is formatted
      * correctly and avoids any costly mistakes in the codebase.

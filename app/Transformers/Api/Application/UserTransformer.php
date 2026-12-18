@@ -27,6 +27,18 @@ class UserTransformer extends BaseTransformer
      */
     public function transform(User $user): array
     {
+        $ownedServers = $user->servers()
+            ->select(['id', 'uuidShort', 'name', 'status'])
+            ->get()
+            ->map(fn ($server) => [
+                'id' => $server->id,
+                'identifier' => $server->uuidShort,
+                'name' => $server->name,
+                'suspended' => $server->isSuspended(),
+            ])
+            ->values()
+            ->all();
+
         return [
             'id' => $user->id,
             'external_id' => $user->external_id,
@@ -40,6 +52,7 @@ class UserTransformer extends BaseTransformer
             'language' => $user->language,
             'root_admin' => (bool) $user->root_admin,
             '2fa' => (bool) $user->use_totp,
+            'owned_servers' => $ownedServers,
             'created_at' => $this->formatTimestamp($user->created_at),
             'updated_at' => $this->formatTimestamp($user->updated_at),
         ];

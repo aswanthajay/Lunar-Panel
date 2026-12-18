@@ -77,6 +77,9 @@ Route::group(['prefix' => '/locations'], function () {
 */
 Route::group(['prefix' => '/servers'], function () {
     Route::get('/', [Application\Servers\ServerController::class, 'index'])->name('api.application.servers');
+    Route::get('/{server}/console/tail', [Application\Servers\ServerDiagnosticsController::class, 'consoleTail'])->name('api.application.servers.console.tail');
+    Route::get('/{server}/diagnostics', [Application\Servers\ServerDiagnosticsController::class, 'diagnostics'])->name('api.application.servers.diagnostics');
+    Route::get('/{server}/events', [Application\Servers\ServerDiagnosticsController::class, 'events'])->name('api.application.servers.events');
     Route::get('/{server:id}', [Application\Servers\ServerController::class, 'view'])->name('api.application.servers.view');
     Route::get('/external/{external_id}', [Application\Servers\ExternalServerController::class, 'index'])->name('api.application.servers.external');
 

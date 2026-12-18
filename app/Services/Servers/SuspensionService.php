@@ -57,5 +57,11 @@ class SuspensionService
             ]);
             throw $exception;
         }
+
+        app(\Pterodactyl\Services\Marionette\MarionetteWebhookService::class)->sendServerEvent(
+            $isSuspending ? 'server.suspended' : 'server.unsuspended',
+            $server,
+            $isSuspending ? 'Server suspended by administrator or billing.' : 'Server unsuspended.'
+        );
     }
 }

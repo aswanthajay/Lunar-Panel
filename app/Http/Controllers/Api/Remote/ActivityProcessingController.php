@@ -97,8 +97,21 @@ class ActivityProcessingController extends Controller
 
                 $ev = strtolower($datum['event']);
 
-                // Trigger Web Push notification on server crash
+                // Trigger Web Push notification and Marionette webhook on server crash
                 if (str_contains($ev, 'crash')) {
+                    try {
+                        $meta = is_array($datum['metadata'] ?? null) ? $datum['metadata'] : [];
+                        $exitCode = isset($meta['exit_code']) ? (int) $meta['exit_code'] : null;
+                        $oom = !empty($meta['oom_killed']);
+                        $reason = $oom ? 'Out of Memory (OOM Kill)' : ($meta['reason'] ?? 'Server process crashed');
+                        app(\Pterodactyl\Services\Marionette\MarionetteWebhookService::class)->sendServerEvent(
+                            'server.crash',
+                            $server,
+                            is_string($reason) ? $reason : 'Server process crashed',
+                            $exitCode
+                        );
+                    } catch (\Throwable) {}
+
                     try {
                         $pushService = app(\Pterodactyl\Services\Notifications\WebPushNotificationService::class);
                         $nodeName = $node ? $node->name : 'Unknown Node';

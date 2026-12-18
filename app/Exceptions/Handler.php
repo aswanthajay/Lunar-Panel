@@ -138,6 +138,14 @@ class Handler extends ExceptionHandler
             $connections->rollBack(0);
         }
 
+        if ($request->is('api/*')) {
+            $request->headers->set('Accept', 'application/json');
+
+            if ($e instanceof \Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException && $e->getStatusCode() === 404) {
+                return response()->json(['error' => 'File not found'], 404);
+            }
+        }
+
         return parent::render($request, $e);
     }
 
