@@ -658,15 +658,11 @@ export default ({ onOpenCmd, isMobileOpen = false, onCloseMobile }: SidebarProps
                                     className="flex flex-col items-center gap-2 cursor-pointer"
                                 >
                                     <div className="gta-v-badge">
-                                        <svg className="w-[30px] h-[36px]" viewBox="0 0 32 38" fill="none">
-                                            <polygon
-                                                points="3,3 10.5,3 16,25 21.5,3 29,3 19.5,35 12.5,35"
-                                                stroke="#ff4fa3"
-                                                strokeWidth="1.75"
-                                                strokeLinejoin="round"
-                                                fill="rgba(255, 79, 163, 0.05)"
-                                            />
-                                        </svg>
+                                        <img
+                                            src="/votion-cloud-logo.png"
+                                            alt="Votion Cloud"
+                                            className="h-7 w-auto object-contain"
+                                        />
                                     </div>
                                     <div className="gta-brand-sub">VOTION ONE™ PLATFORM</div>
                                 </motion.div>

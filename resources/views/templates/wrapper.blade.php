@@ -77,7 +77,7 @@
                 background-color: #0b0714;
             }
             .votion-preloader-logo {
-                width: 120px;
+                width: min(260px, 70vw);
                 height: auto;
                 animation: votion-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
                 filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
@@ -94,7 +94,7 @@
     </head>
     <body class="{{ $css['body'] ?? 'bg-[#0b0714]' }}">
         <div id="votion-global-preloader" class="votion-preloader">
-            <img class="votion-preloader-logo" src="/votion-logo-metallic.png" alt="Loading Votion One..." />
+            <img class="votion-preloader-logo" src="/votion-cloud-logo.png" alt="Loading Votion Cloud..." />
         </div>
         @section('content')
             @yield('above-container')

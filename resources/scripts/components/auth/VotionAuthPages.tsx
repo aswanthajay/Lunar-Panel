@@ -574,11 +574,7 @@ export const VotionAuthPages: React.FC<Props> = ({ initialMode = 'login' }) => {
             <div className="w-full lg:w-5/12 xl:w-5/12 lg:min-h-screen bg-[#000000] flex flex-col justify-between px-6 pt-6 pb-2 sm:p-12 lg:p-14 relative overflow-hidden shrink-0">
                 {/* Top-Left: Company Wordmark */}
                 <div className="flex items-center gap-3 z-10">
-                    <img src="/votion-logo-metallic.png" alt="Logo" className="w-6 h-6 object-contain" />
-                    <span className="text-sm font-semibold tracking-wide text-white uppercase">
-                        {panelName}
-                    </span>
-                    <span className="text-[10px] text-neutral-500 font-normal">®</span>
+                    <img src="/votion-cloud-logo.png" alt={panelName} className="h-7 sm:h-8 w-auto object-contain" />
                 </div>
 
                 {/* Center: Astral Starburst Reticle (Desktop) */}
