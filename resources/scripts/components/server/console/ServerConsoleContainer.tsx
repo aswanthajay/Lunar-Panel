@@ -78,20 +78,17 @@ const ServerConsoleContainer = () => {
                             {(server.isMinecraft || server.isFiveM || playerStats.max !== null) && (
                                 <Tooltip content="Active player count and maximum slot allocation" placement="bottom">
                                     <div className="flex items-center gap-2 px-2.5 py-1 rounded border border-[#1F1F1F] bg-[#050505] text-xs font-mono">
-                                        <svg className="w-3.5 h-3.5 text-[#10B981] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        </svg>
-                                        <span className="text-[10px] uppercase tracking-[0.1em] text-[#6B7280] font-sans font-semibold">Players</span>
-                                        <span className="text-white font-medium tabular-nums text-[11px]">
+                                        <span className="text-[11px] text-[#a89fc0] font-sans font-medium">Players</span>
+                                        <span className="text-white font-semibold tabular-nums text-[11px]">
                                             {playerStats.max !== null ? `${playerStats.online} / ${playerStats.max}` : `${playerStats.online} (Unlimited)`}
                                         </span>
                                         {(server.isMinecraft || server.isFiveM) && (
                                             <Link
                                                 to={`/server/${server.id}/players`}
-                                                className="hidden md:inline text-[10px] text-[#737373] hover:text-white transition-colors border-l border-[#1F1F1F] pl-2 font-sans font-medium"
+                                                className="hidden md:inline text-[11px] text-[#a89fc0] hover:text-white underline transition-colors font-sans font-medium"
                                                 title="Open Player Manager"
                                             >
-                                                Manage →
+                                                Manage
                                             </Link>
                                         )}
                                     </div>
@@ -199,9 +196,8 @@ const ServerConsoleContainer = () => {
                             {/* WebSocket Gateway Status Indicator */}
                             <Tooltip content="WebSocket connection active: streaming binary events and console logs" placement="bottom">
                                 <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded border border-[#1F1F1F] bg-[#050505] text-[11px] font-mono cursor-default select-none">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                                    <span className="text-[10px] uppercase tracking-[0.08em] text-[#737373] font-sans font-semibold">Gateway</span>
-                                    <span className="text-[11px] text-[#D4D4D4]">Live</span>
+                                    <span className="text-[11px] text-[#a89fc0] font-sans font-medium">Gateway</span>
+                                    <span className="text-[11px] text-[#f1eef8] font-semibold">Live</span>
                                 </div>
                             </Tooltip>
                         </div>

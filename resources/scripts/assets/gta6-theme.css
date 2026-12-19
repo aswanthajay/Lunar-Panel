@@ -867,27 +867,27 @@ html[data-theme="gta6"] #main-content .gta-console-toolbar {
 
 html[data-theme="gta6"] #main-content .gta-console-filter-tray,
 html[data-theme="gta6"] #main-content .gta-console-tab-tray {
-  background: rgba(9, 6, 17, 0.68) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
   border-radius: 9999px !important;
-  padding: 4px !important;
-  gap: 3px !important;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55) !important;
+  padding: 5px !important;
+  gap: 4px !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-console-search-input {
-  min-height: 42px !important;
+  min-height: 44px !important;
   border: none !important;
   border-radius: 9999px !important;
-  background: rgba(8, 6, 16, 0.72) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
   color: #f1eef8 !important;
-  padding: 0 20px !important;
+  padding: 0 22px !important;
   font-size: 13px !important;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-console-search-input:focus {
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(167, 139, 250, 0.35) !important;
+  box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c, 0 0 0 1px rgba(167, 139, 250, 0.35) !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-filter-pill {
@@ -900,28 +900,28 @@ html[data-theme="gta6"] #main-content .gta-filter-pill {
 }
 
 html[data-theme="gta6"] #main-content .gta-filter-pill.is-active {
-  background: rgba(38, 29, 62, 0.9) !important;
+  background: #1d1630 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-webgl-badge,
 html[data-theme="gta6"] #main-content .gta-console-util-btn {
   min-height: 36px !important;
-  background: rgba(24, 18, 40, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.065) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
   border-radius: 9999px !important;
-  padding: 0 15px !important;
+  padding: 0 16px !important;
   color: #f1eef8 !important;
   font-weight: 600 !important;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-webgl-badge.is-active,
 html[data-theme="gta6"] #main-content .gta-console-util-btn.is-active {
-  background: rgba(10, 7, 18, 0.72) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
   color: #f1eef8 !important;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: inset 4px 4px 9px #0c0813, inset -4px -4px 9px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-console-terminal-well {
@@ -1082,10 +1082,10 @@ html[data-theme="gta6"] .gta-console-tabs {
 }
 
 html[data-theme="gta6"] .gta-console-tab {
-  min-height: 34px !important;
+  min-height: 36px !important;
   border-bottom: none !important;
   border-radius: 9999px !important;
-  padding: 0 12px !important;
+  padding: 0 14px !important;
   font-size: 12px !important;
   margin-bottom: 0 !important;
   color: #a89fc0 !important;
@@ -1093,13 +1093,13 @@ html[data-theme="gta6"] .gta-console-tab {
 }
 
 html[data-theme="gta6"] .gta-console-tab.is-active {
-  background: rgba(38, 29, 62, 0.9) !important;
+  background: #1d1630 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
 }
 
 html[data-theme="gta6"] .gta-console-tabs > div:last-child {
-  gap: 6px !important;
+  gap: 8px !important;
   flex-wrap: nowrap !important;
 }
 
@@ -1107,14 +1107,14 @@ html[data-theme="gta6"] .gta-console-tabs > div:last-child > *,
 html[data-theme="gta6"] .gta-console-tabs > div:last-child > div,
 html[data-theme="gta6"] .gta-console-tabs > div:last-child > button,
 html[data-theme="gta6"] .gta-console-tabs > div:last-child > a {
-  min-height: 32px !important;
-  background: rgba(8, 6, 16, 0.68) !important;
+  min-height: 34px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
   border: none !important;
   border-radius: 9999px !important;
-  padding: 0 11px !important;
-  font-size: 11px !important;
+  padding: 0 12px !important;
+  font-size: 11.5px !important;
   white-space: nowrap !important;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 4px 4px 8px #0c0813, inset -4px -4px 8px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-console-cmd-row {
