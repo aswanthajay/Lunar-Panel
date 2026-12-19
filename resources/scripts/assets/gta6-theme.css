@@ -1003,20 +1003,35 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
     padding-left: 10px !important;
     padding-right: 10px !important;
     gap: 6px !important;
+    color: #f8f6fc !important;
   }
 
-  html[data-theme="gta6"] .mobile-menu-trigger {
-    min-width: 44px !important;
-    min-height: 44px !important;
+  html[data-theme="gta6"] .app-header .brand-logo {
     display: inline-flex !important;
   }
 
-  html[data-theme="gta6"] .gta-topbar-breadcrumb {
-    max-width: 44vw;
+  html[data-theme="gta6"] .app-header .brand-logo img {
+    height: 20px !important;
+    width: auto !important;
+  }
+
+  html[data-theme="gta6"] .mobile-menu-trigger {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    display: inline-flex !important;
+    color: #f8f6fc !important;
+  }
+
+  html[data-theme="gta6"] .app-header .header-user-menu-wrap > button {
+    color: #f8f6fc !important;
+    max-width: 120px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 10px !important;
+  }
+
+  html[data-theme="gta6"] .gta-topbar-breadcrumb {
+    display: none !important;
   }
 
   html[data-theme="gta6"] .gta-role-right,

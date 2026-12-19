@@ -714,7 +714,7 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                     </div>
 
                     {/* Region Presets Bar (Matches LunarDashboard Pill Bar) */}
-                    <div className="gta-map-regions flex items-center gap-0.5 bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg">
+                    <div className="gta-map-regions flex items-center gap-0.5 bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg overflow-x-auto max-w-full hide-scrollbar">
                         {Object.entries(REGION_PRESETS).map(([key, r]) => {
                             const isActive = activeRegionKey === key;
                             return (
@@ -744,15 +744,15 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     {/* Search Map & DCs */}
-                    <div className="relative">
+                    <div className="relative flex-1 min-w-[140px] sm:flex-initial">
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search Map & DCs"
-                            className="gta-map-search bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#383838] text-xs px-3 py-1.5 pl-8 rounded-md text-[#EDEDED] placeholder-[#666666] outline-none transition-colors w-44 sm:w-52"
+                            className="gta-map-search bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#383838] text-xs px-3 py-1.5 pl-8 rounded-md text-[#EDEDED] placeholder-[#666666] outline-none transition-colors w-full sm:w-52"
                         />
                         <svg
                             className="w-3.5 h-3.5 text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
