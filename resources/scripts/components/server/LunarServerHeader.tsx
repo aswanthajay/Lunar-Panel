@@ -52,12 +52,12 @@ export default () => {
                         </div>
                         <CopyOnClick text={serverShortId}>
                             <code
-                                className="gta-srv-id inline-flex items-center gap-1.5 text-[11px] font-mono text-[#a89fc0] hover:text-[#ffffff] bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] px-2 py-0.5 rounded shrink-0 cursor-pointer transition-colors tabular-nums font-medium"
+                                className="gta-srv-id inline-flex items-center gap-2 text-[13px] font-mono text-[#f8f6fc] shrink-0 cursor-pointer transition-colors tabular-nums font-medium"
                                 style={{ fontFamily: 'var(--font-mono)' }}
                                 title="Click to copy server ID"
                             >
-                                <span className="text-[#7d7494] text-[10px] font-semibold">ID</span>
-                                <span className="text-[#f1eef8]">{serverShortId}</span>
+                                <span className="text-[#9b93b8] text-[11px] font-semibold tracking-wider">ID</span>
+                                <span className="text-[#f8f6fc]">{serverShortId}</span>
                             </code>
                         </CopyOnClick>
                     </div>
