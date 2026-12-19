@@ -20,10 +20,10 @@ import 'xterm/css/xterm.css';
 import styles from './style.module.css';
 
 const terminalTheme = {
-    background: '#000000',
+    background: '#050409',
     cursor: '#FFFFFF',
-    cursorAccent: '#000000',
-    black: '#000000',
+    cursorAccent: '#050409',
+    black: '#050409',
     red: '#EF4444',
     green: '#10B981',
     yellow: '#F59E0B',
@@ -46,9 +46,10 @@ const terminalProps: ITerminalOptions = {
     disableStdin: true,
     cursorStyle: 'underline',
     allowTransparency: true,
-    fontSize: 12,
+    fontSize: 12.5,
+    lineHeight: 1.42,
     fontFamily: th('fontFamily.mono'),
-    rows: 32,
+    rows: 24,
     theme: terminalTheme,
 };
 
@@ -273,14 +274,20 @@ export default () => {
         setStreamFilter(newFilter);
         setTextQuery(newQuery);
         terminal.clear();
+        isScrolledUpRef.current = false;
+        setIsScrolledUp(false);
+        setUnreadLines(0);
         const matches = rawBufferRef.current.filter((item) => matchesFilter(item.raw, newFilter, newQuery));
         matches.forEach((item) => terminal.writeln(item.formatted));
-        if (autoScroll) terminal.scrollToBottom();
+        if (autoScrollRef.current) terminal.scrollToBottom();
     };
 
     const handleClear = () => {
         terminal.clear();
         currentPhaseRef.current = null;
+        isScrolledUpRef.current = false;
+        setIsScrolledUp(false);
+        setUnreadLines(0);
     };
 
     const handleDownload = () => {
@@ -309,85 +316,116 @@ export default () => {
 
     const handleCommandKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'ArrowUp') {
-            const newIndex = Math.min(historyIndex + 1, history!.length - 1);
+            if (!history || history.length === 0) return;
+            const newIndex = Math.min(historyIndex + 1, history.length - 1);
             setHistoryIndex(newIndex);
-            setCommandInputValue(history![newIndex] || '');
+            setCommandInputValue(history[newIndex] || '');
             e.preventDefault();
         }
 
         if (e.key === 'ArrowDown') {
+            if (!history || history.length === 0) return;
             const newIndex = Math.max(historyIndex - 1, -1);
             setHistoryIndex(newIndex);
-            setCommandInputValue(history![newIndex] || '');
+            setCommandInputValue(newIndex === -1 ? '' : (history[newIndex] || ''));
+            e.preventDefault();
         }
 
-        if (e.key === 'Enter' && commandInputValue.trim().length > 0) {
+        if (e.key === 'Enter' && commandInputValue.trim().length > 0 && instance && connected) {
+            e.preventDefault();
             const cmd = commandInputValue.trim();
-            setHistory((prevHistory) => [cmd, ...prevHistory!].slice(0, 32));
+            setHistory((prevHistory) => [cmd, ...(prevHistory || [])].slice(0, 32));
             setHistoryIndex(-1);
 
-            instance && instance.send('send command', cmd);
+            instance.send('send command', cmd);
             setCommandInputValue('');
         }
     };
 
     useEffect(() => {
         const targetRef = isFullscreen ? fullscreenRef.current : ref.current;
-        if (connected && targetRef && !terminal.element) {
-            terminal.loadAddon(fitAddon);
-            terminal.loadAddon(searchAddon);
-            terminal.loadAddon(searchBar);
-            terminal.loadAddon(webLinksAddon);
-            terminal.loadAddon(scrollDownHelperAddon);
+        if (!connected || !targetRef) return;
 
-            terminal.open(targetRef);
-            fitAddon.fit();
-            searchBar.addNewStyle(zIndex);
-
-            // Hardware-Accelerated WebGL GPU Renderer
-            try {
-                const webglAddon = new WebglAddon();
-                webglAddon.onContextLoss(() => {
-                    webglAddon.dispose();
-                    setIsWebglActive(false);
-                });
-                terminal.loadAddon(webglAddon);
-                setIsWebglActive(true);
-            } catch (err) {
-                console.warn('[Terminal] WebGL hardware acceleration unavailable on this device, using fallback.', err);
-                setIsWebglActive(false);
+        if (terminal.element) {
+            if (terminal.element.parentElement !== targetRef) {
+                targetRef.appendChild(terminal.element);
             }
-
-            // Realtime Scroll & Tail Position Tracking
-            terminal.onScroll(() => {
-                const buffer = terminal.buffer.active;
-                const linesBehind = buffer.baseY - buffer.viewportY;
-                if (linesBehind > 2) {
-                    isScrolledUpRef.current = true;
-                    setIsScrolledUp(true);
-                    setUnreadLines((prev) => Math.max(prev, linesBehind));
-                } else {
-                    isScrolledUpRef.current = false;
-                    setIsScrolledUp(false);
-                    setUnreadLines(0);
-                }
+            requestAnimationFrame(() => {
+                if (terminal.element) fitAddon.fit();
             });
-
-            terminal.attachCustomKeyEventHandler((e: KeyboardEvent) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
-                    document.execCommand('copy');
-                    return false;
-                } else if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-                    e.preventDefault();
-                    searchBar.show();
-                    return false;
-                } else if (e.key === 'Escape') {
-                    searchBar.hidden();
-                }
-                return true;
-            });
+            return;
         }
+
+        terminal.loadAddon(fitAddon);
+        terminal.loadAddon(searchAddon);
+        terminal.loadAddon(searchBar);
+        terminal.loadAddon(webLinksAddon);
+        terminal.loadAddon(scrollDownHelperAddon);
+
+        terminal.open(targetRef);
+        fitAddon.fit();
+        requestAnimationFrame(() => {
+            if (terminal.element) fitAddon.fit();
+        });
+        searchBar.addNewStyle(zIndex);
+
+        // Hardware-Accelerated WebGL GPU Renderer
+        try {
+            const webglAddon = new WebglAddon();
+            webglAddon.onContextLoss(() => {
+                webglAddon.dispose();
+                setIsWebglActive(false);
+            });
+            terminal.loadAddon(webglAddon);
+            setIsWebglActive(true);
+        } catch (err) {
+            console.warn('[Terminal] WebGL hardware acceleration unavailable on this device, using fallback.', err);
+            setIsWebglActive(false);
+        }
+
+        // Realtime Scroll & Tail Position Tracking
+        terminal.onScroll(() => {
+            const buffer = terminal.buffer.active;
+            const linesBehind = buffer.baseY - buffer.viewportY;
+            if (linesBehind > 2) {
+                isScrolledUpRef.current = true;
+                setIsScrolledUp(true);
+                setUnreadLines((prev) => Math.max(prev, linesBehind));
+            } else {
+                isScrolledUpRef.current = false;
+                setIsScrolledUp(false);
+                setUnreadLines(0);
+            }
+        });
+
+        terminal.attachCustomKeyEventHandler((e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+                document.execCommand('copy');
+                return false;
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                searchBar.show();
+                return false;
+            } else if (e.key === 'Escape') {
+                searchBar.hidden();
+            }
+            return true;
+        });
     }, [terminal, connected, isFullscreen]);
+
+    useEffect(() => {
+        const targetRef = isFullscreen ? fullscreenRef.current : ref.current;
+        if (!targetRef || typeof ResizeObserver === 'undefined') return;
+        const debouncedFit = debounce(() => {
+            if (terminal.element) fitAddon.fit();
+        }, 60);
+        const observer = new ResizeObserver(() => debouncedFit());
+        observer.observe(targetRef);
+        return () => {
+            observer.disconnect();
+            debouncedFit.clear();
+        };
+    }, [terminal, fitAddon, isFullscreen]);
 
     useEventListener(
         'resize',
@@ -397,12 +435,6 @@ export default () => {
             }
         }, 100)
     );
-
-    useEffect(() => {
-        setTimeout(() => {
-            if (terminal.element) fitAddon.fit();
-        }, 50);
-    }, [isFullscreen]);
 
     useEffect(() => {
         return () => {
