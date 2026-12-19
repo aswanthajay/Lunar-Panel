@@ -934,8 +934,9 @@ html[data-theme="gta6"] #main-content .gta-console-terminal-wrap {
   background: #07050c !important;
   border: none !important;
   border-radius: 18px !important;
-  padding: 16px 14px !important;
+  padding: 14px 14px !important;
   box-shadow: none !important;
+  height: clamp(320px, 46vh, 500px) !important;
 }
 
 /* 15. Admin Infrastructure Map Overview (Region Pills & Open NOC Telemetry Sidebar) */
@@ -1036,35 +1037,45 @@ html[data-theme="gta6"] .gta-srv-header button[title*="copy" i] {
   color: #938aad !important;
 }
 
-html[data-theme="gta6"] .gta-srv-power button,
-html[data-theme="gta6"] .gta-srv-admin {
-  min-height: 44px !important;
+html[data-theme="gta6"] #main-content .gta-srv-power button,
+html[data-theme="gta6"] #main-content .gta-srv-admin {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 42px !important;
   border: none !important;
   border-radius: 9999px !important;
-  padding: 0 22px !important;
+  padding: 0 20px !important;
   background: #191325 !important;
   color: #f1eef8 !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
   box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
 }
 
-html[data-theme="gta6"] .gta-srv-power button:disabled {
-  background: #1d1730 !important;
-  color: #7d7494 !important;
+html[data-theme="gta6"] #main-content .gta-srv-power button:disabled {
+  background: #211a33 !important;
+  color: #8a81a4 !important;
   box-shadow: none !important;
 }
 
 html[data-theme="gta6"] .gta-console-tabs {
   border-bottom: none !important;
-  gap: 12px !important;
+  gap: 8px !important;
+}
+
+@media (min-width: 1024px) {
+  html[data-theme="gta6"] .gta-console-tabs {
+    flex-wrap: nowrap !important;
+  }
 }
 
 html[data-theme="gta6"] .gta-console-tab {
-  min-height: 40px !important;
+  min-height: 36px !important;
   border-bottom: none !important;
   border-radius: 9999px !important;
-  padding: 0 20px !important;
-  font-size: 13px !important;
+  padding: 0 14px !important;
+  font-size: 12.5px !important;
   margin-bottom: 0 !important;
   color: #a89fc0 !important;
   font-weight: 600 !important;
@@ -1076,27 +1087,34 @@ html[data-theme="gta6"] .gta-console-tab.is-active {
   box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
 }
 
+html[data-theme="gta6"] .gta-console-tabs > div:last-child {
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+
 html[data-theme="gta6"] .gta-console-tabs > div:last-child > *,
 html[data-theme="gta6"] .gta-console-tabs > div:last-child > div {
-  min-height: 38px !important;
+  min-height: 34px !important;
   background: #191325 !important;
   border: none !important;
   border-radius: 9999px !important;
-  padding: 0 16px !important;
+  padding: 0 11px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
   box-shadow: inset 4px 4px 8px #0c0813, inset -4px -4px 8px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-console-cmd-row {
-  margin-top: 14px !important;
-  gap: 14px !important;
+  margin-top: 12px !important;
+  gap: 12px !important;
 }
 
 html[data-theme="gta6"] .gta-console-cmd-bar {
-  min-height: 54px !important;
+  min-height: 48px !important;
   border: none !important;
   border-radius: 9999px !important;
   background: #191325 !important;
-  padding: 0 24px !important;
+  padding: 0 22px !important;
   margin-top: 0 !important;
   box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c !important;
 }
@@ -1108,12 +1126,12 @@ html[data-theme="gta6"] .gta-console-input {
 }
 
 html[data-theme="gta6"] .gta-console-return {
-  min-height: 54px !important;
+  min-height: 48px !important;
   background: #f1eef8 !important;
   color: #191325 !important;
   border: none !important;
   border-radius: 9999px !important;
-  padding: 0 28px !important;
+  padding: 0 26px !important;
   font-weight: 700 !important;
   box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
 }
