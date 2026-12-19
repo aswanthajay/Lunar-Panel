@@ -193,13 +193,6 @@ const ServerConsoleContainer = () => {
                                 </Tooltip>
                             )}
 
-                            {/* WebSocket Gateway Status Indicator */}
-                            <Tooltip content="WebSocket connection active: streaming binary events and console logs" placement="bottom">
-                                <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded border border-[#1F1F1F] bg-[#050505] text-[11px] font-mono cursor-default select-none">
-                                    <span className="text-[11px] text-[#a89fc0] font-sans font-medium">Gateway</span>
-                                    <span className="text-[11px] text-[#f1eef8] font-semibold">Live</span>
-                                </div>
-                            </Tooltip>
                         </div>
                     </div>
 

@@ -558,21 +558,8 @@ export default () => {
                     </div>
                 </div>
 
-                {/* Row 2: Stream Utilities & WebGL GPU Indicator */}
+                {/* Row 2: Stream Utilities */}
                 <div className="gta-console-actions-row flex flex-wrap items-center gap-2 font-mono text-xs w-full">
-                    {/* Hardware Acceleration Indicator */}
-                    <div
-                        className={`gta-webgl-badge hidden md:flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono cursor-default select-none ${
-                            isWebglActive
-                                ? 'is-active bg-[#0B231A] border-[#134E3A] text-[#34D399]'
-                                : 'bg-[#18181B] border-[#27272A] text-[#71717A]'
-                        }`}
-                        title={isWebglActive ? 'Hardware-Accelerated WebGL GPU Rasterizer Active (120 FPS)' : 'Standard Canvas / DOM Rasterizer'}
-                    >
-                        <span className={`w-1.5 h-1.5 rounded-full ${isWebglActive ? 'bg-[#10B981] animate-pulse' : 'bg-[#52525B]'}`} />
-                        <span className="font-semibold">{isWebglActive ? 'WebGL' : 'Canvas'}</span>
-                    </div>
-
                     <button
                         type="button"
                         onClick={() => setAutoScroll(!autoScroll)}
@@ -603,15 +590,6 @@ export default () => {
                         title="Download raw log"
                     >
                         Export .log
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setIsFullscreen(!isFullscreen)}
-                        className="gta-console-util-btn px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
-                        title="Toggle Fullscreen"
-                    >
-                        {isFullscreen ? 'Exit' : 'Fullscreen'}
                     </button>
                 </div>
             </div>
