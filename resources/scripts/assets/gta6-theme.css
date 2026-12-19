@@ -661,16 +661,16 @@ html[data-theme="gta6"] aside .sidenav-top-sticky button[aria-label="Back to Ser
   border-radius: 9999px !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(input):not(textarea):not(select):not(button),
-html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(input):not(textarea):not(select):not(button),
-html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(input):not(textarea):not(select):not(button) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button),
+html[data-theme="gta6"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button),
+html[data-theme="gta6"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button) {
   background: transparent !important;
   border-color: rgba(255, 255, 255, 0.07) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
-html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-srv-bar):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button) {
+html[data-theme="gta6"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-srv-bar):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button) {
   background: rgba(11, 7, 20, 0.36) !important;
 }
 
