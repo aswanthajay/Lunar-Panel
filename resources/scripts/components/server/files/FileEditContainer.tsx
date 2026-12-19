@@ -268,8 +268,8 @@ export default () => {
             </ErrorBoundary>
 
             {/* Editor Tabs Strip */}
-            <div className="flex items-center justify-between gap-2 border-b border-[#262626] mb-3 select-none overflow-x-auto no-scrollbar">
-                <div className="flex items-center gap-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 border-b border-[#262626] mb-3 select-none">
+                <div className="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
                     {tabs.map((tab, idx) => {
                         const isCurrent = tab.isNew ? action === 'new' : tab.path === hashToPath(hash);
                         return (
@@ -318,7 +318,7 @@ export default () => {
                 </div>
 
                 {/* Right controls: Save / Create File CTA & Split view */}
-                <div className="flex items-center gap-2 shrink-0 pb-1">
+                <div className="flex items-center gap-2 shrink-0 pb-1 relative z-20">
                     {action === 'edit' ? (
                         <Can action={'file.update'}>
                             <button
