@@ -686,6 +686,25 @@ html[data-theme="gta6"] .gta-table-sticky {
   box-shadow: none !important;
 }
 
+/* Modal overlays & panels inside #main-content must stay opaque and above the header */
+html[data-theme="gta6"] #main-content .fixed.inset-0 {
+  background: rgba(5, 3, 12, 0.88) !important;
+  z-index: 120 !important;
+}
+
+html[data-theme="gta6"] #main-content .fixed.inset-0 > div {
+  background: #0d0919 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78) !important;
+}
+
+html[data-theme="gta6"] #main-content .fixed.inset-0 input,
+html[data-theme="gta6"] #main-content .fixed.inset-0 select,
+html[data-theme="gta6"] #main-content .fixed.inset-0 textarea {
+  background: #06040d !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 /* 17. Global Subpages: Theme Cards, Pills, Inputs & Hairline Dividers (Billing, Support, Account) */
 html[data-theme="gta6"] #main-content .appearance-mode-card {
   background: rgba(255, 255, 255, 0.03) !important;
@@ -1177,6 +1196,18 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
 
   html[data-theme="gta6"] #main-content .appearance-mode-grid {
     grid-template-columns: 1fr !important;
+  }
+
+  html[data-theme="gta6"] #main-content .fixed.inset-0 {
+    align-items: flex-start !important;
+    padding: 12px !important;
+    overflow-y: auto !important;
+  }
+
+  html[data-theme="gta6"] #main-content .fixed.inset-0 > div {
+    margin-top: 8px !important;
+    margin-bottom: 16px !important;
+    padding: 16px !important;
   }
 }
 
