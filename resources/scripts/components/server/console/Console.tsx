@@ -342,6 +342,16 @@ export default () => {
         }
     };
 
+    const fitTerminal = () => {
+        if (!terminal.element || !terminal.element.parentElement) return;
+        fitAddon.fit();
+        const screen = terminal.element.querySelector('.xterm-screen') as HTMLElement | null;
+        const parent = terminal.element.parentElement;
+        if (screen && parent && screen.clientHeight > parent.clientHeight && terminal.rows > 2) {
+            terminal.resize(terminal.cols, terminal.rows - 1);
+        }
+    };
+
     useEffect(() => {
         const targetRef = isFullscreen ? fullscreenRef.current : ref.current;
         if (!connected || !targetRef) return;
@@ -351,7 +361,7 @@ export default () => {
                 targetRef.appendChild(terminal.element);
             }
             requestAnimationFrame(() => {
-                if (terminal.element) fitAddon.fit();
+                fitTerminal();
             });
             return;
         }
@@ -363,14 +373,14 @@ export default () => {
         terminal.loadAddon(scrollDownHelperAddon);
 
         terminal.open(targetRef);
-        fitAddon.fit();
+        fitTerminal();
         requestAnimationFrame(() => {
-            if (terminal.element) fitAddon.fit();
+            fitTerminal();
         });
         if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
             (document as any).fonts.ready.then(() => {
                 if (terminal.element) {
-                    fitAddon.fit();
+                    fitTerminal();
                     if (autoScrollRef.current && !isScrolledUpRef.current) {
                         terminal.scrollToBottom();
                     }
@@ -427,7 +437,7 @@ export default () => {
         const targetRef = isFullscreen ? fullscreenRef.current : ref.current;
         if (!targetRef || typeof ResizeObserver === 'undefined') return;
         const debouncedFit = debounce(() => {
-            if (terminal.element) fitAddon.fit();
+            fitTerminal();
         }, 60);
         const observer = new ResizeObserver(() => debouncedFit());
         observer.observe(targetRef);
@@ -440,9 +450,7 @@ export default () => {
     useEventListener(
         'resize',
         debounce(() => {
-            if (terminal.element) {
-                fitAddon.fit();
-            }
+            fitTerminal();
         }, 100)
     );
 
