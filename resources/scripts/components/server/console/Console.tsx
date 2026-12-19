@@ -343,12 +343,21 @@ export default () => {
     };
 
     const fitTerminal = () => {
-        if (!terminal.element || !terminal.element.parentElement) return;
+        const container = isFullscreen ? fullscreenRef.current : ref.current;
+        if (!terminal.element || !container) return;
         fitAddon.fit();
+        const wrap = container.closest('.gta-console-terminal-wrap') as HTMLElement | null;
+        let maxHeight = container.clientHeight;
+        if (wrap) {
+            const cs = window.getComputedStyle(wrap);
+            const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+            maxHeight = Math.max(0, wrap.clientHeight - padY);
+        }
         const screen = terminal.element.querySelector('.xterm-screen') as HTMLElement | null;
-        const parent = terminal.element.parentElement;
-        if (screen && parent && screen.clientHeight > parent.clientHeight && terminal.rows > 2) {
+        let guard = 0;
+        while (screen && maxHeight > 0 && screen.getBoundingClientRect().height > maxHeight && terminal.rows > 4 && guard < 6) {
             terminal.resize(terminal.cols, terminal.rows - 1);
+            guard++;
         }
     };
 
