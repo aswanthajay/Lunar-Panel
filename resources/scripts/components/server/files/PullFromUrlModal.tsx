@@ -145,14 +145,7 @@ export const PullFromUrlModal: React.FC<Props> = ({ visible, directory, onDismis
                             className="px-5 py-2 rounded-md bg-white hover:bg-[#EDEDED] text-black text-xs font-semibold transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
                         >
                             {loading ? (
-                                <>
-                                    <span className="flex items-center gap-1 shrink-0">
-                                        <span className="w-1 h-3 rounded-xs bg-black opacity-75 animate-pulse" />
-                                        <span className="w-1 h-3 rounded-xs bg-black opacity-75 animate-pulse [animation-delay:150ms]" />
-                                        <span className="w-1 h-3 rounded-xs bg-black opacity-75 animate-pulse [animation-delay:300ms]" />
-                                    </span>
-                                    <span>Pulling...</span>
-                                </>
+                                <span>Pulling...</span>
                             ) : (
                                 <span>Start Download</span>
                             )}

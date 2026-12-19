@@ -93,9 +93,6 @@
         @include('layouts.scripts')
     </head>
     <body class="{{ $css['body'] ?? 'bg-[#0b0714]' }}">
-        <div id="votion-global-preloader" class="votion-preloader">
-            <img class="votion-preloader-logo" src="/votion-cloud-logo.png" alt="Loading Votion Cloud..." />
-        </div>
         @section('content')
             @yield('above-container')
             @yield('container')
@@ -103,19 +100,6 @@
         @show
         @section('scripts')
             {!! $asset->js('main.js') !!}
-            <script>
-                // Fallback safety dismissal in case of script load failure or slow network
-                window.addEventListener('load', function() {
-                    setTimeout(function() {
-                        var p = document.getElementById('votion-global-preloader');
-                        if (p) {
-                            p.style.opacity = '0';
-                            p.style.pointerEvents = 'none';
-                            setTimeout(function() { if (p && p.parentNode) p.parentNode.removeChild(p); }, 600);
-                        }
-                    }, 3500);
-                });
-            </script>
         @show
     </body>
 </html>

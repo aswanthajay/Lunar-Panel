@@ -120,24 +120,17 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                     className="w-4 h-4 flex items-center justify-center text-neutral-500 group-hover:text-neutral-300 hover:!text-white shrink-0 transition-colors"
                     title={isOpen ? 'Collapse' : 'Expand'}
                 >
-                    {loading ? (
-                        <span className="inline-flex items-center gap-0.5">
-                            <span className="w-0.5 h-2 rounded-xs bg-neutral-400 animate-pulse" />
-                            <span className="w-0.5 h-2 rounded-xs bg-neutral-400 animate-pulse [animation-delay:150ms]" />
-                        </span>
-                    ) : (
-                        <svg
-                            className={`w-3 h-3 transform transition-transform duration-150 ${
-                                isOpen ? 'rotate-90 text-neutral-400' : 'text-neutral-600'
-                            }`}
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2.5}
-                        >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    )}
+                    <svg
+                        className={`w-3 h-3 transform transition-transform duration-150 ${
+                            isOpen ? 'rotate-90 text-neutral-400' : 'text-neutral-600'
+                        }`}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                    >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
                 </button>
 
                 <svg
