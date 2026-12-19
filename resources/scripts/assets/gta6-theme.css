@@ -1052,27 +1052,38 @@ html[data-theme="gta6"] .gta-srv-header button[title*="copy" i] {
   color: #938aad !important;
 }
 
+html[data-theme="gta6"] .gta-srv-power {
+  gap: 14px !important;
+}
+
 html[data-theme="gta6"] .gta-srv-power button,
-html[data-theme="gta6"] .gta-srv-admin {
+html[data-theme="gta6"] .gta-srv-admin,
+html[data-theme="gta6"] #main-content .gta-srv-power button,
+html[data-theme="gta6"] #main-content .gta-srv-admin {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 40px !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  min-height: 44px !important;
+  border: none !important;
   border-radius: 9999px !important;
-  padding: 0 18px !important;
-  background: rgba(24, 18, 40, 0.82) !important;
+  padding: 0 22px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
   color: #f1eef8 !important;
-  font-size: 13px !important;
+  font-size: 13.5px !important;
   font-weight: 600 !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
 }
 
-html[data-theme="gta6"] .gta-srv-power button:disabled {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
-  color: #8a81a4 !important;
+html[data-theme="gta6"] .gta-srv-power button:disabled,
+html[data-theme="gta6"] #main-content .gta-srv-power button:disabled {
+  background: rgba(29, 23, 48, 0.9) !important;
+  color: #7d7494 !important;
   box-shadow: none !important;
+}
+
+html[data-theme="gta6"] .gta-srv-power button:last-of-type,
+html[data-theme="gta6"] #main-content .gta-srv-power button:last-of-type {
+  color: #ff8f8f !important;
 }
 
 html[data-theme="gta6"] .gta-console-tabs {
