@@ -1022,46 +1022,82 @@ html[data-theme="gta6"] .gta-srv-divider {
 }
 
 html[data-theme="gta6"] .gta-srv-bar {
-  background: transparent !important;
+  background: rgba(25, 19, 37, 0.92) !important;
   border: none !important;
-  backdrop-filter: none !important;
-  padding: 4px 0 10px 0 !important;
-  align-items: flex-end !important;
+  border-radius: 26px !important;
+  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+  backdrop-filter: blur(12px) !important;
+  padding: 20px 26px !important;
+  align-items: center !important;
 }
 
 html[data-theme="gta6"] .gta-srv-left {
   flex-direction: column !important;
   align-items: flex-start !important;
-  gap: 8px !important;
+  gap: 10px !important;
 }
 
 html[data-theme="gta6"] .gta-srv-title {
   font-family: 'Oswald', 'Inter', sans-serif !important;
-  font-size: 32px !important;
+  font-size: 38px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.015em !important;
-  line-height: 1.05 !important;
+  line-height: 1.02 !important;
+}
+
+html[data-theme="gta6"] .gta-srv-status-pill {
+  min-height: 30px !important;
+  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-srv-id {
-  background: transparent !important;
+  min-height: 30px !important;
+  padding: 0 14px !important;
   border: none !important;
-  padding: 0 !important;
-  color: #a89fc0 !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: inset 4px 4px 8px #0c0813, inset -4px -4px 8px #281f3c !important;
+}
+
+html[data-theme="gta6"] .gta-srv-addr-well {
+  min-height: 38px !important;
+  padding: 4px 4px 4px 16px !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-srv-copy-pill {
   min-height: 30px !important;
-  padding: 0 12px !important;
+  padding: 0 14px !important;
   border: none !important;
   border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.95) !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #281f3c !important;
+}
+
+html[data-theme="gta6"] .gta-srv-node-pill {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 9999px !important;
   background: rgba(25, 19, 37, 0.92) !important;
-  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
+  box-shadow: inset 4px 4px 8px #0c0813, inset -4px -4px 8px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-srv-power {
-  gap: 14px !important;
+  padding: 6px !important;
+  gap: 8px !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: inset 6px 6px 12px #0c0813, inset -5px -5px 11px #281f3c !important;
+}
+
+html[data-theme="gta6"] .gta-srv-power > div {
+  gap: 8px !important;
 }
 
 html[data-theme="gta6"] .gta-srv-power button,
@@ -1071,15 +1107,15 @@ html[data-theme="gta6"] #main-content .gta-srv-admin {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 44px !important;
+  min-height: 40px !important;
   border: none !important;
   border-radius: 9999px !important;
-  padding: 0 22px !important;
-  background: rgba(25, 19, 37, 0.92) !important;
+  padding: 0 18px !important;
+  background: rgba(25, 19, 37, 0.94) !important;
   color: #f1eef8 !important;
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
-  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-srv-power button:disabled,
