@@ -54,6 +54,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="/assets/votion.css?v={{ file_exists(public_path('assets/votion.css')) ? filemtime(public_path('assets/votion.css')) : time() }}">
+        <link rel="stylesheet" href="/assets/gta6-theme.css?v={{ file_exists(public_path('assets/gta6-theme.css')) ? filemtime(public_path('assets/gta6-theme.css')) : time() }}">
 
         <style>
             /* Global Preloader — Vice City dark by default, Pure Black in Dark Mode */
@@ -93,6 +94,9 @@
         @include('layouts.scripts')
     </head>
     <body class="{{ $css['body'] ?? 'bg-[#0b0714]' }}">
+        <div id="votion-global-preloader" class="votion-preloader">
+            <img class="votion-preloader-logo" src="/votion-cloud-logo.png" alt="Loading Votion Cloud..." />
+        </div>
         @section('content')
             @yield('above-container')
             @yield('container')
@@ -100,6 +104,19 @@
         @show
         @section('scripts')
             {!! $asset->js('main.js') !!}
+            <script>
+                // Fallback safety dismissal in case of script load failure or slow network
+                window.addEventListener('load', function() {
+                    setTimeout(function() {
+                        var p = document.getElementById('votion-global-preloader');
+                        if (p) {
+                            p.style.opacity = '0';
+                            p.style.pointerEvents = 'none';
+                            setTimeout(function() { if (p && p.parentNode) p.parentNode.removeChild(p); }, 600);
+                        }
+                    }, 3500);
+                });
+            </script>
         @show
     </body>
 </html>
