@@ -1055,12 +1055,15 @@ html[data-theme="gta6"] .gta-srv-status-pill {
 }
 
 html[data-theme="gta6"] .gta-srv-id {
-  min-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 32px !important;
   padding: 0 14px !important;
   border: none !important;
   border-radius: 9999px !important;
-  background: rgba(25, 19, 37, 0.92) !important;
-  box-shadow: inset 4px 4px 8px #0c0813, inset -4px -4px 8px #281f3c !important;
+  background: rgba(25, 19, 37, 0.94) !important;
+  box-shadow: inset 5px 5px 10px #090611, inset -4px -4px 9px #2b2140 !important;
 }
 
 html[data-theme="gta6"] .gta-srv-addr-well {
