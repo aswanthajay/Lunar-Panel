@@ -125,3 +125,16 @@ Route::group(['prefix' => '/nests'], function () {
         Route::get('/{egg:id}', [Application\Nests\EggController::class, 'view'])->name('api.application.nests.eggs.view');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Ticket Bridge Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /api/application/tickets
+|
+*/
+Route::group(['prefix' => '/tickets'], function () {
+    Route::post('/{ticket}/messages', [Application\Tickets\TicketMessageController::class, 'store'])
+        ->name('api.application.tickets.messages.store');
+});

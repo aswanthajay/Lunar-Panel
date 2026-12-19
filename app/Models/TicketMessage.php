@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TicketMessage extends Model
 {
+    public static bool $skipWebhook = false;
+
     protected $table = 'ticket_messages';
 
     protected $fillable = [
