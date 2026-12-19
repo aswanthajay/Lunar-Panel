@@ -39,10 +39,10 @@ const ServerConsoleContainer = () => {
             )}
 
             {/* Workstation Layout: Left Stats Sidebar + Right Main Content */}
-            <div className="flex gap-5 items-start">
+            <div className="gta-console-root flex gap-7 items-start">
 
                 {/* ── Left: Live Stats Sidebar ── */}
-                <div className="hidden xl:flex flex-col gap-0 w-[220px] shrink-0">
+                <div className="hidden xl:flex flex-col gap-0 w-[310px] shrink-0">
                     <LiveStatsSidebar playerStats={playerStats} tickStats={tickStats} />
                 </div>
 

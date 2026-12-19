@@ -505,7 +505,7 @@ export default () => {
                     <div
                         className={`gta-webgl-badge hidden md:flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono cursor-default select-none ${
                             isWebglActive
-                                ? 'bg-[#0B231A] border-[#134E3A] text-[#34D399]'
+                                ? 'is-active bg-[#0B231A] border-[#134E3A] text-[#34D399]'
                                 : 'bg-[#18181B] border-[#27272A] text-[#71717A]'
                         }`}
                         title={isWebglActive ? 'Hardware-Accelerated WebGL GPU Rasterizer Active (120 FPS)' : 'Standard Canvas / DOM Rasterizer'}
@@ -519,7 +519,7 @@ export default () => {
                         onClick={() => setAutoScroll(!autoScroll)}
                         className={`gta-console-util-btn px-2.5 py-1 rounded border text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
                             autoScroll
-                                ? 'bg-[#18181B] text-[#FAFAFA] border-[#27272A]'
+                                ? 'is-active bg-[#18181B] text-[#FAFAFA] border-[#27272A]'
                                 : 'bg-transparent text-[#71717A] border-[#27272A] hover:text-[#FFFFFF] hover:bg-[#18181B]/50'
                         }`}
                         title="Toggle auto-scroll lock"
@@ -558,37 +558,39 @@ export default () => {
             </div>
 
             {/* Terminal Window */}
-            <div
-                className={classNames(
-                    styles.container,
-                    styles.overflows_container,
-                    'gta-console-terminal-wrap relative border border-[#1F1F1F] bg-[#000000] p-3.5',
-                    { 'rounded-b-lg': !canSendCommands }
-                )}
-            >
-                <div className={'h-full'}>
-                    <div id={styles.terminal} ref={ref} />
-                </div>
+            <div className="gta-console-terminal-well">
+                <div
+                    className={classNames(
+                        styles.container,
+                        styles.overflows_container,
+                        'gta-console-terminal-wrap relative border border-[#1F1F1F] bg-[#000000] p-3.5',
+                        { 'rounded-b-lg': !canSendCommands }
+                    )}
+                >
+                    <div className={'h-full'}>
+                        <div id={styles.terminal} ref={ref} />
+                    </div>
 
-                {/* Floating "Jump to Bottom" Pill (Discord / Slack style) */}
-                {isScrolledUp && (
-                    <button
-                        type="button"
-                        onClick={handleJumpToBottom}
-                        className="absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#18181B]/95 hover:bg-[#27272A] border border-[#3F3F46] hover:border-[#10B981]/50 text-[#FFFFFF] text-xs font-mono shadow-2xl backdrop-blur-md transition-all duration-150 cursor-pointer group"
-                        title="Scroll back to live output"
-                    >
-                        <svg className="w-3.5 h-3.5 text-[#10B981] group-hover:translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                        </svg>
-                        <span className="font-semibold text-white">Jump to Bottom</span>
-                        {unreadLines > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] text-[10px] font-bold">
-                                +{unreadLines > 99 ? '99+' : unreadLines}
-                            </span>
-                        )}
-                    </button>
-                )}
+                    {/* Floating "Jump to Bottom" Pill (Discord / Slack style) */}
+                    {isScrolledUp && (
+                        <button
+                            type="button"
+                            onClick={handleJumpToBottom}
+                            className="absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#18181B]/95 hover:bg-[#27272A] border border-[#3F3F46] hover:border-[#10B981]/50 text-[#FFFFFF] text-xs font-mono shadow-2xl backdrop-blur-md transition-all duration-150 cursor-pointer group"
+                            title="Scroll back to live output"
+                        >
+                            <svg className="w-3.5 h-3.5 text-[#10B981] group-hover:translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            </svg>
+                            <span className="font-semibold text-white">Jump to Bottom</span>
+                            {unreadLines > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] text-[10px] font-bold">
+                                    +{unreadLines > 99 ? '99+' : unreadLines}
+                                </span>
+                            )}
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* Command Bar */}
