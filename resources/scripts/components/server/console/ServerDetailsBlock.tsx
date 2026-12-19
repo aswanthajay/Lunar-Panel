@@ -39,7 +39,7 @@ export const useServerLiveStats = () => {
 
 // ── Micro bar ─────────────────────────────────────────────────────────────────
 const Bar = ({ pct, color }: { pct: number; color: string }) => (
-    <div className="w-full bg-[#141414] h-[2px] mt-2 rounded-full overflow-hidden">
+    <div className="gta-metric-bar-track w-full bg-[#141414] h-[2px] mt-2 rounded-full overflow-hidden">
         <div
             className={`h-full transition-all duration-700 rounded-full ${color}`}
             style={{ width: `${Math.max(pct, 1.5)}%` }}
@@ -308,30 +308,30 @@ export const LiveStatsSidebar: React.FC<SidebarProps> = ({ playerStats: propPlay
                         );
                     })()}
                 </div>
-
-                {/* Divider rows */}
-                <div className="px-4 border-t border-[#141414]">
-                    <Row label="Inbound"  value={bytesToString(stats.rx)} />
-                    <Row label="Outbound" value={bytesToString(stats.tx)} />
-                    <Row label="Uptime"   value={uptime} />
-                </div>
-
-                {/* Spark Profiler Shortcut */}
-                {server.isMinecraft && (
-                    <Link
-                        to={`/server/${server.id}/spark`}
-                        className="w-full px-4 py-2.5 bg-[#050505] hover:bg-[#0E0C06] border-t border-[#141414] text-amber-300 hover:text-amber-200 text-xs flex items-center justify-between transition-colors cursor-pointer group"
-                    >
-                        <span className="flex items-center gap-2 font-medium">
-                            <svg className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                            <span>Spark Profiler</span>
-                        </span>
-                        <span className="text-[10px] text-amber-400/80 font-mono font-semibold">Open →</span>
-                    </Link>
-                )}
             </div>
+
+            {/* ── Network & Uptime Card ── */}
+            <div className="gta-metrics-net-card border border-[#1F1F1F] rounded-lg bg-[#000000] overflow-hidden px-4 py-1.5">
+                <Row label="Inbound"  value={bytesToString(stats.rx)} />
+                <Row label="Outbound" value={bytesToString(stats.tx)} />
+                <Row label="Uptime"   value={uptime} />
+            </div>
+
+            {/* ── Spark Profiler Card ── */}
+            {server.isMinecraft && (
+                <Link
+                    to={`/server/${server.id}/spark`}
+                    className="gta-metrics-spark-card w-full px-4 py-3 border border-[#1F1F1F] rounded-lg bg-[#050505] hover:bg-[#0E0C06] text-amber-300 hover:text-amber-200 text-xs flex items-center justify-between transition-colors cursor-pointer group"
+                >
+                    <span className="flex items-center gap-2 font-medium">
+                        <svg className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Spark Profiler</span>
+                    </span>
+                    <span className="text-[10px] text-amber-400/80 font-mono font-semibold">Open →</span>
+                </Link>
+            )}
         </div>
     );
 };

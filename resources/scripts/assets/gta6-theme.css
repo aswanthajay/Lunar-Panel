@@ -769,24 +769,51 @@ html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .view-l
   color: #f8f6fc;
 }
 
-/* 14. Server Console Open Vice City Blending */
-html[data-theme="gta6"] #main-content .gta-metrics-panel {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  backdrop-filter: none !important;
+/* 14. Server Console Vice City Elevated Dark-Purple Cards */
+html[data-theme="gta6"] #main-content .gta-metrics-panel,
+html[data-theme="gta6"] #main-content .gta-metrics-net-card,
+html[data-theme="gta6"] #main-content .gta-metrics-spark-card {
+  background: linear-gradient(165deg, rgba(25, 20, 42, 0.94), rgba(15, 11, 28, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(12px) !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-panel > div:first-child {
   background: transparent !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  text-align: center !important;
+  padding-top: 14px !important;
+  padding-bottom: 10px !important;
 }
 
-html[data-theme="gta6"] #main-content .gta-metrics-panel > div:nth-child(2) {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+html[data-theme="gta6"] #main-content .gta-metrics-net-card {
+  padding: 8px 18px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-metrics-net-card > div {
+  border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-metrics-spark-card {
+  padding: 13px 18px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-metric-bar-track {
+  background: rgba(255, 255, 255, 0.09) !important;
+  height: 5px !important;
+  margin-top: 8px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-console-shell {
+  background: linear-gradient(165deg, rgba(22, 17, 38, 0.94), rgba(14, 11, 26, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 22px !important;
+  padding: 20px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
 }
 
 html[data-theme="gta6"] #main-content .xterm-viewport,
@@ -794,29 +821,60 @@ html[data-theme="gta6"] #main-content .xterm-screen {
   background-color: transparent !important;
 }
 
-html[data-theme="gta6"] #main-content input[placeholder*="regex" i] {
-  border-radius: 9999px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.09) !important;
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+html[data-theme="gta6"] #main-content .gta-console-toolbar {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 12px !important;
 }
 
-/* Rounded-full pills for Console toolbar & Server power controls */
-html[data-theme="gta6"] #main-content button.bg-\[\#18181B\],
-html[data-theme="gta6"] #main-content button[title="Toggle auto-scroll lock"],
-html[data-theme="gta6"] #main-content button[title="Clear terminal buffer"],
-html[data-theme="gta6"] #main-content button[title="Export current terminal buffer as .log file"],
-html[data-theme="gta6"] #main-content button[title="Toggle fullscreen terminal"] {
+html[data-theme="gta6"] #main-content .gta-console-filter-tray,
+html[data-theme="gta6"] #main-content .gta-console-tab-tray {
+  background: rgba(9, 7, 17, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-radius: 9999px !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  padding: 4px !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5) !important;
 }
 
-html[data-theme="gta6"] #main-content button.bg-\[\#18181B\].text-\[\#FFFFFF\] {
-  background: #ffffff !important;
-  color: #0b0714 !important;
-  border-color: #ffffff !important;
-  font-weight: 700 !important;
+html[data-theme="gta6"] #main-content .gta-console-search-input {
+  border-radius: 9999px !important;
+  background: rgba(9, 7, 17, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding: 8px 18px !important;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-filter-pill {
+  border-radius: 9999px !important;
+  border: none !important;
+  padding: 6px 14px !important;
+  color: #9b93b8 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-filter-pill.is-active {
+  background: #221c38 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-webgl-badge,
+html[data-theme="gta6"] #main-content .gta-console-util-btn {
+  background: rgba(25, 20, 42, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  color: #d6d0ea !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-console-terminal-wrap {
+  background: #030306 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.85) !important;
 }
 
 /* 15. Admin Infrastructure Map Overview (Region Pills & Open NOC Telemetry Sidebar) */
@@ -920,19 +978,20 @@ html[data-theme="gta6"] .gta-srv-header button[title*="copy" i] {
 html[data-theme="gta6"] .gta-srv-power button,
 html[data-theme="gta6"] .gta-srv-admin {
   border-radius: 9999px !important;
-  padding: 7px 16px !important;
+  padding: 8px 18px !important;
   font-weight: 600 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
 html[data-theme="gta6"] .gta-srv-admin {
-  background: transparent !important;
-  border-color: transparent !important;
-  color: #b8b2d0 !important;
+  background: rgba(25, 20, 42, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  color: #d6d0ea !important;
 }
 
 html[data-theme="gta6"] .gta-console-tabs {
   border-bottom: none !important;
-  gap: 6px !important;
+  gap: 10px !important;
 }
 
 html[data-theme="gta6"] .gta-console-tab {
@@ -941,17 +1000,23 @@ html[data-theme="gta6"] .gta-console-tab {
   padding: 6px 16px !important;
   font-size: 12px !important;
   margin-bottom: 0 !important;
+  color: #9b93b8 !important;
 }
 
 html[data-theme="gta6"] .gta-console-tab.is-active {
-  background: #ffffff !important;
-  color: #0b0714 !important;
-  font-weight: 700 !important;
+  background: #221c38 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
+html[data-theme="gta6"] .gta-console-tabs > div:last-child > *,
 html[data-theme="gta6"] .gta-console-tabs > div:last-child > div {
-  background: transparent !important;
-  border: none !important;
+  background: rgba(25, 20, 42, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 9999px !important;
+  padding: 5px 13px !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
 }
 
 html[data-theme="gta6"] .gta-metrics-panel span.text-base {
@@ -960,21 +1025,18 @@ html[data-theme="gta6"] .gta-metrics-panel span.text-base {
   font-weight: 700 !important;
 }
 
-html[data-theme="gta6"] #main-content .gta-webgl-badge,
-html[data-theme="gta6"] #main-content button[title="Toggle auto-scroll lock"],
-html[data-theme="gta6"] #main-content button[title="Clear terminal buffer"],
-html[data-theme="gta6"] #main-content button[title="Export current terminal buffer as .log file"],
-html[data-theme="gta6"] #main-content button[title="Toggle fullscreen terminal"] {
-  background: transparent !important;
-  border: none !important;
+html[data-theme="gta6"] .gta-console-cmd-row {
+  margin-top: 12px !important;
+  gap: 12px !important;
 }
 
 html[data-theme="gta6"] .gta-console-cmd-bar {
   border-radius: 9999px !important;
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 6px 8px 6px 18px !important;
-  margin-top: 10px !important;
+  background: rgba(9, 7, 17, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding: 10px 18px !important;
+  margin-top: 0 !important;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6) !important;
 }
 
 html[data-theme="gta6"] .gta-console-input {
@@ -988,8 +1050,9 @@ html[data-theme="gta6"] .gta-console-return {
   color: #0b0714 !important;
   border: none !important;
   border-radius: 9999px !important;
-  padding: 7px 18px !important;
+  padding: 10px 24px !important;
   font-weight: 700 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
 }
 
 html[data-theme="gta6"] .gta-console-return span:last-child {
@@ -1122,14 +1185,27 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
     padding: 7px 14px !important;
   }
 
+  html[data-theme="gta6"] #main-content .gta-console-shell {
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+
   html[data-theme="gta6"] .gta-console-tabs {
     overflow-x: auto !important;
     white-space: nowrap !important;
   }
 
+  html[data-theme="gta6"] .gta-console-cmd-row {
+    gap: 8px !important;
+  }
+
   html[data-theme="gta6"] .gta-console-cmd-bar {
-    padding: 6px 8px 6px 14px !important;
+    padding: 8px 14px !important;
     gap: 8px;
+  }
+
+  html[data-theme="gta6"] .gta-console-return {
+    padding: 8px 14px !important;
   }
 
   html[data-theme="gta6"] .gta-console-input {

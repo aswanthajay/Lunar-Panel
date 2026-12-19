@@ -448,57 +448,59 @@ export default () => {
     return (
         <div className={classNames(styles.terminal, 'relative select-none w-full')}>
             {/* Pro Stream Toolbar */}
-            <div className="bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-2.5 text-xs">
-                {/* Left: Stream Level Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1 font-mono">
-                    <button
-                        type="button"
-                        onClick={() => applyFilter('all', textQuery)}
-                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
-                            streamFilter === 'all'
-                                ? 'bg-[#18181B] text-[#FFFFFF] border-[#27272A] font-medium'
-                                : 'bg-transparent text-[#71717A] border-transparent hover:text-[#FFFFFF] hover:bg-[#18181B]/50'
-                        }`}
-                    >
-                        All Output
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => applyFilter('errors', textQuery)}
-                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
-                            streamFilter === 'errors'
-                                ? 'bg-[#18181B] text-[#F87171] border-[#27272A] font-medium'
-                                : 'bg-transparent text-[#71717A] border-transparent hover:text-[#F87171] hover:bg-[#18181B]/50'
-                        }`}
-                    >
-                        Errors
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => applyFilter('warnings', textQuery)}
-                        className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
-                            streamFilter === 'warnings'
-                                ? 'bg-[#18181B] text-[#F59E0B] border-[#27272A] font-medium'
-                                : 'bg-transparent text-[#71717A] border-transparent hover:text-[#F59E0B] hover:bg-[#18181B]/50'
-                        }`}
-                    >
-                        Warnings
-                    </button>
+            <div className="gta-console-toolbar bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-3 sm:px-4 py-2 flex flex-col gap-2.5 text-xs">
+                {/* Row 1: Stream Level Filter Pills + Wide Search Bar */}
+                <div className="gta-console-filter-row flex flex-wrap items-center gap-3">
+                    <div className="gta-console-filter-tray flex flex-wrap items-center gap-1 font-mono">
+                        <button
+                            type="button"
+                            onClick={() => applyFilter('all', textQuery)}
+                            className={`gta-filter-pill px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
+                                streamFilter === 'all'
+                                    ? 'is-active bg-[#18181B] text-[#FFFFFF] border-[#27272A] font-medium'
+                                    : 'bg-transparent text-[#71717A] border-transparent hover:text-[#FFFFFF] hover:bg-[#18181B]/50'
+                            }`}
+                        >
+                            All Output
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => applyFilter('errors', textQuery)}
+                            className={`gta-filter-pill px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
+                                streamFilter === 'errors'
+                                    ? 'is-active bg-[#18181B] text-[#F87171] border-[#27272A] font-medium'
+                                    : 'bg-transparent text-[#71717A] border-transparent hover:text-[#F87171] hover:bg-[#18181B]/50'
+                            }`}
+                        >
+                            Errors
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => applyFilter('warnings', textQuery)}
+                            className={`gta-filter-pill px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
+                                streamFilter === 'warnings'
+                                    ? 'is-active bg-[#18181B] text-[#F59E0B] border-[#27272A] font-medium'
+                                    : 'bg-transparent text-[#71717A] border-transparent hover:text-[#F59E0B] hover:bg-[#18181B]/50'
+                            }`}
+                        >
+                            Warnings
+                        </button>
+                    </div>
+
+                    {/* Wide Live Filter Input */}
+                    <div className="w-full sm:flex-1 min-w-0">
+                        <input
+                            type="text"
+                            placeholder="Search or regex filter..."
+                            value={textQuery}
+                            onChange={(e) => applyFilter(streamFilter, e.target.value)}
+                            className="gta-console-search-input w-full bg-[#000000] border border-[#27272A] hover:border-[#3F3F46] focus:border-[#52525B] rounded px-2.5 py-1 text-xs font-mono text-[#FFFFFF] outline-none placeholder-[#71717A] transition-colors"
+                        />
+                    </div>
                 </div>
 
-                {/* Middle: Live Filter Input */}
-                <div className="w-full sm:w-auto sm:flex-1 sm:max-w-xs min-w-0">
-                    <input
-                        type="text"
-                        placeholder="Search or regex filter..."
-                        value={textQuery}
-                        onChange={(e) => applyFilter(streamFilter, e.target.value)}
-                        className="w-full bg-[#000000] border border-[#27272A] hover:border-[#3F3F46] focus:border-[#52525B] rounded px-2.5 py-1 text-xs font-mono text-[#FFFFFF] outline-none placeholder-[#71717A] transition-colors"
-                    />
-                </div>
-
-                {/* Right: Stream Utilities & WebGL GPU Indicator */}
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs w-full sm:w-auto">
+                {/* Row 2: Stream Utilities & WebGL GPU Indicator */}
+                <div className="gta-console-actions-row flex flex-wrap items-center gap-2 font-mono text-xs w-full">
                     {/* Hardware Acceleration Indicator */}
                     <div
                         className={`gta-webgl-badge hidden md:flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono cursor-default select-none ${
@@ -509,13 +511,13 @@ export default () => {
                         title={isWebglActive ? 'Hardware-Accelerated WebGL GPU Rasterizer Active (120 FPS)' : 'Standard Canvas / DOM Rasterizer'}
                     >
                         <span className={`w-1.5 h-1.5 rounded-full ${isWebglActive ? 'bg-[#10B981] animate-pulse' : 'bg-[#52525B]'}`} />
-                        <span className="font-semibold">{isWebglActive ? 'WebGL ⚡' : 'Canvas'}</span>
+                        <span className="font-semibold">{isWebglActive ? 'WebGL' : 'Canvas'}</span>
                     </div>
 
                     <button
                         type="button"
                         onClick={() => setAutoScroll(!autoScroll)}
-                        className={`px-2.5 py-1 rounded border text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`gta-console-util-btn px-2.5 py-1 rounded border text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
                             autoScroll
                                 ? 'bg-[#18181B] text-[#FAFAFA] border-[#27272A]'
                                 : 'bg-transparent text-[#71717A] border-[#27272A] hover:text-[#FFFFFF] hover:bg-[#18181B]/50'
@@ -529,7 +531,7 @@ export default () => {
                     <button
                         type="button"
                         onClick={handleClear}
-                        className="px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
+                        className="gta-console-util-btn px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
                         title="Clear terminal buffer"
                     >
                         Clear
@@ -538,7 +540,7 @@ export default () => {
                     <button
                         type="button"
                         onClick={handleDownload}
-                        className="px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
+                        className="gta-console-util-btn px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
                         title="Download raw log"
                     >
                         Export .log
@@ -547,7 +549,7 @@ export default () => {
                     <button
                         type="button"
                         onClick={() => setIsFullscreen(!isFullscreen)}
-                        className="px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
+                        className="gta-console-util-btn px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer"
                         title="Toggle Fullscreen"
                     >
                         {isFullscreen ? 'Exit' : 'Fullscreen'}
@@ -560,7 +562,7 @@ export default () => {
                 className={classNames(
                     styles.container,
                     styles.overflows_container,
-                    'relative border border-[#1F1F1F] bg-[#000000] p-3.5',
+                    'gta-console-terminal-wrap relative border border-[#1F1F1F] bg-[#000000] p-3.5',
                     { 'rounded-b-lg': !canSendCommands }
                 )}
             >
@@ -591,8 +593,8 @@ export default () => {
 
             {/* Command Bar */}
             {canSendCommands && (
-                <div className={classNames('relative', styles.overflows_container)}>
-                    <div className="gta-console-cmd-bar flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
+                <div className={classNames('gta-console-cmd-row relative flex items-center gap-3', styles.overflows_container)}>
+                    <div className="gta-console-cmd-bar flex-1 flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
                         <span className="font-mono text-xs text-[#10B981] select-none mr-2.5 font-semibold">$</span>
                         <input
                             className="gta-console-input flex-1 bg-transparent text-[#FFFFFF] font-mono text-xs outline-none placeholder-[#71717A]"
@@ -606,21 +608,21 @@ export default () => {
                             autoCorrect={'off'}
                             autoCapitalize={'none'}
                         />
-                        <button
-                            type="button"
-                            onClick={() => {
-                                if (commandInputValue.trim().length > 0 && instance) {
-                                    instance.send('send command', commandInputValue.trim());
-                                    setHistory((prev) => [commandInputValue.trim(), ...prev!].slice(0, 32));
-                                    setCommandInputValue('');
-                                }
-                            }}
-                            className="gta-console-return px-3 py-1 rounded bg-[#18181B] hover:bg-[#27272A] text-[#E4E4E7] hover:text-[#FFFFFF] border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1.5"
-                        >
-                            <span>Return</span>
-                            <span className="text-[10px] text-[#71717A]">↵</span>
-                        </button>
                     </div>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (commandInputValue.trim().length > 0 && instance) {
+                                instance.send('send command', commandInputValue.trim());
+                                setHistory((prev) => [commandInputValue.trim(), ...prev!].slice(0, 32));
+                                setCommandInputValue('');
+                            }
+                        }}
+                        className="gta-console-return px-3 py-1 rounded bg-[#18181B] hover:bg-[#27272A] text-[#E4E4E7] hover:text-[#FFFFFF] border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                    >
+                        <span>Return</span>
+                        <span className="text-[10px] text-[#71717A]">↵</span>
+                    </button>
                 </div>
             )}
 
