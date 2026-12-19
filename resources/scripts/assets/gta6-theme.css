@@ -776,11 +776,11 @@ html[data-theme="gta6"]:has(.gta-console-shell) .gta-keycap-bar {
 
 html[data-theme="gta6"] #main-content .gta-metrics-panel,
 html[data-theme="gta6"] #main-content .gta-console-shell {
-  background: linear-gradient(165deg, rgba(24, 18, 40, 0.76), rgba(14, 10, 25, 0.84)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.065) !important;
-  border-radius: 26px !important;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  backdrop-filter: blur(14px) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  border-radius: 30px !important;
+  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+  backdrop-filter: blur(12px) !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-panel {
@@ -814,11 +814,11 @@ html[data-theme="gta6"] #main-content .gta-metrics-panel span.text-base {
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-net-card {
-  background: rgba(9, 6, 17, 0.58) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
-  border-radius: 20px !important;
-  padding: 6px 20px !important;
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 8px 22px !important;
+  box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-net-card > div {
@@ -828,23 +828,23 @@ html[data-theme="gta6"] #main-content .gta-metrics-net-card > div {
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-spark-card {
-  background: linear-gradient(165deg, rgba(24, 18, 40, 0.8), rgba(15, 11, 27, 0.86)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.065) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
   border-radius: 9999px !important;
-  min-height: 50px !important;
-  padding: 0 22px !important;
+  min-height: 52px !important;
+  padding: 0 24px !important;
   color: #f5b73d !important;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-metric-bar-track {
-  height: 12px !important;
+  height: 14px !important;
   border-radius: 9999px !important;
-  padding: 2.5px !important;
+  padding: 3px !important;
   margin-top: 8px !important;
-  background: rgba(8, 5, 15, 0.65) !important;
-  border: 1px solid rgba(255, 255, 255, 0.04) !important;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  box-shadow: inset 3px 3px 6px #0c0813, inset -3px -3px 6px #281f3c !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-metric-bar-track > div {
