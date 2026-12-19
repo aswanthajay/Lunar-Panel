@@ -76,7 +76,7 @@ export default ({
     const monacoRef = useRef<any>(null);
     const [isReady, setIsReady] = useState(false);
     const [wordWrap, setWordWrap] = useState<'on' | 'off'>('on');
-    const [showMinimap, setShowMinimap] = useState(true);
+    const [showMinimap, setShowMinimap] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 768 : true));
     const [isEmpty, setIsEmpty] = useState(!initialContent || initialContent.trim() === '');
 
     const onContentSavedRef = useRef(onContentSaved);

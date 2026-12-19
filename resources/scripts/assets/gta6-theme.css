@@ -1129,6 +1129,52 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
     position: static !important;
   }
 
+  /* Minimal Mobile Mode: strip heavy visual effects, glows, and secondary clutter */
+  html[data-theme="gta6"] body {
+    background: #0b0714 !important;
+    background-attachment: scroll !important;
+  }
+
+  html[data-theme="gta6"] *,
+  html[data-theme="gta6"] *::before,
+  html[data-theme="gta6"] *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html[data-theme="gta6"] .gta-v-badge,
+  html[data-theme="gta6"] .gta-pill-cta {
+    filter: none !important;
+    box-shadow: none !important;
+  }
+
+  html[data-theme="gta6"] .gta-kpi-sub,
+  html[data-theme="gta6"] .gta-page-subtitle,
+  html[data-theme="gta6"] #main-content p.text-xs.text-\[\#656b6b\],
+  html[data-theme="gta6"] #main-content p.text-xs.text-\[\#a0a0a0\],
+  html[data-theme="gta6"] #main-content p.text-\[13px\] {
+    display: none !important;
+  }
+
+  html[data-theme="gta6"] .gta-overview-kpi-grid {
+    gap: 10px 12px !important;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-theme="gta6"] .gta-kpi-number {
+    font-size: 22px !important;
+  }
+
+  html[data-theme="gta6"] .gta-pill-cta {
+    padding: 6px 14px !important;
+    min-height: 34px !important;
+    font-size: 12px !important;
+  }
+
+  html[data-theme="gta6"] .gta-monaco-wrapper .monaco-editor .minimap {
+    display: none !important;
+  }
+
   html[data-theme="gta6"] #main-content .appearance-mode-grid {
     grid-template-columns: 1fr !important;
   }
