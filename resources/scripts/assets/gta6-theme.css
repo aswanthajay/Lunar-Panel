@@ -1044,12 +1044,20 @@ html[data-theme="gta6"] .gta-srv-title {
   line-height: 1.05 !important;
 }
 
-html[data-theme="gta6"] .gta-srv-id,
-html[data-theme="gta6"] .gta-srv-header button[title*="copy" i] {
+html[data-theme="gta6"] .gta-srv-id {
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
-  color: #938aad !important;
+  color: #a89fc0 !important;
+}
+
+html[data-theme="gta6"] .gta-srv-copy-pill {
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
 }
 
 html[data-theme="gta6"] .gta-srv-power {
