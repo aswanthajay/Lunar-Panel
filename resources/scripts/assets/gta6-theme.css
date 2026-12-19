@@ -925,16 +925,17 @@ html[data-theme="gta6"] #main-content .gta-console-util-btn.is-active {
 }
 
 html[data-theme="gta6"] #main-content .gta-console-terminal-well {
+  margin-top: 16px !important;
   border-radius: 22px !important;
   padding: 7px !important;
-  background: rgba(9, 6, 17, 0.62) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
-  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.65) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c !important;
   overflow: hidden !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-console-terminal-wrap {
-  background: #050409 !important;
+  background: #07050c !important;
   border: none !important;
   border-radius: 16px !important;
   padding: 14px 14px !important;

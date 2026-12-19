@@ -20,10 +20,10 @@ import 'xterm/css/xterm.css';
 import styles from './style.module.css';
 
 const terminalTheme = {
-    background: '#050409',
+    background: '#07050c',
     cursor: '#FFFFFF',
-    cursorAccent: '#050409',
-    black: '#050409',
+    cursorAccent: '#07050c',
+    black: '#07050c',
     red: '#EF4444',
     green: '#10B981',
     yellow: '#F59E0B',
@@ -45,7 +45,7 @@ const terminalTheme = {
 const terminalProps: ITerminalOptions = {
     disableStdin: true,
     cursorStyle: 'underline',
-    allowTransparency: true,
+    allowTransparency: false,
     fontSize: 12.5,
     lineHeight: 1.42,
     fontFamily: th('fontFamily.mono'),
@@ -367,6 +367,16 @@ export default () => {
         requestAnimationFrame(() => {
             if (terminal.element) fitAddon.fit();
         });
+        if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
+            (document as any).fonts.ready.then(() => {
+                if (terminal.element) {
+                    fitAddon.fit();
+                    if (autoScrollRef.current && !isScrolledUpRef.current) {
+                        terminal.scrollToBottom();
+                    }
+                }
+            });
+        }
         searchBar.addNewStyle(zIndex);
 
         // Hardware-Accelerated WebGL GPU Renderer
