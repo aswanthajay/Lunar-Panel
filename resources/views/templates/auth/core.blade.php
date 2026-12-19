@@ -39,11 +39,6 @@
             padding: 0 !important;
         }
 
-        /* Immediately dismiss preloader for instantaneous display */
-        #votion-global-preloader {
-            display: none !important;
-        }
-
         /* Prevent ugly browser autofill background on underline inputs */
         input:-webkit-autofill,
         input:-webkit-autofill:hover, 
