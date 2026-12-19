@@ -36,9 +36,9 @@ export const FileCompactView: React.FC<Props> = ({
         selectedFilesLength === totalFiles;
 
     return (
-        <div className="divide-y divide-[#141414] select-none">
+        <div className="gta-files-compact-list divide-y divide-[#141414] select-none">
             {onSelectAllClick && (
-                <div className="hidden sm:flex items-center justify-between border-b border-[#141414] bg-[#050505] select-none rounded-t-md px-2 py-1.5 font-sans">
+                <div className="gta-files-table-head hidden sm:flex items-center justify-between border-b border-[#141414] bg-[#050505] select-none rounded-t-md px-2 py-1.5 font-sans">
                     <div className="flex items-center gap-1 min-w-0 flex-1">
                         <div className="flex items-center justify-center pl-1">
                             <Tooltip content={isAllSelected ? 'Deselect all' : 'Select all'} placement="top">

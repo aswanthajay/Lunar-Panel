@@ -108,15 +108,15 @@ export default () => {
                 <div className={'flex flex-wrap-reverse md:flex-nowrap mb-4 items-center justify-between gap-3'}>
                     <FileManagerBreadcrumbs />
 
-                    <div className="flex items-center flex-wrap gap-2 w-full md:w-auto justify-end">
+                    <div className="flex items-center flex-wrap gap-2.5 w-full md:w-auto justify-end">
                         {/* View Mode Switcher Group */}
-                        <div className="flex items-center rounded-lg bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 select-none">
+                        <div className="gta-files-view-tray flex items-center rounded-lg bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 select-none">
                             <button
                                 type="button"
                                 onClick={() => handleSetViewMode('compact')}
-                                className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
+                                className={`gta-files-view-btn px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
                                     viewMode === 'compact'
-                                        ? 'bg-[#1F1F1F] text-white shadow-xs'
+                                        ? 'is-active bg-[#1F1F1F] text-white shadow-xs'
                                         : 'text-[#737373] hover:text-white'
                                 }`}
                                 title="Compact High-Density View"
@@ -130,9 +130,9 @@ export default () => {
                             <button
                                 type="button"
                                 onClick={() => handleSetViewMode('list')}
-                                className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
+                                className={`gta-files-view-btn px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
                                     viewMode === 'list'
-                                        ? 'bg-[#1F1F1F] text-white shadow-xs'
+                                        ? 'is-active bg-[#1F1F1F] text-white shadow-xs'
                                         : 'text-[#737373] hover:text-white'
                                 }`}
                                 title="List View"
@@ -146,9 +146,9 @@ export default () => {
                             <button
                                 type="button"
                                 onClick={() => handleSetViewMode('tree')}
-                                className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
+                                className={`gta-files-view-btn px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
                                     viewMode === 'tree'
-                                        ? 'bg-[#1F1F1F] text-white shadow-xs'
+                                        ? 'is-active bg-[#1F1F1F] text-white shadow-xs'
                                         : 'text-[#737373] hover:text-white'
                                 }`}
                                 title="Directory Tree Explorer"
@@ -162,9 +162,9 @@ export default () => {
                             <button
                                 type="button"
                                 onClick={() => handleSetViewMode('grid')}
-                                className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
+                                className={`gta-files-view-btn px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1 font-sans ${
                                     viewMode === 'grid'
-                                        ? 'bg-[#1F1F1F] text-white shadow-xs'
+                                        ? 'is-active bg-[#1F1F1F] text-white shadow-xs'
                                         : 'text-[#737373] hover:text-white'
                                 }`}
                                 title="Grid Cards View"
@@ -177,14 +177,14 @@ export default () => {
                         </div>
 
                         {/* Operations Toolbar */}
-                        <div className="flex items-center flex-wrap gap-2">
+                        <div className="gta-files-actions flex items-center flex-wrap gap-2">
                             <FileManagerStatus />
 
                             <a
                                 href={`/server/${id}/votion-code${window.location.hash}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="h-9 px-3.5 rounded-md bg-[#121215] hover:bg-[#1c1c21] text-[#f4f4f5] hover:text-white border border-[#27272a] hover:border-[#3f3f46] text-xs font-medium font-sans transition-all flex items-center gap-1.5 shadow-xs select-none no-underline active:scale-[0.98]"
+                                className="gta-files-code-btn h-9 px-3.5 rounded-md bg-[#121215] hover:bg-[#1c1c21] text-[#f4f4f5] hover:text-white border border-[#27272a] hover:border-[#3f3f46] text-xs font-medium font-sans transition-all flex items-center gap-1.5 shadow-xs select-none no-underline active:scale-[0.98]"
                                 title="Open server workspace in Votion Code Cloud Studio"
                             >
                                 <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -212,7 +212,7 @@ export default () => {
                                 <UploadButton />
 
                                 <NavLink to={`/server/${id}/files/new${window.location.hash}`} className="no-underline">
-                                    <Button className="flex items-center gap-1.5">
+                                    <Button className="gta-files-new-btn flex items-center gap-1.5">
                                         <svg className="w-3.5 h-3.5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                                         </svg>
@@ -233,12 +233,13 @@ export default () => {
             ) : (
                 <>
                     {!files.length ? (
-                        <div className="border border-[#1F1F1F] rounded-md bg-[#000000] p-12 text-center">
+                        <div className="gta-files-card border border-[#1F1F1F] rounded-md bg-[#000000] p-12 text-center">
                             <p className="text-sm text-[#737373] font-sans">This directory is empty.</p>
                         </div>
                     ) : (
                         <CSSTransition classNames={'fade'} timeout={150} appear in>
-                            <div className="border border-[#1F1F1F] rounded-md bg-[#000000]">
+                            <div className="gta-files-card border border-[#1F1F1F] rounded-md bg-[#000000]">
+                                <div className="gta-files-well">
                                 {files.length > 250 && (
                                     <div className="bg-yellow-500/10 border-b border-yellow-500/20 p-3 text-center rounded-t-md">
                                         <p className="text-yellow-400 text-xs font-mono">
@@ -331,6 +332,7 @@ export default () => {
                                 )}
 
                                 <MassActionsBar />
+                                </div>
                             </div>
                         </CSSTransition>
                     )}

@@ -38,7 +38,7 @@ export default ({ renderLeft, withinFileEditor, isNewFile }: Props) => {
             });
 
     return (
-        <div className="flex flex-grow-0 items-center text-xs font-mono text-zinc-500 overflow-x-hidden select-none py-1">
+        <div className="gta-files-breadcrumbs flex flex-grow-0 items-center text-xs font-mono text-zinc-500 overflow-x-hidden select-none py-1">
             {renderLeft ? (
                 <div className="mr-3">{renderLeft}</div>
             ) : (
