@@ -83,18 +83,18 @@ class RouteServiceProvider extends ServiceProvider
                     ->prefix('/api/client')
                     ->scopeBindings()
                     ->group(base_path('routes/api-client.php'));
-
-                Route::any('/api/{any?}', function () {
-                    return response()->json([
-                        'error' => 'The requested API endpoint could not be found.',
-                    ], 404);
-                })->where('any', '.*');
             });
 
             Route::middleware('daemon')
                 ->prefix('/api/remote')
                 ->scopeBindings()
                 ->group(base_path('routes/api-remote.php'));
+
+            Route::any('/api/{any?}', function () {
+                return response()->json([
+                    'error' => 'The requested API endpoint could not be found.',
+                ], 404);
+            })->where('any', '.*');
         });
     }
 
