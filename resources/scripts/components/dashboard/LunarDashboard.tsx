@@ -14,6 +14,7 @@ import getServerResourceUsage, { ServerPowerState, ServerStats } from '@/api/ser
 import { bytesToString } from '@/lib/formatters';
 import ServerStatusBox from '@/components/elements/ServerStatusBox';
 import AdminInfrastructureMap from '@/components/dashboard/AdminInfrastructureMap';
+import DashboardFleetSorter from '@/components/dashboard/DashboardFleetSorter';
 import { setCachedServer, prefetchServerChunk } from '@/lib/serverCache';
 
 const formatRelativeTime = (timestamp?: string) => {
@@ -666,7 +667,7 @@ export default ({ servers, onPageSelect }: Props) => {
     const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-    const [adminDisplayMode, setAdminDisplayMode] = useState<'map' | 'instances'>('map');
+    const [adminDisplayMode, setAdminDisplayMode] = useState<'map' | 'instances' | 'explorer'>('map');
 
     // Dynamic operations hub state
     const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -937,6 +938,18 @@ export default ({ servers, onPageSelect }: Props) => {
                             >
                                 Instances List
                             </button>
+                            <button
+                                type='button'
+                                onClick={() => setAdminDisplayMode('explorer')}
+                                className={`gta-view-btn px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
+                                    adminDisplayMode === 'explorer'
+                                        ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
+                                        : 'bg-transparent text-[#8A8A8A] hover:text-white'
+                                }`}
+                                title='Sort Servers by Node, Storage, RAM, CPU & Expiry'
+                            >
+                                Fleet Sorter
+                            </button>
                         </div>
                     )}
                     <button
@@ -972,6 +985,13 @@ export default ({ servers, onPageSelect }: Props) => {
                     <AdminInfrastructureMap
                         fleet={fleetStats}
                         onViewInstances={() => setAdminDisplayMode('instances')}
+                    />
+                </div>
+            ) : isAdmin && adminDisplayMode === 'explorer' ? (
+                <div className='w-full'>
+                    <DashboardFleetSorter
+                        initialServers={servers?.items || []}
+                        fleetStats={fleetStats}
                     />
                 </div>
             ) : (
@@ -1348,6 +1368,13 @@ export default ({ servers, onPageSelect }: Props) => {
                                 </div>
                             )}
                         </div>
+
+                        {/* Sortable Fleet Matrix (Nodes, Storage, RAM, CPU, Expiry) */}
+                        <DashboardFleetSorter
+                            initialServers={servers?.items || []}
+                            fleetStats={fleetStats}
+                            compactHeader
+                        />
                     </section>
 
                     {/* ---------- RIGHT: OPERATIONS HUB (1:1 Votion Rail) ---------- */}

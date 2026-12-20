@@ -1554,6 +1554,48 @@ html[data-theme="gta6"] #main-content .gta-files-well input[type="checkbox"]:che
   box-shadow: 0 0 8px rgba(248, 246, 252, 0.35) !important;
 }
 
+/* 20. Dashboard Fleet Resource & Expiry Sorter Matrix */
+html[data-theme="gta6"] #main-content .gta-fleet-matrix-card {
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  padding: 22px !important;
+  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-matrix-well {
+  background: rgba(20, 15, 31, 0.95) !important;
+  border: none !important;
+  border-radius: 22px !important;
+  padding: 8px 10px !important;
+  box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-pill-tray {
+  background: rgba(25, 19, 37, 0.94) !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-seg-btn.is-active,
+html[data-theme="gta6"] #main-content .gta-fleet-pill.is-active {
+  background: #1d1630 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-pill {
+  background: rgba(25, 19, 37, 0.9) !important;
+  border: none !important;
+  box-shadow: 4px 4px 10px #0c0813, -3px -3px 8px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-search {
+  min-height: 36px !important;
+  background: rgba(25, 19, 37, 0.94) !important;
+  border: none !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
 @media (max-width: 479px) {
   html[data-theme="gta6"] .gta-topbar-breadcrumb {
     display: none !important;
