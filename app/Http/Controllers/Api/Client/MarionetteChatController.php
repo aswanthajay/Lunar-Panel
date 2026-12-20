@@ -61,6 +61,8 @@ class MarionetteChatController extends ClientApiController
             'serverId' => $serverId,
             'discordUserId' => $user->discord_id ?: null,
             'username' => $user->username,
+            'panelUserId' => $user->id,
+            'isAdmin' => (bool) $user->root_admin,
             'sessionId' => $validated['sessionId'] ?? ('panel-' . $user->id . '-' . ($serverId ?? 'global')),
         ];
 
