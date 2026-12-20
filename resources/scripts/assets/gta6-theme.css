@@ -5,6 +5,7 @@
 
 html[data-theme="gta6"] {
   color-scheme: dark;
+  --font-sans: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
   --gta-bg: #0b0714;
   --gta-sidebar: #130f24;
   --gta-border: rgba(255, 255, 255, 0.07);
@@ -42,6 +43,7 @@ html[data-theme="gta6"],
 html[data-theme="gta6"] body,
 html[data-theme="gta6"] #app,
 html[data-theme="gta6"] .app-container {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif !important;
   background-color: #0b0714 !important;
   color: #f8fafc !important;
 }
@@ -805,7 +807,7 @@ html[data-theme="gta6"] #main-content .gta-metrics-panel > div:nth-child(2) {
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-panel span.text-base {
-  font-family: 'Inter', system-ui, sans-serif !important;
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
   font-size: 28px !important;
   font-weight: 700 !important;
   line-height: 1.08 !important;
