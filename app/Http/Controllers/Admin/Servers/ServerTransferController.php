@@ -5,6 +5,7 @@ namespace Pterodactyl\Http\Controllers\Admin\Servers;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\DatabaseHost;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
 use Pterodactyl\Models\ServerTransfer;
@@ -12,6 +13,7 @@ use Illuminate\Database\ConnectionInterface;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\Services\Nodes\NodeJWTService;
 use Pterodactyl\Repositories\Eloquent\NodeRepository;
+use Pterodactyl\Repositories\Wings\DaemonServerRepository;
 use Pterodactyl\Repositories\Wings\DaemonTransferRepository;
 use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
 
@@ -24,6 +26,7 @@ class ServerTransferController extends Controller
         private AlertsMessageBag $alert,
         private AllocationRepositoryInterface $allocationRepository,
         private ConnectionInterface $connection,
+        private DaemonServerRepository $daemonServerRepository,
         private DaemonTransferRepository $daemonTransferRepository,
         private NodeJWTService $nodeJWTService,
         private NodeRepository $nodeRepository
@@ -95,7 +98,59 @@ class ServerTransferController extends Controller
             return redirect()->route('admin.servers.view.manage', $server->id);
         }
 
-        $this->alert->success(trans('admin/server.alerts.transfer_started'))->flash();
+        $dbCount = $server->databases()->count();
+        $targetHasDbHost = DatabaseHost::where('node_id', $node_id)->exists();
+        if ($dbCount > 0 && !$targetHasDbHost) {
+            $this->alert->warning(sprintf(
+                'Transfer started, but this server has %d database(s) and "%s" has NO Database Host configured. Databases are NOT migrated by Wings and will remain on the old host.',
+                $dbCount,
+                $node->name
+            ))->flash();
+        } else {
+            $this->alert->success(trans('admin/server.alerts.transfer_started'))->flash();
+        }
+
+        return redirect()->route('admin.servers.view.manage', $server->id);
+    }
+
+    /**
+     * Deletes the preserved server copy from the old node after staff confirmation.
+     */
+    public function cleanupOldNode(Request $request, Server $server): RedirectResponse
+    {
+        $transfer = ServerTransfer::query()
+            ->where('server_id', $server->id)
+            ->where('successful', true)
+            ->where('archived', false)
+            ->with('oldNode')
+            ->latest('id')
+            ->first();
+
+        if (!$transfer) {
+            $this->alert->warning('No pending old-node cleanup found for this server.')->flash();
+
+            return redirect()->route('admin.servers.view.manage', $server->id);
+        }
+
+        $dismissOnly = $request->boolean('dismiss_only');
+        if (!$dismissOnly && $transfer->oldNode) {
+            try {
+                $this->daemonServerRepository
+                    ->setServer($server)
+                    ->setNode($transfer->oldNode)
+                    ->delete();
+            } catch (\Throwable $exception) {
+                $this->alert->danger('Failed to delete old server copy from ' . $transfer->oldNode->name . ': ' . $exception->getMessage())->flash();
+
+                return redirect()->route('admin.servers.view.manage', $server->id);
+            }
+        }
+
+        $transfer->update(['archived' => true]);
+        $this->alert->success($dismissOnly
+            ? 'Old node cleanup dismissed without deleting remote files.'
+            : sprintf('Old server copy on "%s" has been deleted.', $transfer->oldNode->name ?? 'previous node')
+        )->flash();
 
         return redirect()->route('admin.servers.view.manage', $server->id);
     }

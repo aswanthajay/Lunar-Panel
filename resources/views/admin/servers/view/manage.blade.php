@@ -101,8 +101,31 @@
                     <div class="box-body">
                         <p>
                             Transfer this server to another node connected to this panel.
-                            <strong>Warning!</strong> This feature has not been fully tested and may have bugs.
+                            <strong>Note:</strong> Only container files are transferred. MySQL databases remain on their existing database host and are not migrated automatically.
                         </p>
+                        @if(!is_null($pendingCleanupTransfer))
+                            <div class="alert alert-warning" style="margin-top: 12px; margin-bottom: 0;">
+                                <strong>Pending Old-Node Cleanup:</strong>
+                                A previous transfer from
+                                <strong>{{ $pendingCleanupTransfer->oldNode->name ?? ('Node #' . $pendingCleanupTransfer->old_node) }}</strong>
+                                succeeded, and the old container copy was kept for safety. Verify the server on the new node, then confirm deletion below.
+                                <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <form action="{{ route('admin.servers.view.manage.transfer.cleanup', $server->id) }}" method="POST" style="display:inline;">
+                                        {!! csrf_field() !!}
+                                        <button type="submit" class="btn btn-danger btn-xs" onclick="return confirm('Delete the old container copy from {{ $pendingCleanupTransfer->oldNode->name ?? 'the previous node' }}? Verify the server works on the new node first.');">
+                                            Confirm &amp; Delete Old Node Copy
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.servers.view.manage.transfer.cleanup', $server->id) }}" method="POST" style="display:inline;">
+                                        {!! csrf_field() !!}
+                                        <input type="hidden" name="dismiss_only" value="1" />
+                                        <button type="submit" class="btn btn-default btn-xs">
+                                            Mark Cleaned (Skip Delete)
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
                     </div>
 
                     <div class="box-footer">
@@ -186,6 +209,19 @@
                                 </div>
                                 <p class="small text-muted no-margin">Allow transferring even if the target node is over its nominal RAM or disk allocation limit.</p>
                             </div>
+
+                            @if($serverDatabaseCount > 0)
+                                <div class="col-md-12" style="margin-top: 12px;">
+                                    <div class="alert alert-info" style="margin-bottom: 8px;">
+                                        <strong>Database Notice:</strong> This server has <strong>{{ $serverDatabaseCount }}</strong> database(s).
+                                        Wings only transfers server files; MySQL databases stay on their existing database host unless you migrate them manually.
+                                    </div>
+                                    <div id="pTransferDbWarning" class="alert alert-warning" style="display: none; margin-bottom: 0;">
+                                        <strong>No Database Host on Target Node:</strong> The selected destination node has no database host configured.
+                                        Existing databases on the old node will remain there (and new databases cannot be created on the target node until a database host is added).
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -206,5 +242,25 @@
 
     @if($canTransfer)
         {!! Theme::js('js/admin/server/transfer.js') !!}
+        <script>
+            (function () {
+                function updateTransferDbWarning() {
+                    var warning = document.getElementById('pTransferDbWarning');
+                    var nodeSelect = document.getElementById('pNodeId');
+                    if (!warning || !nodeSelect || !window.Pterodactyl) {
+                        return;
+                    }
+                    var dbCount = Number(window.Pterodactyl.serverDatabaseCount || 0);
+                    var hosts = window.Pterodactyl.nodeDatabaseHosts || {};
+                    var selectedNodeId = String(nodeSelect.value || '');
+                    var hasTargetDbHost = Number(hosts[selectedNodeId] || 0) > 0;
+                    warning.style.display = (dbCount > 0 && selectedNodeId && !hasTargetDbHost) ? 'block' : 'none';
+                }
+
+                $('#pNodeId').on('change', updateTransferDbWarning);
+                $('#transferServerModal').on('shown.bs.modal', updateTransferDbWarning);
+                $(document).ready(updateTransferDbWarning);
+            })();
+        </script>
     @endif
 @endsection

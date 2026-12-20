@@ -6,6 +6,8 @@ use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Pterodactyl\Models\Nest;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\DatabaseHost;
+use Pterodactyl\Models\ServerTransfer;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\Services\Servers\EnvironmentService;
@@ -171,14 +173,34 @@ class ServerViewController extends Controller
             $canTransfer = true;
         }
 
+        $pendingCleanupTransfer = ServerTransfer::query()
+            ->with('oldNode')
+            ->where('server_id', $server->id)
+            ->where('successful', true)
+            ->where('archived', false)
+            ->latest('id')
+            ->first();
+
+        $serverDatabaseCount = $server->databases()->count();
+        $nodeDatabaseHosts = DatabaseHost::query()
+            ->selectRaw('node_id, COUNT(*) as host_count')
+            ->whereNotNull('node_id')
+            ->groupBy('node_id')
+            ->pluck('host_count', 'node_id');
+
         \JavaScript::put([
             'nodeData' => $this->nodeRepository->getNodesForServerCreation(),
+            'serverDatabaseCount' => $serverDatabaseCount,
+            'nodeDatabaseHosts' => $nodeDatabaseHosts,
         ]);
 
         return $this->view->make('admin.servers.view.manage', [
             'server' => $server,
             'locations' => $this->locationRepository->all(),
             'canTransfer' => $canTransfer,
+            'pendingCleanupTransfer' => $pendingCleanupTransfer,
+            'serverDatabaseCount' => $serverDatabaseCount,
+            'nodeDatabaseHosts' => $nodeDatabaseHosts,
         ]);
     }
 

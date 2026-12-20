@@ -160,6 +160,7 @@ Route::group(['prefix' => 'servers', 'middleware' => ['admin.permission:servers.
     Route::post('/view/{server:id}/manage/suspension', [Admin\ServersController::class, 'manageSuspension'])->name('admin.servers.view.manage.suspension')->middleware('admin.permission:servers.manage');
     Route::post('/view/{server:id}/manage/reinstall', [Admin\ServersController::class, 'reinstallServer'])->name('admin.servers.view.manage.reinstall')->middleware('admin.permission:servers.manage');
     Route::post('/view/{server:id}/manage/transfer', [Admin\Servers\ServerTransferController::class, 'transfer'])->name('admin.servers.view.manage.transfer')->middleware('admin.permission:servers.manage');
+    Route::post('/view/{server:id}/manage/transfer/cleanup', [Admin\Servers\ServerTransferController::class, 'cleanupOldNode'])->name('admin.servers.view.manage.transfer.cleanup')->middleware('admin.permission:servers.manage');
     Route::post('/view/{server:id}/delete', [Admin\ServersController::class, 'delete'])->middleware('admin.permission:servers.delete');
 
     Route::patch('/view/{server:id}/details', [Admin\ServersController::class, 'setDetails'])->middleware('admin.permission:servers.manage');

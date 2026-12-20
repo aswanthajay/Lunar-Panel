@@ -67,21 +67,21 @@ class ServerTransferController extends Controller
                 'node_id' => $transfer->new_node,
             ]);
 
-            $transfer->update(['successful' => true]);
+            $transfer->update([
+                'successful' => true,
+                'archived' => false,
+            ]);
 
             return $server->fresh();
         });
 
-        // Delete the server from the old node making sure to point it to the old node so
-        // that we do not delete it from the new node the server was transferred to.
-        try {
-            $this->daemonServerRepository
-                ->setServer($server)
-                ->setNode($transfer->oldNode)
-                ->delete();
-        } catch (DaemonConnectionException $exception) {
-            Log::warning($exception, ['transfer_id' => $server->transfer->id]);
-        }
+        // Old node copy is intentionally preserved until staff confirms cleanup from Admin -> Manage.
+        Log::info('Server transfer completed; old node copy preserved pending staff confirmation.', [
+            'transfer_id' => $transfer->id,
+            'server_id' => $server->id,
+            'old_node' => $transfer->old_node,
+            'new_node' => $transfer->new_node,
+        ]);
 
         return new JsonResponse([], Response::HTTP_NO_CONTENT);
     }
