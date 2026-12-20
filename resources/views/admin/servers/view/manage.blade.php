@@ -178,6 +178,14 @@
                                 <select name="allocation_additional[]" id="pAllocationAdditional" class="form-control" multiple></select>
                                 <p class="small text-muted no-margin">Additional allocations to assign to this server on creation.</p>
                             </div>
+
+                            <div class="form-group col-md-12" style="margin-bottom: 0;">
+                                <div class="checkbox checkbox-primary no-margin-bottom">
+                                    <input type="checkbox" id="pIgnoreLimits" name="ignore_limits" value="1" checked />
+                                    <label for="pIgnoreLimits" class="strong">Ignore Node Resource Limits (Force Transfer)</label>
+                                </div>
+                                <p class="small text-muted no-margin">Allow transferring even if the target node is over its nominal RAM or disk allocation limit.</p>
+                            </div>
                         </div>
                     </div>
 

@@ -40,52 +40,60 @@ class ServerTransferController extends Controller
         $validatedData = $request->validate([
             'node_id' => 'required|exists:nodes,id',
             'allocation_id' => 'required|bail|unique:servers|exists:allocations,id',
-            'allocation_additional' => 'nullable',
+            'allocation_additional' => 'nullable|array',
+            'ignore_limits' => 'sometimes|boolean',
         ]);
 
-        $node_id = $validatedData['node_id'];
+        $node_id = (int) $validatedData['node_id'];
         $allocation_id = intval($validatedData['allocation_id']);
         $additional_allocations = array_map('intval', $validatedData['allocation_additional'] ?? []);
+        $ignoreLimits = (bool) ($validatedData['ignore_limits'] ?? false);
 
-        // Check if the node is viable for the transfer.
+        // Check if the node is viable for the transfer unless admin opted to ignore limits.
         $node = $this->nodeRepository->getNodeWithResourceUsage($node_id);
-        if (!$node->isViable($server->memory, $server->disk)) {
+        if (!$ignoreLimits && !$node->isViable($server->memory, $server->disk)) {
             $this->alert->danger(trans('admin/server.alerts.transfer_not_viable'))->flash();
 
             return redirect()->route('admin.servers.view.manage', $server->id);
         }
 
-        $server->validateTransferState();
+        try {
+            $server->validateTransferState();
 
-        $this->connection->transaction(function () use ($server, $node_id, $allocation_id, $additional_allocations) {
-            // Create a new ServerTransfer entry.
-            $transfer = new ServerTransfer();
+            $this->connection->transaction(function () use ($server, $node_id, $allocation_id, $additional_allocations) {
+                // Create a new ServerTransfer entry.
+                $transfer = new ServerTransfer();
 
-            $transfer->server_id = $server->id;
-            $transfer->old_node = $server->node_id;
-            $transfer->new_node = $node_id;
-            $transfer->old_allocation = $server->allocation_id;
-            $transfer->new_allocation = $allocation_id;
-            $transfer->old_additional_allocations = $server->allocations->where('id', '!=', $server->allocation_id)->pluck('id');
-            $transfer->new_additional_allocations = $additional_allocations;
+                $transfer->server_id = $server->id;
+                $transfer->old_node = $server->node_id;
+                $transfer->new_node = $node_id;
+                $transfer->old_allocation = $server->allocation_id;
+                $transfer->new_allocation = $allocation_id;
+                $transfer->old_additional_allocations = $server->allocations->where('id', '!=', $server->allocation_id)->pluck('id');
+                $transfer->new_additional_allocations = $additional_allocations;
 
-            $transfer->save();
+                $transfer->save();
 
-            // Add the allocations to the server, so they cannot be automatically assigned while the transfer is in progress.
-            $this->assignAllocationsToServer($server, $node_id, $allocation_id, $additional_allocations);
+                // Add the allocations to the server, so they cannot be automatically assigned while the transfer is in progress.
+                $this->assignAllocationsToServer($server, $node_id, $allocation_id, $additional_allocations);
 
-            // Generate a token for the destination node that the source node can use to authenticate with.
-            $token = $this->nodeJWTService
-                ->setExpiresAt(CarbonImmutable::now()->addMinutes(15))
-                ->setSubject($server->uuid)
-                ->setClaims(['scope' => 'server-transfer'])
-                ->handle($transfer->newNode, $server->uuid, 'sha256');
+                // Generate a token for the destination node that the source node can use to authenticate with.
+                $token = $this->nodeJWTService
+                    ->setExpiresAt(CarbonImmutable::now()->addMinutes(15))
+                    ->setSubject($server->uuid)
+                    ->setClaims(['scope' => 'transfer'])
+                    ->handle($transfer->newNode, $server->uuid, 'sha256');
 
-            // Notify the source node of the pending outgoing transfer.
-            $this->daemonTransferRepository->setServer($server)->notify($transfer->newNode, $token);
+                // Notify the source node of the pending outgoing transfer.
+                $this->daemonTransferRepository->setServer($server)->notify($transfer->newNode, $token);
 
-            return $transfer;
-        });
+                return $transfer;
+            });
+        } catch (\Throwable $exception) {
+            $this->alert->danger('Transfer failed to start: ' . $exception->getMessage())->flash();
+
+            return redirect()->route('admin.servers.view.manage', $server->id);
+        }
 
         $this->alert->success(trans('admin/server.alerts.transfer_started'))->flash();
 

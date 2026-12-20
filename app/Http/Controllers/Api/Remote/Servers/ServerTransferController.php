@@ -57,7 +57,7 @@ class ServerTransferController extends Controller
 
         /** @var \Pterodactyl\Models\Server $server */
         $server = $this->connection->transaction(function () use ($server, $transfer) {
-            $allocations = array_merge([$transfer->old_allocation], $transfer->old_additional_allocations);
+            $allocations = array_merge([$transfer->old_allocation], $transfer->old_additional_allocations ?? []);
 
             // Remove the old allocations for the server and re-assign the server to the new
             // primary allocation and node.
@@ -67,10 +67,9 @@ class ServerTransferController extends Controller
                 'node_id' => $transfer->new_node,
             ]);
 
-            $server = $server->fresh();
-            $server->transfer->update(['successful' => true]);
+            $transfer->update(['successful' => true]);
 
-            return $server;
+            return $server->fresh();
         });
 
         // Delete the server from the old node making sure to point it to the old node so
@@ -98,7 +97,7 @@ class ServerTransferController extends Controller
         $this->connection->transaction(function () use (&$transfer) {
             $transfer->forceFill(['successful' => false])->saveOrFail();
 
-            $allocations = array_merge([$transfer->new_allocation], $transfer->new_additional_allocations);
+            $allocations = array_merge([$transfer->new_allocation], $transfer->new_additional_allocations ?? []);
             Allocation::query()->whereIn('id', $allocations)->update(['server_id' => null]);
         });
 
