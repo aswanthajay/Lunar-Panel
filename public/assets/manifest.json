@@ -12,12 +12,12 @@
     "integrity": "sha384-DpjRRibIYP1vBv66ZEwutVMXyEFWItze0w5J+zd1F4d5XvCjWNOqn8YnxebxXhOY"
   },
   "main.js": {
-    "src": "/assets/bundle.40bcfa46.js",
-    "integrity": "sha384-4oVG1q9bSy++qQzaCsAQU1oJnjxiHxL6r8GFtljSjRBDmhw4MGnO1AQp/jhMs5Ut"
+    "src": "/assets/bundle.936a17fe.js",
+    "integrity": "sha384-Ez6gdDc+UjYL89UCwmMzAbdOUBH0KkXFOsnA52tjiSeXNG/KE9xG+V5Ojtv7xjD6"
   },
   "server.js": {
-    "src": "/assets/server.cff04c29.js",
-    "integrity": "sha384-kbEVxSKUvcMhJERjoIPd/PSsJjP9l0f6IIK6T+fwty+rRK3iAzKD7F9bhHNZmyOl"
+    "src": "/assets/server.a5b13163.js",
+    "integrity": "sha384-II0oBNFONAgkwS9JsPGCfJuHi5rjQDD0mss7gPY3TWZ3F2zWMdNoDjFqhn6gE2xg"
   },
   "vendors~dashboard~server.js": {
     "src": "/assets/vendors~dashboard~server.2385ddd9.js",

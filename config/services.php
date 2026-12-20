@@ -38,5 +38,6 @@ return [
     'marionette' => [
         'webhook_url' => env('MARIONETTE_WEBHOOK_URL'),
         'webhook_secret' => env('MARIONETTE_WEBHOOK_SECRET'),
+        'chat_url' => env('MARIONETTE_CHAT_URL', 'http://78.46.74.56:4000/api/widget/chat'),
     ],
 ];

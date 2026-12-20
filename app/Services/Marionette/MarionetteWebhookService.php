@@ -22,12 +22,14 @@ class MarionetteWebhookService
             return;
         }
 
-        $server->loadMissing('user');
+        $server->loadMissing(['user', 'node']);
 
         $payload = [
             'event' => $event,
             'server_identifier' => $server->uuidShort,
             'server_name' => $server->name,
+            'node_id' => $server->node_id,
+            'node_name' => $server->node?->name,
             'discord_id' => $server->user?->discord_id,
             'reason' => $reason,
             'exit_code' => $exitCode,

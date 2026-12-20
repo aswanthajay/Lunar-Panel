@@ -18,6 +18,7 @@ import routes from '@/routers/routes';
 
 import LunarAppLayout from '@/components/dashboard/LunarAppLayout';
 import LunarServerHeader from '@/components/server/LunarServerHeader';
+import MarionetteChatWidget from '@/components/server/MarionetteChatWidget';
 import { ServerViewSkeleton } from '@/components/server/skeletons/ServerViewSkeleton';
 import { LicenseLockoutView } from '@/components/votion/LicenseLockoutView';
 import { getCachedServer } from '@/lib/serverCache';
@@ -154,6 +155,7 @@ export default () => {
                             </TransitionRouter>
                         </ErrorBoundary>
                     )}
+                    <MarionetteChatWidget />
                 </div>
             )}
         </LunarAppLayout>

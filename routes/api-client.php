@@ -19,6 +19,9 @@ use Pterodactyl\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
 Route::get('/', [Client\ClientController::class, 'index'])->name('api:client.index');
 Route::get('/stats', [Client\ClientController::class, 'stats'])->name('api:client.stats');
 Route::get('/permissions', [Client\ClientController::class, 'permissions']);
+Route::post('/marionette/chat', [Client\MarionetteChatController::class, 'chat'])
+    ->middleware('throttle:15,1')
+    ->name('api:client.marionette.chat');
 
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function () {
     Route::prefix('/')->withoutMiddleware(RequireTwoFactorAuthentication::class)->group(function () {
