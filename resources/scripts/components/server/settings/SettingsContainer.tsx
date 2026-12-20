@@ -16,6 +16,7 @@ import CopyOnClick from '@/components/elements/CopyOnClick';
 import { ip } from '@/lib/formatters';
 import { Button } from '@/components/elements/button/index';
 import DiscordWebhookBox from '@/components/server/settings/DiscordWebhookBox';
+import { useIpBlur } from '@/lib/useIpBlur';
 
 export default () => {
     const username = useStoreState((state) => state.user.data!.username);
@@ -23,6 +24,7 @@ export default () => {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const node = ServerContext.useStoreState((state) => state.server.data!.node);
     const sftp = ServerContext.useStoreState((state) => state.server.data!.sftpDetails, isEqual);
+    const [ipBlurred] = useIpBlur();
 
     return (
         <ServerContentBlock title={'Settings'}>
@@ -34,7 +36,12 @@ export default () => {
                             <div>
                                 <Label>Server Address</Label>
                                 <CopyOnClick text={`sftp://${ip(sftp.ip)}:${sftp.port}`}>
-                                    <Input type={'text'} value={`sftp://${ip(sftp.ip)}:${sftp.port}`} readOnly />
+                                    <Input
+                                        type={'text'}
+                                        value={`sftp://${ip(sftp.ip)}:${sftp.port}`}
+                                        className={ipBlurred ? 'blur-[5px] select-none transition-all duration-200' : 'transition-all duration-200'}
+                                        readOnly
+                                    />
                                 </CopyOnClick>
                             </div>
                             <div css={tw`mt-6`}>

@@ -18,6 +18,7 @@ import CopyOnClick from '@/components/elements/CopyOnClick';
 import DeleteAllocationButton from '@/components/server/network/DeleteAllocationButton';
 import setPrimaryServerAllocation from '@/api/server/network/setPrimaryServerAllocation';
 import getServerAllocations from '@/api/swr/getServerAllocations';
+import { useIpBlur } from '@/lib/useIpBlur';
 import { ip } from '@/lib/formatters';
 import Code from '@/components/elements/Code';
 
@@ -33,6 +34,7 @@ const AllocationRow = ({ allocation }: Props) => {
     const [loading, setLoading] = useState(false);
     const { clearFlashes, clearAndAddHttpError } = useFlashKey('server:network');
     const server = ServerContext.useStoreState((state) => state.server.data);
+    const [ipBlurred] = useIpBlur();
     const uuid = server!.uuid;
     const txadminPort = (server as any)?.txadminPort;
     const isTxAdmin = Boolean(server?.isFiveM && ((txadminPort && allocation.port === txadminPort) || (!txadminPort && allocation.port === 40120)));
@@ -71,13 +73,13 @@ const AllocationRow = ({ allocation }: Props) => {
                 <div className={'mr-4 flex-1 md:w-40'}>
                     {allocation.alias ? (
                         <CopyOnClick text={allocation.alias}>
-                            <Code dark className={'w-40 truncate'}>
+                            <Code dark className={`w-40 truncate transition-all duration-200 ${ipBlurred ? 'blur-[5px] select-none' : ''}`}>
                                 {allocation.alias}
                             </Code>
                         </CopyOnClick>
                     ) : (
                         <CopyOnClick text={ip(allocation.ip)}>
-                            <Code dark>{ip(allocation.ip)}</Code>
+                            <Code dark className={`transition-all duration-200 ${ipBlurred ? 'blur-[5px] select-none' : ''}`}>{ip(allocation.ip)}</Code>
                         </CopyOnClick>
                     )}
                     <Label>{allocation.alias ? 'Hostname' : 'IP Address'}</Label>

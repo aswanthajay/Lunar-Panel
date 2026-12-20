@@ -12,6 +12,7 @@ import CopyOnClick from '@/components/elements/CopyOnClick';
 import styled from 'styled-components/macro';
 import isEqual from 'react-fast-compare';
 import { setCachedServer, prefetchServerChunk } from '@/lib/serverCache';
+import { useIpBlur } from '@/lib/useIpBlur';
 
 // Determines if the current value is in an alarm threshold so we can show it in red rather
 // than the more faded default style.
@@ -55,6 +56,7 @@ export default ({ server, className }: { server: Server; className?: string }) =
     const interval = useRef<Timer>(null) as React.MutableRefObject<Timer>;
     const [isSuspended, setIsSuspended] = useState(server.status === 'suspended');
     const [stats, setStats] = useState<ServerStats | null>(null);
+    const [ipBlurred] = useIpBlur();
 
     const getStats = () =>
         getServerResourceUsage(server.uuid)
@@ -161,6 +163,7 @@ export default ({ server, className }: { server: Server; className?: string }) =
                                             e.stopPropagation();
                                         }}
                                         css={tw`text-sm font-mono text-[#656b6b] dark:text-[#a0a0a0] hover:text-[#10b981] ml-2 cursor-pointer transition-colors bg-transparent border-0 p-0`}
+                                        className={`transition-all duration-200 ${ipBlurred ? 'blur-[5px] select-none' : ''}`}
                                         title="Click to copy IP:Port"
                                     >
                                         {allocText}

@@ -7,6 +7,7 @@ import useWebsocketEvent from '@/plugins/useWebsocketEvent';
 import useServerPlayers, { ServerPlayerStats } from '@/plugins/useServerPlayers';
 import { MinecraftTickStats } from '@/plugins/useMinecraftTickStats';
 import CopyOnClick from '@/components/elements/CopyOnClick';
+import { useIpBlur } from '@/lib/useIpBlur';
 
 type Stats = Record<'memory' | 'cpu' | 'disk' | 'uptime' | 'rx' | 'tx', number>;
 
@@ -394,6 +395,7 @@ export const ServiceInspector: React.FC = () => {
     const serverShortId = server.id;
     const sftp = server.sftpDetails || { ip: '127.0.0.1', port: 2022 };
     const [copied, setCopied] = useState<string | null>(null);
+    const [ipBlurred, toggleIpBlur] = useIpBlur();
 
     const copy = (text: string, key: string) => {
         navigator.clipboard.writeText(text);
@@ -403,7 +405,7 @@ export const ServiceInspector: React.FC = () => {
 
     const sftpUri = `sftp://client.${serverShortId}@${sftp.ip}:${sftp.port}`;
 
-    const InfoBlock = ({ label, value, mono = true, copyable = false }: { label: string; value: string; mono?: boolean; copyable?: boolean }) => {
+    const InfoBlock = ({ label, value, mono = true, copyable = false, blurred = false }: { label: string; value: string; mono?: boolean; copyable?: boolean; blurred?: boolean }) => {
         const block = (
             <div className={`bg-[#000000] px-5 py-3.5 ${copyable ? 'hover:bg-[#0A0A0A] transition-colors cursor-pointer group' : ''}`}>
                 <div className="flex items-center justify-between mb-1">
@@ -413,7 +415,7 @@ export const ServiceInspector: React.FC = () => {
                     )}
                 </div>
                 <div
-                    className={`text-[12px] text-[#C0C0C0] ${copyable ? 'group-hover:text-[#FFFFFF]' : ''} truncate select-all transition-colors`}
+                    className={`text-[12px] text-[#C0C0C0] ${copyable ? 'group-hover:text-[#FFFFFF]' : ''} truncate transition-all duration-200 ${blurred ? 'blur-[5px] select-none' : 'select-all'}`}
                     style={{ fontFamily: mono ? 'var(--font-mono)' : 'var(--font-sans)' }}
                 >
                     {value}
@@ -452,7 +454,7 @@ export const ServiceInspector: React.FC = () => {
                     </button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 divide-x divide-y md:divide-y-0 divide-[#141414]">
-                    <InfoBlock label="Host IP"  value={sftp.ip} copyable />
+                    <InfoBlock label="Host IP"  value={sftp.ip} copyable blurred={ipBlurred} />
                     <InfoBlock label="Port"     value={String(sftp.port)} />
                     <InfoBlock label="Username" value={`client.${serverShortId}`} copyable />
                 </div>
@@ -476,9 +478,18 @@ export const ServiceInspector: React.FC = () => {
 
             {/* Allocations */}
             <div className="border border-[#1F1F1F] rounded-lg bg-[#000000] overflow-hidden">
-                <div className="px-5 py-3 bg-[#050505] border-b border-[#141414]">
-                    <h3 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0 tracking-tight">Network Allocations</h3>
-                    <p className="text-[11px] text-[#737373] mt-0.5 m-0 font-sans">Assigned TCP/UDP port mappings (click to copy).</p>
+                <div className="flex items-center justify-between px-5 py-3 bg-[#050505] border-b border-[#141414]">
+                    <div>
+                        <h3 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0 tracking-tight">Network Allocations</h3>
+                        <p className="text-[11px] text-[#737373] mt-0.5 m-0 font-sans">Assigned TCP/UDP port mappings (click to copy).</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={toggleIpBlur}
+                        className="px-2.5 py-1 rounded text-[11px] font-sans border border-[#262626] bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] cursor-pointer transition-colors"
+                    >
+                        {ipBlurred ? 'Show IPs' : 'Hide IPs'}
+                    </button>
                 </div>
                 <div className="divide-y divide-[#141414]">
                     {(server.allocations || []).map((alloc) => {
@@ -490,7 +501,7 @@ export const ServiceInspector: React.FC = () => {
                                     title="Click to copy IP:Port"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <span className="text-[#FFFFFF] font-mono group-hover:text-emerald-400 transition-colors">
+                                        <span className={`text-[#FFFFFF] font-mono group-hover:text-emerald-400 transition-all duration-200 ${ipBlurred ? 'blur-[5px] select-none' : ''}`}>
                                             {formatted}
                                         </span>
                                         {alloc.isDefault && (
