@@ -7,6 +7,7 @@ use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\Server;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -55,6 +56,11 @@ class ServerController extends Controller
             }
         }
 
+        $nodeId = $request->query('node_id');
+        if (!empty($nodeId) && is_numeric($nodeId)) {
+            $query->where('servers.node_id', (int) $nodeId);
+        }
+
         $expiryStatus = $request->query('expiry_status');
         if ($expiryStatus === 'expiring_soon') {
             $query->whereNotNull('servers.expires_at')
@@ -69,16 +75,63 @@ class ServerController extends Controller
             $query->whereNull('servers.expires_at');
         }
 
+        $allowedSorts = ['disk', 'memory', 'cpu', 'expires_at', 'node', 'name', 'status', 'id'];
+        $sortBy = in_array($request->query('sort_by'), $allowedSorts, true) ? $request->query('sort_by') : 'id';
+        $defaultDir = in_array($sortBy, ['disk', 'memory', 'cpu'], true) ? 'desc' : 'asc';
+        $sortDir = in_array($request->query('sort_dir'), ['asc', 'desc'], true) ? $request->query('sort_dir') : $defaultDir;
+
+        if ($sortBy === 'disk') {
+            $query->orderBy('servers.disk', $sortDir)->orderBy('servers.id', 'desc');
+        } elseif ($sortBy === 'memory') {
+            $query->orderBy('servers.memory', $sortDir)->orderBy('servers.id', 'desc');
+        } elseif ($sortBy === 'cpu') {
+            $query->orderBy('servers.cpu', $sortDir)->orderBy('servers.id', 'desc');
+        } elseif ($sortBy === 'expires_at') {
+            $query->orderByRaw('servers.expires_at IS NULL ASC')
+                ->orderBy('servers.expires_at', $sortDir)
+                ->orderBy('servers.id', 'desc');
+        } elseif ($sortBy === 'node') {
+            $query->leftJoin('nodes', 'nodes.id', '=', 'servers.node_id')
+                ->select('servers.*')
+                ->orderBy('nodes.name', $sortDir)
+                ->orderBy('servers.name', 'asc');
+        } elseif ($sortBy === 'name') {
+            $query->orderBy('servers.name', $sortDir);
+        } elseif ($sortBy === 'status') {
+            $query->orderBy('servers.status', $sortDir)->orderBy('servers.name', 'asc');
+        } else {
+            $query->orderBy('servers.id', 'desc');
+        }
+
+        $perPage = (int) $request->query('per_page', (int) config()->get('pterodactyl.paginate.admin.servers', 25));
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 25;
+        }
+
+        $nodesQuery = Node::query()->withCount('servers')->orderBy('name');
+        if ($user && !$user->root_admin) {
+            $allowedNodeIds = $user->getAllowedNodeIds();
+            if ($allowedNodeIds !== null) {
+                $nodesQuery->whereIn('id', $allowedNodeIds);
+            }
+        }
+        $nodes = $nodesQuery->get(['id', 'name']);
+
         $servers = QueryBuilder::for($query)
             ->allowedFilters([
                 AllowedFilter::exact('owner_id'),
                 AllowedFilter::custom('*', new AdminServerFilter()),
             ])
-            ->paginate((int) config()->get('pterodactyl.paginate.admin.servers', 25));
+            ->paginate($perPage);
 
         return $this->view->make('admin.servers.index', [
             'servers' => $servers,
+            'nodes' => $nodes,
+            'currentNodeId' => $nodeId ? (int) $nodeId : null,
             'currentExpiryStatus' => $expiryStatus,
+            'sortBy' => $sortBy,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
         ]);
     }
 
