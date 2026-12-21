@@ -114,6 +114,8 @@ export default ({
             if (!isMounted || !containerRef.current) return;
             monacoRef.current = monaco;
 
+            const isGta6 = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'gta6';
+
             // Define Votion Luxury Dark Theme
             monaco.editor.defineTheme('votion-dark', {
                 base: 'vs-dark',
@@ -128,30 +130,30 @@ export default ({
                     { token: 'identifier', foreground: 'F3F4F6' },
                 ],
                 colors: {
-                    'editor.background': '#000000',
+                    'editor.background': isGta6 ? '#0e091b' : '#000000',
                     'editor.foreground': '#F3F4F6',
-                    'editorLineNumber.foreground': '#404040',
+                    'editorLineNumber.foreground': isGta6 ? '#6e658a' : '#404040',
                     'editorLineNumber.activeForeground': '#FFFFFF',
                     'editorCursor.foreground': '#FFFFFF',
-                    'editor.selectionBackground': '#222222',
-                    'editor.inactiveSelectionBackground': '#141414',
-                    'editor.lineHighlightBackground': '#121215',
+                    'editor.selectionBackground': isGta6 ? '#281f3c' : '#222222',
+                    'editor.inactiveSelectionBackground': isGta6 ? '#1c152b' : '#141414',
+                    'editor.lineHighlightBackground': isGta6 ? '#171126' : '#121215',
                     'editor.lineHighlightBorder': '#00000000',
-                    'editorGutter.background': '#000000',
-                    'minimap.background': '#000000',
-                    'editorWidget.background': '#0A0A0A',
-                    'editorWidget.border': '#1F1F1F',
-                    'editorSuggestWidget.background': '#0A0A0A',
-                    'editorSuggestWidget.border': '#1F1F1F',
-                    'editorSuggestWidget.selectedBackground': '#141414',
+                    'editorGutter.background': isGta6 ? '#0e091b' : '#000000',
+                    'minimap.background': isGta6 ? '#0e091b' : '#000000',
+                    'editorWidget.background': isGta6 ? '#171126' : '#0A0A0A',
+                    'editorWidget.border': isGta6 ? '#2d2342' : '#1F1F1F',
+                    'editorSuggestWidget.background': isGta6 ? '#171126' : '#0A0A0A',
+                    'editorSuggestWidget.border': isGta6 ? '#2d2342' : '#1F1F1F',
+                    'editorSuggestWidget.selectedBackground': isGta6 ? '#251c38' : '#141414',
                     'editorSuggestWidget.highlightForeground': '#10B981',
-                    'dropdown.background': '#121212',
-                    'dropdown.border': '#262626',
-                    'input.background': '#0A0A0A',
-                    'input.border': '#262626',
-                    'scrollbarSlider.background': '#26262680',
-                    'scrollbarSlider.hoverBackground': '#313131',
-                    'scrollbarSlider.activeBackground': '#404040',
+                    'dropdown.background': isGta6 ? '#171126' : '#121212',
+                    'dropdown.border': isGta6 ? '#2d2342' : '#262626',
+                    'input.background': isGta6 ? '#120d1f' : '#0A0A0A',
+                    'input.border': isGta6 ? '#2d2342' : '#262626',
+                    'scrollbarSlider.background': isGta6 ? '#3b2e5880' : '#26262680',
+                    'scrollbarSlider.hoverBackground': isGta6 ? '#4c3c70' : '#313131',
+                    'scrollbarSlider.activeBackground': isGta6 ? '#5d4a88' : '#404040',
                 },
             });
 

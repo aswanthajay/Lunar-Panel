@@ -763,7 +763,9 @@ html[data-theme="gta6"] #main-content .gta-monaco-wrapper {
 
 html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor,
 html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor-background,
-html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .margin {
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .margin,
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .minimap,
+html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .decorationsOverviewRuler {
   background-color: #0e091b !important;
 }
 
@@ -772,6 +774,7 @@ html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor .view-l
 }
 
 /* 14. Server Console Vice Twilight Glass-Neumorphic System */
+html[data-theme="gta6"]:has(.gta-srv-header) .gta-keycap-bar,
 html[data-theme="gta6"]:has(.gta-console-shell) .gta-keycap-bar {
   display: none !important;
 }
