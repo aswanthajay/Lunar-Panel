@@ -375,7 +375,7 @@ export default () => {
                                 setPane2Path(otherTabs[0].path);
                             }
                         }}
-                        className={`gta-editor-pill-btn px-3.5 py-1.5 rounded-full text-xs font-sans font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
+                        className={`gta-editor-pill-btn hidden md:flex px-3.5 py-1.5 rounded-full text-xs font-sans font-semibold border transition-all items-center gap-1.5 cursor-pointer ${
                             splitView
                                 ? 'is-active bg-[#242424] text-[#F4F4F5] border-[#3F3F46]'
                                 : 'bg-[#0A0A0A] text-[#71717A] hover:text-[#D4D4D4] border-[#27272A] hover:border-[#3F3F46]'

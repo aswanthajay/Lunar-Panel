@@ -109,7 +109,7 @@ export default () => {
     }
 
     return (
-        <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end font-sans">
+        <div className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end font-sans">
             {open && (
                 <div
                     className="mb-3.5 w-[340px] sm:w-[390px] max-w-[calc(100vw-2rem)] rounded-[24px] overflow-hidden flex flex-col backdrop-blur-xl border border-[#2d2342]/70"
@@ -232,7 +232,7 @@ export default () => {
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[#f1eef8] hover:text-white text-[12px] font-semibold tracking-tight transition-all cursor-pointer select-none backdrop-blur-md border border-[#2d2342]/80 hover:border-[#10B981]/50"
+                className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-[#f1eef8] hover:text-white text-[11px] sm:text-[12px] font-semibold tracking-tight transition-all cursor-pointer select-none backdrop-blur-md border border-[#2d2342]/80 hover:border-[#10B981]/50"
                 style={{
                     background: 'rgba(25, 19, 37, 0.95)',
                     boxShadow: '6px 6px 14px #0c0813, -4px -4px 11px rgba(40, 31, 60, 0.75)',

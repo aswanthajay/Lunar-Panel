@@ -81,9 +81,9 @@ export default () => {
                         <div
                             className="flex flex-wrap items-center gap-2.5 mt-2.5 text-xs"
                         >
-                            <div className="gta-srv-addr-well inline-flex items-center gap-2.5">
+                            <div className="gta-srv-addr-well inline-flex items-center gap-2 max-w-full min-w-0">
                                 <span
-                                    className={`text-[#d6d0ea] font-mono text-[12px] tabular-nums transition-all duration-200 ${
+                                    className={`text-[#d6d0ea] font-mono text-[12px] tabular-nums transition-all duration-200 min-w-0 truncate max-w-[155px] sm:max-w-none ${
                                         ipBlurred && primaryAlloc ? 'blur-[5px] select-none' : ''
                                     }`}
                                     style={{ fontFamily: 'var(--font-mono)' }}

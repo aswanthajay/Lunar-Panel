@@ -304,7 +304,7 @@ export default ({
                     <button
                         type="button"
                         onClick={toggleWordWrap}
-                        className={`gta-editor-tool-btn px-3 py-1 rounded-full text-xs font-sans font-medium transition-all cursor-pointer border flex items-center gap-1.5 ${
+                        className={`gta-editor-tool-btn hidden md:flex px-3 py-1 rounded-full text-xs font-sans font-medium transition-all cursor-pointer border items-center gap-1.5 ${
                             wordWrap === 'on'
                                 ? 'is-active bg-[#242424] border-[#3F3F46] text-[#F4F4F5]'
                                 : 'bg-[#0A0A0A] border-[#27272A] text-[#71717A] hover:text-[#D4D4D4] hover:border-[#3F3F46]'
@@ -319,7 +319,7 @@ export default ({
                     <button
                         type="button"
                         onClick={toggleMinimap}
-                        className={`gta-editor-tool-btn px-3 py-1 rounded-full text-xs font-sans font-medium transition-all cursor-pointer border flex items-center gap-1.5 ${
+                        className={`gta-editor-tool-btn hidden md:flex px-3 py-1 rounded-full text-xs font-sans font-medium transition-all cursor-pointer border items-center gap-1.5 ${
                             showMinimap
                                 ? 'is-active bg-[#242424] border-[#3F3F46] text-[#F4F4F5]'
                                 : 'bg-[#0A0A0A] border-[#27272A] text-[#71717A] hover:text-[#D4D4D4] hover:border-[#3F3F46]'

@@ -1440,21 +1440,76 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
     flex-direction: column !important;
     align-items: stretch !important;
     gap: 12px !important;
+    padding: 14px !important;
+    border-radius: 22px !important;
   }
 
   html[data-theme="gta6"] .gta-srv-title {
     font-size: clamp(22px, 6vw, 28px) !important;
   }
 
+  html[data-theme="gta6"] .gta-srv-addr-well {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 3px 3px 3px 12px !important;
+    gap: 6px !important;
+  }
+
+  html[data-theme="gta6"] .gta-srv-copy-pill {
+    padding: 0 10px !important;
+    min-height: 28px !important;
+    font-size: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
   html[data-theme="gta6"] .gta-srv-power {
-    flex-wrap: wrap !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    padding: 4px !important;
   }
 
   html[data-theme="gta6"] .gta-srv-power button,
-  html[data-theme="gta6"] .gta-srv-admin,
   html[data-theme="gta6"] .gta-pill-cta {
-    min-height: 38px;
-    padding: 7px 14px !important;
+    flex: 1 1 0% !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+
+  html[data-theme="gta6"] .gta-srv-admin {
+    display: none !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-monaco-wrapper {
+    padding: 10px !important;
+    border-radius: 20px !important;
+    gap: 8px !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-editor-well {
+    border-radius: 14px !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-files-card {
+    padding: 10px !important;
+    border-radius: 20px !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-files-well {
+    padding: 4px 6px !important;
+    border-radius: 16px !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-files-code-btn,
+  html[data-theme="gta6"] #main-content .gta-files-breadcrumbs {
+    max-width: 100% !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-files-code-btn {
+    display: none !important;
   }
 
   html[data-theme="gta6"] #main-content .gta-console-shell {
