@@ -280,12 +280,12 @@ export default ({
     return (
         <div className="gta-monaco-wrapper w-full flex flex-col bg-[#000000] border border-[#1F1F1F] rounded-md overflow-hidden" style={style}>
             {/* Monaco Header Toolbar */}
-            <div className="bg-[#0A0A0A] border-b border-[#1F1F1F] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs select-none">
+            <div className="gta-editor-toolbar bg-[#0A0A0A] border-b border-[#1F1F1F] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs select-none">
                 <div className="flex items-center gap-2 min-w-0">
-                    <svg className="w-3.5 h-3.5 text-[#71717A] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                    <svg className="w-3.5 h-3.5 text-[#a89fc0] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <span className="text-[#D4D4D8] font-mono text-xs truncate max-w-[160px] sm:max-w-xs">{filename || 'Untitled'}</span>
+                    <span className="text-[#f1eef8] font-mono text-xs truncate max-w-[160px] sm:max-w-xs">{filename || 'Untitled'}</span>
                 </div>
 
                 {/* Monaco Controls Toolbar */}
@@ -293,10 +293,10 @@ export default ({
                     <button
                         type="button"
                         onClick={handleFormat}
-                        className="px-2.5 py-1 rounded text-xs font-mono text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#0A0A0A] hover:bg-[#141414] border border-[#27272A] hover:border-[#3F3F46] transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="gta-editor-tool-btn px-3 py-1 rounded-full text-xs font-sans font-medium text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#0A0A0A] hover:bg-[#141414] border border-[#27272A] hover:border-[#3F3F46] transition-all cursor-pointer flex items-center gap-1.5"
                         title="Format Document (Shift+Alt+F)"
                     >
-                        <svg className="w-3 h-3 text-[#71717A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                        <svg className="w-3 h-3 text-[#a89fc0]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                         </svg>
                         <span>Format</span>
@@ -304,14 +304,14 @@ export default ({
                     <button
                         type="button"
                         onClick={toggleWordWrap}
-                        className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer border flex items-center gap-1.5 ${
+                        className={`gta-editor-tool-btn px-3 py-1 rounded-full text-xs font-sans font-medium transition-all cursor-pointer border flex items-center gap-1.5 ${
                             wordWrap === 'on'
-                                ? 'bg-[#242424] border-[#3F3F46] text-[#F4F4F5]'
+                                ? 'is-active bg-[#242424] border-[#3F3F46] text-[#F4F4F5]'
                                 : 'bg-[#0A0A0A] border-[#27272A] text-[#71717A] hover:text-[#D4D4D4] hover:border-[#3F3F46]'
                         }`}
                         title="Toggle Word Wrap"
                     >
-                        <svg className="w-3 h-3 text-[#71717A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                        <svg className="w-3 h-3 text-[#a89fc0]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h11a4 4 0 014 4v0a4 4 0 01-4 4H7m0 0l3-3m-3 3l3 3" />
                         </svg>
                         <span>Wrap</span>
@@ -319,27 +319,27 @@ export default ({
                     <button
                         type="button"
                         onClick={toggleMinimap}
-                        className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer border flex items-center gap-1.5 ${
+                        className={`gta-editor-tool-btn px-3 py-1 rounded-full text-xs font-sans font-medium transition-all cursor-pointer border flex items-center gap-1.5 ${
                             showMinimap
-                                ? 'bg-[#242424] border-[#3F3F46] text-[#F4F4F5]'
+                                ? 'is-active bg-[#242424] border-[#3F3F46] text-[#F4F4F5]'
                                 : 'bg-[#0A0A0A] border-[#27272A] text-[#71717A] hover:text-[#D4D4D4] hover:border-[#3F3F46]'
                         }`}
                         title="Toggle Minimap"
                     >
-                        <svg className="w-3 h-3 text-[#71717A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                        <svg className="w-3 h-3 text-[#a89fc0]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 4.5v15m9-15v15M3 6.75A2.25 2.25 0 015.25 4.5h13.5A2.25 2.25 0 0121 6.75v10.5a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 17.25V6.75z" />
                         </svg>
                         <span>Minimap</span>
                     </button>
-                    <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#71717A] font-sans ml-1.5 select-none">
-                        <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#111111] border border-[#27272A] rounded text-[#A1A1AA]">Ctrl+S</kbd>
+                    <span className="gta-editor-kbd-hint hidden sm:inline-flex items-center gap-1.5 text-xs text-[#71717A] font-sans ml-1.5 select-none">
+                        <kbd className="px-2 py-0.5 text-[10px] font-mono bg-[#111111] border border-[#27272A] rounded-full text-[#A1A1AA]">Ctrl+S</kbd>
                         <span>to save</span>
                     </span>
                 </div>
             </div>
 
             {/* Editor Canvas */}
-            <div className="relative w-full h-[50dvh] sm:h-[calc(100vh-22rem)] min-h-[280px] sm:min-h-[440px]">
+            <div className="gta-editor-well relative w-full h-[50dvh] sm:h-[calc(100vh-22rem)] min-h-[280px] sm:min-h-[440px]">
                 {!isReady && (
                     <div className="absolute inset-0 flex items-center justify-center bg-[#0A0A0A] text-xs text-[#656B6B] font-mono z-10">
                         <div className="flex items-center gap-2">

@@ -268,22 +268,22 @@ export default () => {
             </ErrorBoundary>
 
             {/* Editor Tabs Strip */}
-            <div className="flex items-center justify-between gap-2 border-b border-[#262626] mb-3 select-none">
-                <div className="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+            <div className="gta-editor-topbar flex flex-wrap items-center justify-between gap-3 mb-4 select-none">
+                <div className="gta-editor-tab-tray flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
                     {tabs.map((tab, idx) => {
                         const isCurrent = tab.isNew ? action === 'new' : tab.path === hashToPath(hash);
                         return (
                             <div
                                 key={tab.path || idx}
                                 onClick={() => handleSelectTab(tab)}
-                                className={`group px-3 py-2 text-xs font-mono rounded-t-md flex items-center gap-2 cursor-pointer transition-colors -mb-px border-t border-x ${
+                                className={`gta-editor-tab group px-3.5 py-1.5 text-xs font-mono rounded-full flex items-center gap-2 cursor-pointer transition-all ${
                                     isCurrent
-                                        ? 'bg-[#121212] text-white border-t-zinc-500 border-x-[#262626] border-b-[#121212] font-medium z-10'
-                                        : 'bg-transparent text-[#71717A] hover:text-[#D4D4D4] border-transparent hover:bg-white/[0.03]'
+                                        ? 'is-active bg-[#121212] text-white font-semibold z-10'
+                                        : 'bg-transparent text-[#71717A] hover:text-[#D4D4D4] hover:bg-white/[0.04]'
                                 }`}
                             >
                                 <svg
-                                    className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-zinc-300' : 'text-zinc-600 group-hover:text-zinc-400'} transition-colors`}
+                                    className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#10B981]' : 'text-zinc-500 group-hover:text-zinc-300'} transition-colors`}
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -295,7 +295,7 @@ export default () => {
                                 <button
                                     type="button"
                                     onClick={(e) => handleCloseTab(e, tab)}
-                                    className="p-0.5 rounded text-[#71717A] hover:text-white hover:bg-white/10 transition-colors ml-1 opacity-70 group-hover:opacity-100"
+                                    className="p-0.5 rounded-full text-[#71717A] hover:text-white hover:bg-white/10 transition-colors ml-0.5 opacity-70 group-hover:opacity-100"
                                     title="Close tab"
                                 >
                                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -308,7 +308,7 @@ export default () => {
 
                     <NavLink
                         to={`/server/${id}/files/new${window.location.hash}`}
-                        className="p-1.5 text-[#71717A] hover:text-white rounded hover:bg-[#1A1A1A] transition-colors ml-1 flex items-center"
+                        className="gta-editor-add-tab p-2 text-[#71717A] hover:text-white rounded-full hover:bg-[#1A1A1A] transition-colors ml-1 flex items-center shrink-0"
                         title="New file tab"
                     >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -318,16 +318,16 @@ export default () => {
                 </div>
 
                 {/* Right controls: Save / Create File CTA & Split view */}
-                <div className="flex items-center gap-2 shrink-0 pb-1 relative z-20">
+                <div className="gta-editor-actions flex items-center gap-2.5 shrink-0 relative z-20">
                     {action === 'edit' ? (
                         <Can action={'file.update'}>
                             <button
                                 type="button"
                                 onClick={() => save()}
                                 disabled={isSaving || loading}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5 ${
+                                className={`gta-editor-save-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5 ${
                                     isSaved
-                                        ? 'bg-[#10B981] text-black'
+                                        ? 'is-saved bg-[#10B981] text-black'
                                         : 'text-black bg-white hover:bg-zinc-200'
                                 }`}
                             >
@@ -356,7 +356,7 @@ export default () => {
                                 type="button"
                                 onClick={() => setModalVisible(true)}
                                 disabled={isSaving || loading}
-                                className="px-3 py-1 rounded text-xs font-medium text-black bg-white hover:bg-zinc-200 transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+                                className="gta-editor-save-btn px-4 py-1.5 rounded-full text-xs font-semibold text-black bg-white hover:bg-zinc-200 transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
                             >
                                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -375,9 +375,9 @@ export default () => {
                                 setPane2Path(otherTabs[0].path);
                             }
                         }}
-                        className={`px-2.5 py-1 rounded text-xs font-mono border transition-all flex items-center gap-1.5 ${
+                        className={`gta-editor-pill-btn px-3.5 py-1.5 rounded-full text-xs font-sans font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
                             splitView
-                                ? 'bg-[#242424] text-[#F4F4F5] border-[#3F3F46]'
+                                ? 'is-active bg-[#242424] text-[#F4F4F5] border-[#3F3F46]'
                                 : 'bg-[#0A0A0A] text-[#71717A] hover:text-[#D4D4D4] border-[#27272A] hover:border-[#3F3F46]'
                         }`}
                         title="Toggle Dual Split-View Editing"
@@ -548,7 +548,14 @@ export default () => {
                                 }`}
                             >
                                 {isSaving ? (
-                                    <span>Saving...</span>
+                                    <>
+                                        <span className="flex items-center gap-1 shrink-0">
+                                            <span className="w-1 h-3 rounded-xs bg-black opacity-75 animate-pulse" />
+                                            <span className="w-1 h-3 rounded-xs bg-black opacity-75 animate-pulse [animation-delay:150ms]" />
+                                            <span className="w-1 h-3 rounded-xs bg-black opacity-75 animate-pulse [animation-delay:300ms]" />
+                                        </span>
+                                        <span>Saving...</span>
+                                    </>
                                 ) : isSaved ? (
                                     <>
                                         <svg className="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">

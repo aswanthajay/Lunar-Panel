@@ -755,10 +755,116 @@ html[data-theme="gta6"] #main-content button.rounded {
 }
 
 /* 18. Monaco File Editor — Vice City Surface & Contrast */
+html[data-theme="gta6"] #main-content .gta-editor-tab-tray {
+  padding: 5px !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-tab {
+  min-height: 32px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #a89fc0 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-tab.is-active {
+  background: #1d1630 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-add-tab {
+  width: 32px !important;
+  height: 32px !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  color: #a89fc0 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-add-tab:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-save-btn {
+  min-height: 38px !important;
+  padding: 0 18px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: #f8f6fc !important;
+  color: #191325 !important;
+  font-weight: 700 !important;
+  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-save-btn.is-saved {
+  background: #10B981 !important;
+  color: #05100c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-pill-btn {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.94) !important;
+  color: #a89fc0 !important;
+  font-weight: 600 !important;
+  box-shadow: 6px 6px 14px #0c0813, -5px -5px 12px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-pill-btn.is-active,
+html[data-theme="gta6"] #main-content .gta-editor-pill-btn:hover {
+  color: #ffffff !important;
+}
+
 html[data-theme="gta6"] #main-content .gta-monaco-wrapper {
-  background: rgba(14, 9, 27, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  padding: 14px !important;
+  gap: 12px !important;
+  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-toolbar {
+  background: transparent !important;
+  border-bottom: none !important;
+  padding: 4px 6px 2px 6px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-tool-btn {
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 15, 31, 0.95) !important;
+  color: #a89fc0 !important;
+  box-shadow: 4px 4px 9px #0c0813, -3px -3px 8px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-tool-btn.is-active {
+  background: #1d1630 !important;
+  color: #ffffff !important;
+  box-shadow: inset 3px 3px 7px #0c0813, inset -3px -3px 7px #2c2342 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-kbd-hint kbd {
+  background: rgba(20, 15, 31, 0.95) !important;
+  border: none !important;
+  color: #d6d0ea !important;
+  box-shadow: inset 2px 2px 5px #0c0813, inset -2px -2px 5px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-editor-well {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background: #0e091b !important;
+  box-shadow: inset 7px 7px 14px #08050f, inset -5px -5px 12px rgba(40, 31, 60, 0.45) !important;
+  padding-top: 6px !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-monaco-wrapper .monaco-editor,
