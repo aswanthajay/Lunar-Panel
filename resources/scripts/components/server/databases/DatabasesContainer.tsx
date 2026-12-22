@@ -55,7 +55,7 @@ export default () => {
             {/* Top Bento Header */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 {/* Quota Bento Card */}
-                <div className="p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] flex flex-col justify-between">
+                <div className="gta-db-bento-card p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono uppercase text-neutral-500 font-semibold tracking-wider">
                             Database Quota
@@ -104,7 +104,7 @@ export default () => {
                 </div>
 
                 {/* Host & Protocol Bento Card */}
-                <div className="p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] flex flex-col justify-between">
+                <div className="gta-db-bento-card p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono uppercase text-neutral-500 font-semibold tracking-wider">
                             Engine & Protocol
@@ -142,7 +142,7 @@ export default () => {
                 </div>
 
                 {/* Actions & Launch Bento Card */}
-                <div className="p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] flex flex-col justify-between">
+                <div className="gta-db-bento-card p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono uppercase text-neutral-500 font-semibold tracking-wider">
                             Quick Provision
@@ -184,7 +184,7 @@ export default () => {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Filter databases by name or endpoint..."
-                            className="w-full pl-8 pr-3 py-1.5 text-xs font-mono bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg text-neutral-200 placeholder-neutral-600 focus:outline-hidden focus:border-[#3F3F46] transition-colors"
+                            className="gta-db-search w-full pl-9 pr-4 py-2 text-xs font-mono bg-[#0A0A0A] border border-[#1F1F1F] rounded-full text-neutral-200 placeholder-neutral-600 focus:outline-hidden focus:border-[#3F3F46] transition-colors"
                         />
                     </div>
                     <span className="text-xs text-neutral-500 font-mono">
@@ -204,13 +204,13 @@ export default () => {
                                 <DatabaseRow key={database.id} database={database} />
                             ))
                         ) : databases.length > 0 ? (
-                            <div className="bg-[#050505] border border-[#1F1F1F] rounded-xl p-8 text-center my-6">
+                            <div className="gta-db-bento-card bg-[#050505] border border-[#1F1F1F] rounded-xl p-8 text-center my-6">
                                 <p className="text-xs text-neutral-400 font-mono">
                                     No databases matched your filter &quot;{search}&quot;.
                                 </p>
                             </div>
                         ) : (
-                            <div className="bg-[#050505] border border-[#1F1F1F] rounded-xl p-10 text-center my-6">
+                            <div className="gta-db-bento-card bg-[#050505] border border-[#1F1F1F] rounded-xl p-10 text-center my-6">
                                 <div className="w-12 h-12 rounded-xl bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-neutral-400 mx-auto mb-3">
                                     <FontAwesomeIcon icon={faDatabase} className="text-lg" />
                                 </div>

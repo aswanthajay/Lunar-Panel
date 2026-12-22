@@ -1662,6 +1662,78 @@ html[data-theme="gta6"] #main-content .gta-recent-clear:hover {
   color: #ffffff !important;
 }
 
+/* 21. Databases Vice Twilight Neumorphic (#191325) System */
+html[data-theme="gta6"] #main-content .gta-db-bento-card,
+html[data-theme="gta6"] #main-content .gta-db-card {
+  background: rgba(25, 19, 37, 0.92) !important;
+  border: none !important;
+  border-radius: 26px !important;
+  padding: 20px !important;
+  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-search {
+  min-height: 40px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 15, 31, 0.95) !important;
+  color: #f8f6fc !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-icon-box {
+  background: #1d1630 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-badge {
+  background: rgba(20, 15, 31, 0.95) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #d6d0ea !important;
+  box-shadow: inset 3px 3px 6px #0c0813, inset -3px -3px 6px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-actions button:not(.gta-db-delete-btn) {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.95) !important;
+  color: #f1eef8 !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-actions button:not(.gta-db-delete-btn):hover {
+  background: #1d1630 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-delete-btn {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(127, 29, 29, 0.28) !important;
+  color: #fda4af !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-params {
+  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-db-well {
+  background: rgba(20, 15, 31, 0.95) !important;
+  border: none !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
 html[data-theme="gta6"] #main-content .gta-files-view-tray {
   background: rgba(25, 19, 37, 0.94) !important;
   border: none !important;

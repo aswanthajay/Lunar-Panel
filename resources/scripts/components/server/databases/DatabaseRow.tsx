@@ -243,11 +243,11 @@ export default ({ database, className }: Props) => {
             />
 
             {/* Luxury Database Card */}
-            <div className={`p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] hover:border-neutral-700/60 transition-all duration-200 mb-3 shadow-sm ${className || ''}`}>
+            <div className={`gta-db-card p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] hover:border-neutral-700/60 transition-all duration-200 mb-4 shadow-sm ${className || ''}`}>
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     {/* Left: DB Name, Health & Info */}
                     <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-neutral-300 shrink-0 mt-0.5">
+                        <div className="gta-db-icon-box w-10 h-10 rounded-full bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-neutral-300 shrink-0 mt-0.5">
                             <FontAwesomeIcon icon={faDatabase} className="text-base" />
                         </div>
                         <div>
@@ -265,7 +265,7 @@ export default ({ database, className }: Props) => {
                                 </button>
 
                                 {stats && stats.table_count > 0 && (
-                                    <span className="text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2 py-0.5 rounded border border-[#141414]">
+                                    <span className="gta-db-badge text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2.5 py-0.5 rounded-full border border-[#141414]">
                                         {stats.table_count} tables • {stats.size_human}
                                     </span>
                                 )}
@@ -281,7 +281,7 @@ export default ({ database, className }: Props) => {
                     </div>
 
                     {/* Right: Actions Toolbar */}
-                    <div className="flex items-center flex-wrap gap-1.5 self-end lg:self-center">
+                    <div className="gta-db-actions flex items-center flex-wrap gap-2 self-start lg:self-center">
                         <Button
                             type="button"
                             isSecondary
@@ -349,7 +349,7 @@ export default ({ database, className }: Props) => {
                             <button
                                 type="button"
                                 onClick={() => setDeleteModalVisible(true)}
-                                className="px-3 py-1.5 rounded-md font-medium text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 hover:border-rose-500/50 transition-colors cursor-pointer flex items-center gap-1.5 select-none"
+                                className="gta-db-delete-btn px-3.5 py-1.5 rounded-full font-medium text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 hover:border-rose-500/50 transition-colors cursor-pointer flex items-center gap-1.5 select-none"
                                 title="Delete Database"
                             >
                                 <FontAwesomeIcon icon={faTrashAlt} className="text-xs" />
@@ -360,11 +360,11 @@ export default ({ database, className }: Props) => {
                 </div>
 
                 {/* Connection Parameters Grid */}
-                <div className="mt-4 pt-3 border-t border-[#141414] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
+                <div className="gta-db-params mt-4 pt-3 border-t border-[#141414] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-mono">
                     {/* Endpoint */}
                     <div
                         onClick={() => handleCopy(database.connectionString, 'endpoint')}
-                        className="group flex flex-col p-2 rounded-lg bg-[#0A0A0A] hover:bg-[#121212] border border-[#141414] cursor-pointer transition-colors"
+                        className="gta-db-well group flex flex-col p-3 rounded-xl bg-[#0A0A0A] hover:bg-[#121212] border border-[#141414] cursor-pointer transition-colors"
                         title="Click to copy endpoint"
                     >
                         <span className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider flex items-center justify-between">
@@ -377,7 +377,7 @@ export default ({ database, className }: Props) => {
                     {/* Username */}
                     <div
                         onClick={() => handleCopy(database.username, 'username')}
-                        className="group flex flex-col p-2 rounded-lg bg-[#0A0A0A] hover:bg-[#121212] border border-[#141414] cursor-pointer transition-colors"
+                        className="gta-db-well group flex flex-col p-3 rounded-xl bg-[#0A0A0A] hover:bg-[#121212] border border-[#141414] cursor-pointer transition-colors"
                         title="Click to copy username"
                     >
                         <span className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider flex items-center justify-between">
@@ -389,7 +389,7 @@ export default ({ database, className }: Props) => {
 
                     {/* Password with inline toggle and copy */}
                     <Can action={'database.view_password'}>
-                        <div className="flex flex-col p-2 rounded-lg bg-[#0A0A0A] border border-[#141414]">
+                        <div className="gta-db-well flex flex-col p-3 rounded-xl bg-[#0A0A0A] border border-[#141414]">
                             <div className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider flex items-center justify-between">
                                 <span>Password</span>
                                 <div className="flex items-center gap-1.5">
@@ -418,7 +418,7 @@ export default ({ database, className }: Props) => {
                     </Can>
 
                     {/* Connections From */}
-                    <div className="flex flex-col p-2 rounded-lg bg-[#0A0A0A] border border-[#141414]">
+                    <div className="gta-db-well flex flex-col p-3 rounded-xl bg-[#0A0A0A] border border-[#141414]">
                         <span className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider">
                             Connections From
                         </span>
