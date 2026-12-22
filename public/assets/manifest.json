@@ -8,19 +8,19 @@
     "integrity": "sha384-/aT2DwwB+worTZUGxGOkov7MD6iIBgiJMYpkfWXI6NjrQfEweO/IeiIeAbg2VTDt"
   },
   "dashboard~server.js": {
-    "src": "/assets/dashboard~server.0e927684.js",
-    "integrity": "sha384-m3eedGVVFIcwvVBggYMVBtiZam7m5GzGYNW53bOpzhP65YtkcVmkbs5sfEEVe+Mw"
+    "src": "/assets/dashboard~server.f8eba4e4.js",
+    "integrity": "sha384-fxRqUrmse79dqNE4XCsG17MRgJfU5vu0NAt6UP+6HFZhdFnTd9mmAKPKSeSxZkp9"
   },
   "main.js": {
-    "src": "/assets/bundle.7207175e.js",
-    "integrity": "sha384-04FtDRQvvOm9upCQ8BFmFrnPEhhU1h03P5VC6Nhempm1euUTxZRVIknJFE1IAgE3"
+    "src": "/assets/bundle.605c4c76.js",
+    "integrity": "sha384-wpKAul9Yn4ynsX1PkhHxO79ZKRzXqiLHe7Pwab1h2jLdf29/uFhjDqOWcBQ7GmV7"
   },
   "server.js": {
     "src": "/assets/server.3f327ad5.js",
     "integrity": "sha384-z19opdMCHe3IsJHTr07KV8KcwC4Ci7rwCs4Uoa2d7f9xCeXR/NY4E2acS1omXkzQ"
   },
   "vendors~dashboard~server.js": {
-    "src": "/assets/vendors~dashboard~server.2385ddd9.js",
-    "integrity": "sha384-5zQ2Be6e3TVLGpFNEczgH+LeUfOB0SmfMgp74LgiWwjC7hufLhzQm0KQ3/FM+7NV"
+    "src": "/assets/vendors~dashboard~server.15f38b1f.js",
+    "integrity": "sha384-o2/Q/pk2fCW+wRGEz0S9kj8KgnNG0FUurT+7N2ulNtEgGPkuIThBzJ1A7eub2kzm"
   }
 }

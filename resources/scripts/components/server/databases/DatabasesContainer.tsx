@@ -73,8 +73,8 @@ export default () => {
 
                     <div className="my-1">
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-medium text-white font-mono">{databases.length}</span>
-                            <span className="text-xs text-neutral-500 font-mono">
+                            <span className="gta-db-quota-num text-3xl font-extrabold text-white tracking-tight">{databases.length}</span>
+                            <span className="text-xs text-[#9b93b8] font-mono">
                                 / {databaseLimit > 0 ? databaseLimit : 'Unlimited'} allocated
                             </span>
                         </div>
@@ -109,30 +109,28 @@ export default () => {
                         <span className="text-xs font-mono uppercase text-neutral-500 font-semibold tracking-wider">
                             Engine & Protocol
                         </span>
-                        <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                            Ready
+                        <span className="gta-db-ready-pill inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <span>Ready</span>
                         </span>
                     </div>
 
                     <div className="my-1 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-neutral-300">
-                            <FontAwesomeIcon icon={faServer} className="text-sm" />
+                        <div className="gta-db-icon-box w-10 h-10 rounded-full bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-emerald-400 shrink-0">
+                            <FontAwesomeIcon icon={faDatabase} className="text-sm" />
                         </div>
                         <div>
-                            <p className="text-sm font-medium text-white font-mono">MySQL / MariaDB</p>
-                            <p className="text-xs text-neutral-500 font-mono">Port 3306 • TCP/IP</p>
+                            <p className="gta-db-engine-title text-base font-extrabold uppercase text-white tracking-tight m-0">MySQL / MariaDB</p>
+                            <p className="text-xs text-[#9b93b8] font-mono m-0">Port 3306 • TCP/IP</p>
                         </div>
                     </div>
 
-                    <div className="mt-2 pt-2 border-t border-[#141414] flex items-center justify-between">
-                        <p className="text-[11px] text-neutral-500">
-                            Port 3306 • TCP/IP
-                        </p>
+                    <div className="mt-3 flex items-center">
                         <a
                             href="/pma/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-400 hover:text-white font-medium transition-colors"
+                            className="gta-db-pma-pill inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#f1eef8] hover:text-white px-3.5 py-1.5 rounded-full transition-all"
                             title="Open built-in phpMyAdmin database manager"
                         >
                             <span>Launch phpMyAdmin</span>
@@ -161,7 +159,7 @@ export default () => {
                             ) : (
                                 <button
                                     disabled
-                                    className="w-full py-2 px-3 text-xs font-mono rounded-lg bg-[#141414] text-neutral-500 cursor-not-allowed border border-[#1F1F1F]"
+                                    className="gta-db-limit-pill w-full py-2.5 px-4 text-xs font-sans font-semibold rounded-full bg-[#141414] text-[#7f7699] cursor-not-allowed border border-[#1F1F1F]"
                                 >
                                     Allocation Limit Reached
                                 </button>
@@ -187,7 +185,7 @@ export default () => {
                             className="gta-db-search w-full pl-9 pr-4 py-2 text-xs font-mono bg-[#0A0A0A] border border-[#1F1F1F] rounded-full text-neutral-200 placeholder-neutral-600 focus:outline-hidden focus:border-[#3F3F46] transition-colors"
                         />
                     </div>
-                    <span className="text-xs text-neutral-500 font-mono">
+                    <span className="gta-db-showing-pill text-xs text-[#a89fc0] font-mono px-3.5 py-1.5 rounded-full">
                         Showing {filteredDatabases.length} of {databases.length}
                     </span>
                 </div>
@@ -200,8 +198,8 @@ export default () => {
                 <Fade timeout={150}>
                     <>
                         {filteredDatabases.length > 0 ? (
-                            filteredDatabases.map((database) => (
-                                <DatabaseRow key={database.id} database={database} />
+                            filteredDatabases.map((database, idx) => (
+                                <DatabaseRow key={database.id} database={database} defaultExpanded={idx < 2} />
                             ))
                         ) : databases.length > 0 ? (
                             <div className="gta-db-bento-card bg-[#050505] border border-[#1F1F1F] rounded-xl p-8 text-center my-6">

@@ -37,9 +37,10 @@ import { trackRecentDownload } from '@/helpers';
 interface Props {
     database: ServerDatabase;
     className?: string;
+    defaultExpanded?: boolean;
 }
 
-export default ({ database, className }: Props) => {
+export default ({ database, className, defaultExpanded = true }: Props) => {
     const server = ServerContext.useStoreState((state) => state.server.data);
     const uuid = server?.uuid || '';
     const { addError, addFlash, clearFlashes } = useFlash();
@@ -53,6 +54,7 @@ export default ({ database, className }: Props) => {
     const [isPmaLoading, setIsPmaLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
+    const [expanded, setExpanded] = useState<boolean>(defaultExpanded);
 
     const [stats, setStats] = useState<DatabaseStatsResponse | null>(null);
     const [statsLoading, setStatsLoading] = useState(true);
@@ -244,189 +246,235 @@ export default ({ database, className }: Props) => {
 
             {/* Luxury Database Card */}
             <div className={`gta-db-card p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] hover:border-neutral-700/60 transition-all duration-200 mb-4 shadow-sm ${className || ''}`}>
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     {/* Left: DB Name, Health & Info */}
-                    <div className="flex items-start gap-3">
-                        <div className="gta-db-icon-box w-10 h-10 rounded-full bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-neutral-300 shrink-0 mt-0.5">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="gta-db-icon-box w-10 h-10 rounded-full bg-[#0F0F0F] border border-[#1F1F1F] flex items-center justify-center text-emerald-400 shrink-0">
                             <FontAwesomeIcon icon={faDatabase} className="text-base" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <div className="flex items-center flex-wrap gap-2">
-                                <span className="text-base font-semibold text-white font-mono tracking-tight">
+                                <span className="gta-db-name text-lg font-extrabold text-white tracking-tight truncate">
                                     {database.name}
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => handleCopy(database.name, 'name')}
-                                    className="text-neutral-500 hover:text-white p-1 rounded transition-colors"
+                                    className="gta-db-icon-btn text-neutral-400 hover:text-white w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer"
                                     title="Copy database name"
                                 >
                                     <FontAwesomeIcon icon={copiedKey === 'name' ? faCheck : faCopy} className={copiedKey === 'name' ? 'text-emerald-400 text-xs' : 'text-xs'} />
                                 </button>
 
                                 {stats && stats.table_count > 0 && (
-                                    <span className="gta-db-badge text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2.5 py-0.5 rounded-full border border-[#141414]">
-                                        {stats.table_count} tables • {stats.size_human}
-                                    </span>
+                                    <>
+                                        <span className="gta-db-badge text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2.5 py-0.5 rounded-full border border-[#141414]">
+                                            {stats.table_count} tables
+                                        </span>
+                                        <span className="gta-db-badge text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2.5 py-0.5 rounded-full border border-[#141414]">
+                                            {stats.size_human}
+                                        </span>
+                                    </>
                                 )}
                             </div>
 
-
-                            <p className="text-xs text-neutral-500 mt-1 flex items-center gap-2">
-                                <span>Engine: <strong className="text-neutral-300 font-mono">{stats?.version || 'MySQL / MariaDB'}</strong></span>
-                                <span>•</span>
-                                <span>Host: <strong className="text-neutral-300 font-mono">{database.connectionString}</strong></span>
-                            </p>
+                            {expanded && (
+                                <p className="text-xs text-[#9b93b8] mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                                    <span>Engine: <strong className="text-[#f1eef8] font-mono">{stats?.version || 'MySQL / MariaDB'}</strong></span>
+                                    <span>Host: <strong className="text-[#f1eef8] font-mono">{database.connectionString}</strong></span>
+                                </p>
+                            )}
                         </div>
                     </div>
 
-                    {/* Right: Actions Toolbar */}
-                    <div className="gta-db-actions flex items-center flex-wrap gap-2 self-start lg:self-center">
-                        <Button
-                            type="button"
-                            isSecondary
-                            size="small"
-                            onClick={() => setSqlConsoleVisible(true)}
-                            title="Interactive SQL Console"
-                        >
-                            <FontAwesomeIcon icon={faTerminal} className="mr-1.5 text-neutral-400" />
-                            <span className="text-xs">SQL Console</span>
-                        </Button>
-
-                        <Button
-                            type="button"
-                            isSecondary
-                            size="small"
-                            onClick={() => setCheatSheetVisible(true)}
-                            title="Developer Connection Snippets (.env, Prisma, Python, JDBC)"
-                        >
-                            <FontAwesomeIcon icon={faCode} className="mr-1.5 text-neutral-400" />
-                            <span className="text-xs">Connect</span>
-                        </Button>
-
-                        <Button
-                            type="button"
-                            isSecondary
-                            size="small"
-                            disabled={isExporting}
-                            onClick={handleExport}
-                            title="Export .sql dump"
-                        >
-                            <FontAwesomeIcon icon={isExporting ? faSpinner : faFileExport} spin={isExporting} className="mr-1.5 text-neutral-400" />
-                            <span className="text-xs">Export</span>
-                        </Button>
-
-                        <Can action={'database.create'}>
-                            <Button
-                                type="button"
-                                isSecondary
-                                size="small"
-                                onClick={() => setImportVisible(true)}
-                                title="Import .sql or .sql.gz dump"
-                            >
-                                <FontAwesomeIcon icon={faFileImport} className="mr-1.5 text-neutral-400" />
-                                <span className="text-xs">Import</span>
-                            </Button>
-                        </Can>
-
-                        <Button
-                            type="button"
-                            isSecondary
-                            size="small"
-                            disabled={isPmaLoading}
-                            onClick={handlePma}
-                            title="Single-Sign-On to phpMyAdmin"
-                        >
-                            <span className="text-xs mr-1 text-neutral-300">phpMyAdmin</span>
-                            <FontAwesomeIcon icon={isPmaLoading ? faSpinner : faExternalLinkAlt} spin={isPmaLoading} className="text-xs text-neutral-400" />
-                        </Button>
-
-                        <Can action={'database.update'}>
-                            <RotatePasswordButton databaseId={database.id} onUpdate={appendDatabase} />
-                        </Can>
-
-                        <Can action={'database.delete'}>
+                    {/* Collapsed Right Actions */}
+                    {!expanded && (
+                        <div className="gta-db-actions flex items-center gap-2 shrink-0">
                             <button
                                 type="button"
-                                onClick={() => setDeleteModalVisible(true)}
-                                className="gta-db-delete-btn px-3.5 py-1.5 rounded-full font-medium text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 hover:border-rose-500/50 transition-colors cursor-pointer flex items-center gap-1.5 select-none"
-                                title="Delete Database"
+                                onClick={() => setSqlConsoleVisible(true)}
+                                className="gta-db-sql-btn px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
+                                title="Interactive SQL Console"
                             >
-                                <FontAwesomeIcon icon={faTrashAlt} className="text-xs" />
-                                <span>Delete</span>
+                                <FontAwesomeIcon icon={faTerminal} className="text-[11px]" />
+                                <span>SQL Console</span>
                             </button>
-                        </Can>
-                    </div>
-                </div>
-
-                {/* Connection Parameters Grid */}
-                <div className="gta-db-params mt-4 pt-3 border-t border-[#141414] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-mono">
-                    {/* Endpoint */}
-                    <div
-                        onClick={() => handleCopy(database.connectionString, 'endpoint')}
-                        className="gta-db-well group flex flex-col p-3 rounded-xl bg-[#0A0A0A] hover:bg-[#121212] border border-[#141414] cursor-pointer transition-colors"
-                        title="Click to copy endpoint"
-                    >
-                        <span className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider flex items-center justify-between">
-                            Endpoint
-                            <FontAwesomeIcon icon={copiedKey === 'endpoint' ? faCheck : faCopy} className={copiedKey === 'endpoint' ? 'text-emerald-400' : 'opacity-0 group-hover:opacity-100 text-neutral-400 transition-opacity'} />
-                        </span>
-                        <span className="text-neutral-200 mt-1 truncate">{database.connectionString}</span>
-                    </div>
-
-                    {/* Username */}
-                    <div
-                        onClick={() => handleCopy(database.username, 'username')}
-                        className="gta-db-well group flex flex-col p-3 rounded-xl bg-[#0A0A0A] hover:bg-[#121212] border border-[#141414] cursor-pointer transition-colors"
-                        title="Click to copy username"
-                    >
-                        <span className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider flex items-center justify-between">
-                            Username
-                            <FontAwesomeIcon icon={copiedKey === 'username' ? faCheck : faCopy} className={copiedKey === 'username' ? 'text-emerald-400' : 'opacity-0 group-hover:opacity-100 text-neutral-400 transition-opacity'} />
-                        </span>
-                        <span className="text-neutral-200 mt-1 truncate">{database.username}</span>
-                    </div>
-
-                    {/* Password with inline toggle and copy */}
-                    <Can action={'database.view_password'}>
-                        <div className="gta-db-well flex flex-col p-3 rounded-xl bg-[#0A0A0A] border border-[#141414]">
-                            <div className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider flex items-center justify-between">
-                                <span>Password</span>
-                                <div className="flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="text-neutral-400 hover:text-white p-0.5 transition-colors"
-                                        title={showPassword ? 'Hide password' : 'Show password'}
-                                    >
-                                        <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="text-xs" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCopy(database.password || '', 'password')}
-                                        className="text-neutral-400 hover:text-white p-0.5 transition-colors"
-                                        title="Copy password"
-                                    >
-                                        <FontAwesomeIcon icon={copiedKey === 'password' ? faCheck : faCopy} className={copiedKey === 'password' ? 'text-emerald-400 text-xs' : 'text-xs'} />
-                                    </button>
-                                </div>
-                            </div>
-                            <span className="text-neutral-200 mt-1 truncate select-all">
-                                {showPassword ? database.password : '••••••••••••'}
-                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setExpanded(true)}
+                                className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
+                            >
+                                <span>Show details</span>
+                                <span className="text-[10px]">▾</span>
+                            </button>
                         </div>
-                    </Can>
-
-                    {/* Connections From */}
-                    <div className="gta-db-well flex flex-col p-3 rounded-xl bg-[#0A0A0A] border border-[#141414]">
-                        <span className="text-[10px] uppercase text-neutral-500 font-semibold tracking-wider">
-                            Connections From
-                        </span>
-                        <span className="text-neutral-200 mt-1 truncate">
-                            {database.allowConnectionsFrom === '%' ? '% (Any host)' : database.allowConnectionsFrom}
-                        </span>
-                    </div>
+                    )}
                 </div>
+
+                {expanded && (
+                    <>
+                        {/* Unified Connection Parameters Well */}
+                        <div className="gta-db-well-group mt-4 p-4 rounded-2xl bg-[#0A0A0A] border border-[#141414] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+                            {/* Endpoint */}
+                            <div
+                                onClick={() => handleCopy(database.connectionString, 'endpoint')}
+                                className="group flex flex-col cursor-pointer min-w-0"
+                                title="Click to copy endpoint"
+                            >
+                                <span className="text-[10px] uppercase text-[#7f7699] font-sans font-semibold tracking-wider flex items-center justify-between">
+                                    Endpoint
+                                    <FontAwesomeIcon icon={copiedKey === 'endpoint' ? faCheck : faCopy} className={copiedKey === 'endpoint' ? 'text-emerald-400' : 'opacity-0 group-hover:opacity-100 text-[#a89fc0] transition-opacity'} />
+                                </span>
+                                <span className="text-[#f1eef8] mt-1.5 truncate">{database.connectionString}</span>
+                            </div>
+
+                            {/* Username */}
+                            <div
+                                onClick={() => handleCopy(database.username, 'username')}
+                                className="group flex flex-col cursor-pointer min-w-0"
+                                title="Click to copy username"
+                            >
+                                <span className="text-[10px] uppercase text-[#7f7699] font-sans font-semibold tracking-wider flex items-center justify-between">
+                                    Username
+                                    <FontAwesomeIcon icon={copiedKey === 'username' ? faCheck : faCopy} className={copiedKey === 'username' ? 'text-emerald-400' : 'opacity-0 group-hover:opacity-100 text-[#a89fc0] transition-opacity'} />
+                                </span>
+                                <span className="text-[#f1eef8] mt-1.5 truncate">{database.username}</span>
+                            </div>
+
+                            {/* Password with inline toggle and copy */}
+                            <Can action={'database.view_password'}>
+                                <div className="flex flex-col min-w-0">
+                                    <span className="text-[10px] uppercase text-[#7f7699] font-sans font-semibold tracking-wider">
+                                        Password
+                                    </span>
+                                    <div className="mt-1 flex items-center justify-between gap-2">
+                                        <span className="text-[#f1eef8] truncate select-all">
+                                            {showPassword ? database.password : '••••••••••••'}
+                                        </span>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                                className="gta-db-icon-btn text-[#a89fc0] hover:text-white w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer"
+                                                title={showPassword ? 'Hide password' : 'Show password'}
+                                            >
+                                                <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="text-xs" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy(database.password || '', 'password')}
+                                                className="gta-db-icon-btn text-[#a89fc0] hover:text-white w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer"
+                                                title="Copy password"
+                                            >
+                                                <FontAwesomeIcon icon={copiedKey === 'password' ? faCheck : faCopy} className={copiedKey === 'password' ? 'text-emerald-400 text-xs' : 'text-xs'} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </Can>
+
+                            {/* Connections From */}
+                            <div className="flex flex-col min-w-0">
+                                <span className="text-[10px] uppercase text-[#7f7699] font-sans font-semibold tracking-wider">
+                                    Connections From
+                                </span>
+                                <span className="text-[#f1eef8] mt-1.5 truncate">
+                                    {database.allowConnectionsFrom === '%' ? '% (Any host)' : database.allowConnectionsFrom}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Bottom Actions Row */}
+                        <div className="gta-db-actions mt-4 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setSqlConsoleVisible(true)}
+                                    className="gta-db-sql-btn px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
+                                    title="Interactive SQL Console"
+                                >
+                                    <FontAwesomeIcon icon={faTerminal} className="text-[11px]" />
+                                    <span>SQL Console</span>
+                                </button>
+
+                                <Button
+                                    type="button"
+                                    isSecondary
+                                    size="small"
+                                    onClick={() => setCheatSheetVisible(true)}
+                                    title="Developer Connection Snippets (.env, Prisma, Python, JDBC)"
+                                >
+                                    <FontAwesomeIcon icon={faCode} className="mr-1.5 text-[#a89fc0]" />
+                                    <span className="text-xs">Connect</span>
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    isSecondary
+                                    size="small"
+                                    disabled={isExporting}
+                                    onClick={handleExport}
+                                    title="Export .sql dump"
+                                >
+                                    <FontAwesomeIcon icon={isExporting ? faSpinner : faFileExport} spin={isExporting} className="mr-1.5 text-[#a89fc0]" />
+                                    <span className="text-xs">Export</span>
+                                </Button>
+
+                                <Can action={'database.create'}>
+                                    <Button
+                                        type="button"
+                                        isSecondary
+                                        size="small"
+                                        onClick={() => setImportVisible(true)}
+                                        title="Import .sql or .sql.gz dump"
+                                    >
+                                        <FontAwesomeIcon icon={faFileImport} className="mr-1.5 text-[#a89fc0]" />
+                                        <span className="text-xs">Import</span>
+                                    </Button>
+                                </Can>
+
+                                <Button
+                                    type="button"
+                                    isSecondary
+                                    size="small"
+                                    disabled={isPmaLoading}
+                                    onClick={handlePma}
+                                    title="Single-Sign-On to phpMyAdmin"
+                                >
+                                    <span className="text-xs mr-1.5">phpMyAdmin</span>
+                                    <FontAwesomeIcon icon={isPmaLoading ? faSpinner : faExternalLinkAlt} spin={isPmaLoading} className="text-[11px] text-[#a89fc0]" />
+                                </Button>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Can action={'database.update'}>
+                                    <RotatePasswordButton databaseId={database.id} onUpdate={appendDatabase} />
+                                </Can>
+
+                                <Can action={'database.delete'}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setDeleteModalVisible(true)}
+                                        className="gta-db-delete-btn px-3.5 py-1.5 rounded-full font-semibold text-xs text-rose-400 hover:text-rose-300 transition-colors cursor-pointer flex items-center gap-1.5 select-none"
+                                        title="Delete Database"
+                                    >
+                                        <FontAwesomeIcon icon={faTrashAlt} className="text-xs" />
+                                        <span>Delete</span>
+                                    </button>
+                                </Can>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setExpanded(false)}
+                                    className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all"
+                                    title="Collapse details"
+                                >
+                                    <span className="text-[10px]">▴</span>
+                                </button>
+                            </div>
+                        </div>
+                    </>
+                )}
             </div>
         </>
     );
