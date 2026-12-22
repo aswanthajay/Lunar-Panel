@@ -267,23 +267,11 @@ export default ({ database, className, defaultExpanded = true }: Props) => {
                                 </button>
 
                                 {stats && stats.table_count > 0 && (
-                                    <>
-                                        <span className="gta-db-badge text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2.5 py-0.5 rounded-full border border-[#141414]">
-                                            {stats.table_count} tables
-                                        </span>
-                                        <span className="gta-db-badge text-[11px] font-mono text-neutral-400 bg-[#0A0A0A] px-2.5 py-0.5 rounded-full border border-[#141414]">
-                                            {stats.size_human}
-                                        </span>
-                                    </>
+                                    <span className="gta-db-badge text-[11px] font-mono text-[#a89fc0] px-2.5 py-0.5 rounded-full">
+                                        {stats.table_count} tables · {stats.size_human}
+                                    </span>
                                 )}
                             </div>
-
-                            {expanded && (
-                                <p className="text-xs text-[#9b93b8] mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                                    <span>Engine: <strong className="text-[#f1eef8] font-mono">{stats?.version || 'MySQL / MariaDB'}</strong></span>
-                                    <span>Host: <strong className="text-[#f1eef8] font-mono">{database.connectionString}</strong></span>
-                                </p>
-                            )}
                         </div>
                     </div>
 

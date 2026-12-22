@@ -1665,19 +1665,19 @@ html[data-theme="gta6"] #main-content .gta-recent-clear:hover {
 /* 21. Databases Vice Twilight Neumorphic (#191325) System */
 html[data-theme="gta6"] #main-content .gta-db-bento-card,
 html[data-theme="gta6"] #main-content .gta-db-card {
-  background: rgba(25, 19, 37, 0.92) !important;
-  border: none !important;
-  border-radius: 26px !important;
-  padding: 20px 22px !important;
-  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+  background: rgba(25, 19, 37, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 24px !important;
+  padding: 18px 20px !important;
+  box-shadow: 0 12px 28px rgba(7, 4, 14, 0.55) !important;
   backdrop-filter: blur(12px) !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-db-quota-num,
 html[data-theme="gta6"] #main-content .gta-db-engine-title,
 html[data-theme="gta6"] #main-content .gta-db-name {
-  font-family: var(--font-display, var(--font-sans)) !important;
-  letter-spacing: 0.01em !important;
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  letter-spacing: 0.015em !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-db-ready-pill,
@@ -1774,11 +1774,11 @@ html[data-theme="gta6"] #main-content .gta-db-delete-btn {
 }
 
 html[data-theme="gta6"] #main-content .gta-db-well-group {
-  background: rgba(20, 15, 31, 0.95) !important;
-  border: none !important;
-  border-radius: 20px !important;
-  padding: 16px 20px !important;
-  box-shadow: inset 6px 6px 12px #0c0813, inset -5px -5px 11px #281f3c !important;
+  background: rgba(16, 11, 26, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 16px !important;
+  padding: 14px 18px !important;
+  box-shadow: inset 3px 3px 8px rgba(7, 4, 14, 0.65) !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-files-view-tray {
