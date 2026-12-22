@@ -1624,6 +1624,44 @@ html[data-theme="gta6"] #main-content .gta-files-breadcrumbs {
   box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
 }
 
+html[data-theme="gta6"] #main-content .gta-recent-strip {
+  min-height: 42px !important;
+  padding: 5px 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.92) !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-recent-chip {
+  min-height: 30px !important;
+  padding: 4px 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: #1d1630 !important;
+  color: #f1eef8 !important;
+  box-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #2c2342 !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-recent-chip:hover {
+  background: #251d3c !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-recent-clear {
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.95) !important;
+  color: #a89fc0 !important;
+  box-shadow: 4px 4px 9px #0c0813, -3px -3px 8px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-recent-clear:hover {
+  color: #ffffff !important;
+}
+
 html[data-theme="gta6"] #main-content .gta-files-view-tray {
   background: rgba(25, 19, 37, 0.94) !important;
   border: none !important;
