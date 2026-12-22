@@ -1514,7 +1514,19 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
 
   html[data-theme="gta6"] #main-content .gta-console-shell {
     padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-console-terminal-well {
+    margin-top: 8px !important;
+    padding: 5px !important;
     border-radius: 16px !important;
+  }
+
+  html[data-theme="gta6"] #main-content .gta-console-terminal-wrap {
+    height: clamp(240px, 42dvh, 380px) !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
   }
 
   html[data-theme="gta6"] .gta-console-tabs {
@@ -1536,7 +1548,7 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
   }
 
   html[data-theme="gta6"] .gta-console-input {
-    font-size: 14px !important;
+    font-size: 16px !important;
     min-width: 0;
   }
 

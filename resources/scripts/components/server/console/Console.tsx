@@ -89,6 +89,8 @@ export default () => {
 
     const ref = useRef<HTMLDivElement>(null);
     const fullscreenRef = useRef<HTMLDivElement>(null);
+    const disposedRef = useRef(false);
+    const webglAddonRef = useRef<WebglAddon | null>(null);
     const terminal = useMemo(() => new Terminal({ ...terminalProps }), []);
     const fitAddon = useMemo(() => new FitAddon(), []);
     const searchAddon = useMemo(() => new SearchAddon(), []);
@@ -197,7 +199,13 @@ export default () => {
         // 2. Strip raw ANSI color/formatting escape codes to eliminate odd background artifacts
         const strippedLine = cleanLine.replace(/\u001b\[[0-9;]*[a-zA-Z]/g, '');
         if (!strippedLine.trim()) {
-            terminal.writeln('');
+            rawBufferRef.current.push({ raw: '', formatted: '' });
+            if (rawBufferRef.current.length > 2500) {
+                rawBufferRef.current.shift();
+            }
+            if (matchesFilter('', streamFilterRef.current, textQueryRef.current)) {
+                terminal.writeln('');
+            }
             return;
         }
 
@@ -254,11 +262,16 @@ export default () => {
             strippedLine +
             '\u001b[0m';
         rawBufferRef.current.push({ raw: strippedLine, formatted });
-        terminal.writeln(formatted);
-        if (autoScrollRef.current && !isScrolledUpRef.current) {
-            terminal.scrollToBottom();
-        } else if (isScrolledUpRef.current) {
-            setUnreadLines((prev) => prev + 1);
+        if (rawBufferRef.current.length > 2500) {
+            rawBufferRef.current.shift();
+        }
+        if (matchesFilter(strippedLine, streamFilterRef.current, textQueryRef.current)) {
+            terminal.writeln(formatted);
+            if (autoScrollRef.current && !isScrolledUpRef.current) {
+                terminal.scrollToBottom();
+            } else if (isScrolledUpRef.current) {
+                setUnreadLines((prev) => prev + 1);
+            }
         }
     };
 
@@ -314,6 +327,15 @@ export default () => {
         });
     };
 
+    const submitCommand = () => {
+        const cmd = commandInputValue.trim();
+        if (!cmd || !instance || !connected) return;
+        setHistory((prevHistory) => [cmd, ...(prevHistory || [])].slice(0, 32));
+        setHistoryIndex(-1);
+        instance.send('send command', cmd);
+        setCommandInputValue('');
+    };
+
     const handleCommandKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'ArrowUp') {
             if (!history || history.length === 0) return;
@@ -331,21 +353,24 @@ export default () => {
             e.preventDefault();
         }
 
-        if (e.key === 'Enter' && commandInputValue.trim().length > 0 && instance && connected) {
+        if (e.key === 'Enter') {
             e.preventDefault();
-            const cmd = commandInputValue.trim();
-            setHistory((prevHistory) => [cmd, ...(prevHistory || [])].slice(0, 32));
-            setHistoryIndex(-1);
-
-            instance.send('send command', cmd);
-            setCommandInputValue('');
+            submitCommand();
         }
     };
 
     const fitTerminal = () => {
+        if (disposedRef.current) return;
         const container = isFullscreen ? fullscreenRef.current : ref.current;
         if (!terminal.element || !container) return;
-        fitAddon.fit();
+        if (container.clientWidth < 40 || container.clientHeight < 40) return;
+
+        try {
+            fitAddon.fit();
+        } catch {
+            return;
+        }
+
         const wrap = container.closest('.gta-console-terminal-wrap') as HTMLElement | null;
         let maxHeight = container.clientHeight;
         if (wrap) {
@@ -371,10 +396,14 @@ export default () => {
             }
             requestAnimationFrame(() => {
                 fitTerminal();
+                if (autoScrollRef.current && !isScrolledUpRef.current) {
+                    terminal.scrollToBottom();
+                }
             });
             return;
         }
 
+        disposedRef.current = false;
         terminal.loadAddon(fitAddon);
         terminal.loadAddon(searchAddon);
         terminal.loadAddon(searchBar);
@@ -388,7 +417,7 @@ export default () => {
         });
         if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
             (document as any).fonts.ready.then(() => {
-                if (terminal.element) {
+                if (!disposedRef.current && terminal.element) {
                     fitTerminal();
                     if (autoScrollRef.current && !isScrolledUpRef.current) {
                         terminal.scrollToBottom();
@@ -398,18 +427,28 @@ export default () => {
         }
         searchBar.addNewStyle(zIndex);
 
-        // Hardware-Accelerated WebGL GPU Renderer
-        try {
-            const webglAddon = new WebglAddon();
-            webglAddon.onContextLoss(() => {
-                webglAddon.dispose();
+        // Hardware-Accelerated WebGL GPU Renderer (desktop fine-pointer only; mobile uses crisp DOM/canvas)
+        const isMobileOrCoarse =
+            typeof window !== 'undefined' &&
+            (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches);
+
+        if (!isMobileOrCoarse) {
+            try {
+                const webglAddon = new WebglAddon();
+                webglAddon.onContextLoss(() => {
+                    try {
+                        webglAddon.dispose();
+                    } catch {}
+                    webglAddonRef.current = null;
+                    setIsWebglActive(false);
+                });
+                terminal.loadAddon(webglAddon);
+                webglAddonRef.current = webglAddon;
+                setIsWebglActive(true);
+            } catch (err) {
+                console.warn('[Terminal] WebGL hardware acceleration unavailable on this device, using fallback.', err);
                 setIsWebglActive(false);
-            });
-            terminal.loadAddon(webglAddon);
-            setIsWebglActive(true);
-        } catch (err) {
-            console.warn('[Terminal] WebGL hardware acceleration unavailable on this device, using fallback.', err);
-            setIsWebglActive(false);
+            }
         }
 
         // Realtime Scroll & Tail Position Tracking
@@ -456,15 +495,24 @@ export default () => {
         };
     }, [terminal, fitAddon, isFullscreen]);
 
-    useEventListener(
-        'resize',
-        debounce(() => {
+    useEffect(() => {
+        const debouncedWindowFit = debounce(() => {
             fitTerminal();
-        }, 100)
-    );
+        }, 100);
+        window.addEventListener('resize', debouncedWindowFit);
+        return () => {
+            window.removeEventListener('resize', debouncedWindowFit);
+            debouncedWindowFit.clear();
+        };
+    }, [isFullscreen]);
 
     useEffect(() => {
         return () => {
+            disposedRef.current = true;
+            try {
+                webglAddonRef.current?.dispose();
+            } catch {}
+            webglAddonRef.current = null;
             terminal.dispose();
         };
     }, [terminal]);
@@ -505,7 +553,7 @@ export default () => {
     }, [connected, instance, serverId]);
 
     return (
-        <div className={classNames(styles.terminal, 'relative select-none w-full')}>
+        <div className={classNames(styles.terminal, 'relative w-full')}>
             {/* Pro Stream Toolbar */}
             <div className="gta-console-toolbar bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-3 sm:px-4 py-2 flex flex-col gap-2.5 text-xs">
                 {/* Row 1: Stream Level Filter Pills + Wide Search Bar */}
@@ -562,7 +610,13 @@ export default () => {
                 <div className="gta-console-actions-row flex flex-wrap items-center gap-2 font-mono text-xs w-full">
                     <button
                         type="button"
-                        onClick={() => setAutoScroll(!autoScroll)}
+                        onClick={() => {
+                            const next = !autoScroll;
+                            setAutoScroll(next);
+                            if (next) {
+                                handleJumpToBottom();
+                            }
+                        }}
                         className={`gta-console-util-btn px-2.5 py-1 rounded border text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
                             autoScroll
                                 ? 'is-active bg-[#18181B] text-[#FAFAFA] border-[#27272A]'
@@ -591,6 +645,15 @@ export default () => {
                     >
                         Export .log
                     </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setIsFullscreen(true)}
+                        className="gta-console-util-btn px-2.5 py-1 rounded bg-transparent hover:bg-[#18181B] text-[#A1A1AA] hover:text-[#FFFFFF] border border-[#27272A] transition-colors cursor-pointer hidden sm:inline-flex items-center gap-1.5"
+                        title="Expand terminal to fullscreen"
+                    >
+                        Fullscreen
+                    </button>
                 </div>
             </div>
 
@@ -599,7 +662,6 @@ export default () => {
                 <div
                     className={classNames(
                         styles.container,
-                        styles.overflows_container,
                         'gta-console-terminal-wrap relative border border-[#1F1F1F] bg-[#000000] p-3.5',
                         { 'rounded-b-lg': !canSendCommands }
                     )}
@@ -632,11 +694,17 @@ export default () => {
 
             {/* Command Bar */}
             {canSendCommands && (
-                <div className={classNames('gta-console-cmd-row relative flex items-center gap-3', styles.overflows_container)}>
-                    <div className="gta-console-cmd-bar flex-1 flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        submitCommand();
+                    }}
+                    className="gta-console-cmd-row relative flex items-center gap-2 sm:gap-3 w-full"
+                >
+                    <div className="gta-console-cmd-bar flex-1 min-w-0 flex items-center bg-[#000000] border border-t border-[#141414] border-x-[#1F1F1F] border-b-[#1F1F1F] rounded-b-lg px-3.5 py-2 focus-within:border-[#383838] transition-colors">
                         <span className="font-mono text-xs text-[#10B981] select-none mr-2.5 font-semibold">$</span>
                         <input
-                            className="gta-console-input flex-1 bg-transparent text-[#FFFFFF] font-mono text-xs outline-none placeholder-[#71717A]"
+                            className="gta-console-input flex-1 min-w-0 bg-transparent text-[#FFFFFF] font-mono text-xs outline-none placeholder-[#71717A]"
                             type={'text'}
                             value={commandInputValue}
                             onChange={(e) => setCommandInputValue(e.target.value)}
@@ -644,25 +712,22 @@ export default () => {
                             aria-label={'Console command input.'}
                             disabled={!instance || !connected}
                             onKeyDown={handleCommandKeyDown}
+                            {...({ enterKeyHint: 'send' } as any)}
+                            autoComplete={'off'}
                             autoCorrect={'off'}
                             autoCapitalize={'none'}
+                            spellCheck={false}
                         />
                     </div>
                     <button
-                        type="button"
-                        onClick={() => {
-                            if (commandInputValue.trim().length > 0 && instance) {
-                                instance.send('send command', commandInputValue.trim());
-                                setHistory((prev) => [commandInputValue.trim(), ...prev!].slice(0, 32));
-                                setCommandInputValue('');
-                            }
-                        }}
-                        className="gta-console-return px-3 py-1 rounded bg-[#18181B] hover:bg-[#27272A] text-[#E4E4E7] hover:text-[#FFFFFF] border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                        type="submit"
+                        disabled={!instance || !connected || !commandInputValue.trim()}
+                        className="gta-console-return px-3 py-1 rounded bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-[#E4E4E7] hover:text-[#FFFFFF] border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                     >
                         <span>Return</span>
                         <span className="text-[10px] text-[#71717A]">↵</span>
                     </button>
-                </div>
+                </form>
             )}
 
             {/* Fullscreen Focus Overlay */}

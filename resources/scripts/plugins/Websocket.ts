@@ -43,6 +43,10 @@ export class Websocket extends EventEmitter {
                 this.authenticate();
             },
             onreconnect: () => {
+                if (this.timer) {
+                    clearTimeout(this.timer);
+                    this.timer = null;
+                }
                 this.emit('SOCKET_RECONNECT');
                 this.authenticate();
             },
@@ -51,9 +55,10 @@ export class Websocket extends EventEmitter {
         });
 
         this.timer = setTimeout(() => {
+            if (!this.url) return;
             this.backoff = this.backoff + 2500 >= 20000 ? 20000 : this.backoff + 2500;
             this.socket && this.socket.close();
-            clearTimeout(this.timer);
+            this.timer = null;
 
             // Re-attempt connecting to the socket.
             this.connect(url);
