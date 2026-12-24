@@ -197,6 +197,22 @@ export default () => {
 
         // 2. Strip raw ANSI color/formatting escape codes to eliminate odd background artifacts
         const strippedLine = cleanLine.replace(/\u001b\[[0-9;]*[a-zA-Z]/g, '');
+
+        // Hide automatic TPS / MSPT probe command echoes & responses during active sampling window
+        const probeUntil = typeof window !== 'undefined' ? ((window as any).__lunarTickProbeUntil?.[serverId] || 0) : 0;
+        if (!prelude && Date.now() <= probeUntil) {
+            const trimmed = strippedLine.replace(/§[0-9a-fk-or]/gi, '').trim();
+            if (
+                /^(?:>\s*)?(?:tps|mspt)$/i.test(trimmed) ||
+                /TPS from last\s+/i.test(trimmed) ||
+                /Server tick times\s*\(avg\/min\/max\)/i.test(trimmed) ||
+                /^(?:\[[^\]]+\]\s*:?\s*)?[◴◵◶◷]\s*\d+(?:\.\d+)?\/\d+(?:\.\d+)?\/\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?\/\d+(?:\.\d+)?\/\d+(?:\.\d+)?)+$/i.test(trimmed) ||
+                /^(?:\[[^\]]+\]\s*:?\s*)?(?:\[spark\]\s*)?(?:TPS|MSPT|Tick durations)\s*[:(]/i.test(trimmed)
+            ) {
+                return;
+            }
+        }
+
         if (!strippedLine.trim()) {
             rawBufferRef.current.push({ raw: '', formatted: '' });
             if (rawBufferRef.current.length > 2500) {

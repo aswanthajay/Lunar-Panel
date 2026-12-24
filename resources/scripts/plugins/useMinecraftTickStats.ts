@@ -17,8 +17,31 @@ export interface MinecraftTickStats {
     sample: (force?: boolean | unknown) => void;
 }
 
-// Global server throttle tracking across mounts to prevent repetitive command execution
+// Global server throttle tracking across mounts/refreshes to prevent repetitive command execution
+const SAMPLE_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const lastSampledByServer: Record<string, number> = {};
+
+const getLastSampledAt = (serverId: string): number => {
+    const mem = lastSampledByServer[serverId] || 0;
+    try {
+        const stored = Number(window.sessionStorage.getItem(`lunar:tps_sample:${serverId}`) || 0);
+        return Math.max(mem, Number.isFinite(stored) ? stored : 0);
+    } catch {
+        return mem;
+    }
+};
+
+const markSampledNow = (serverId: string, now: number) => {
+    lastSampledByServer[serverId] = now;
+    try {
+        window.sessionStorage.setItem(`lunar:tps_sample:${serverId}`, String(now));
+    } catch {}
+    if (typeof window !== 'undefined') {
+        const w = window as any;
+        w.__lunarTickProbeUntil = w.__lunarTickProbeUntil || {};
+        w.__lunarTickProbeUntil[serverId] = now + 5000;
+    }
+};
 
 // Filter out server overload / lag drift warnings so they aren't parsed as tick metrics
 const isIgnoredTickLine = (clean: string): boolean => {
@@ -108,6 +131,16 @@ export const useMinecraftTickStats = (): MinecraftTickStats => {
             nextMspt = parseFloat(paperSubMatch[1]);
             nextMsptMin = parseFloat(paperSubMatch[2]);
             nextMsptMax = parseFloat(paperSubMatch[3]);
+        }
+
+        // Pattern C2: Paper / Purpur standalone line: "◴ 12.6/9.6/17.7, 13.5/9.6/29.0, 13.8/9.6/31.8"
+        if (nextMspt === null) {
+            const paperClockMatch = clean.match(/[◴◵◶◷]\s*[*~]?(\d+(?:\.\d+)?)\s*\/\s*[*~]?(\d+(?:\.\d+)?)\s*\/\s*[*~]?(\d+(?:\.\d+)?)/);
+            if (paperClockMatch) {
+                nextMspt = parseFloat(paperClockMatch[1]);
+                nextMsptMin = parseFloat(paperClockMatch[2]);
+                nextMsptMax = parseFloat(paperClockMatch[3]);
+            }
         }
 
         // Pattern D: Paper / Spigot inline: "Server tick times (avg/min/max): 15.2 / 9.1 / 32.0 ms"
@@ -218,11 +251,11 @@ export const useMinecraftTickStats = (): MinecraftTickStats => {
         if (!isMinecraft || !serverId) return;
         const isForced = force === true || (typeof force === 'object' && force !== null);
         const now = Date.now();
-        const lastSample = lastSampledByServer[serverId] || 0;
-        if (!isForced && (now - lastSample < 60000)) {
+        const lastSample = getLastSampledAt(serverId);
+        if (!isForced && (now - lastSample < SAMPLE_INTERVAL_MS)) {
             return;
         }
-        lastSampledByServer[serverId] = now;
+        markSampledNow(serverId, now);
 
         if (instance && connected) {
             instance.send('send command', 'tps');
@@ -237,13 +270,13 @@ export const useMinecraftTickStats = (): MinecraftTickStats => {
         }
     }, [isMinecraft, serverId, instance, connected]);
 
-    // Initial sample when server connects (throttled across page/tab navigations)
+    // Initial sample when server connects (throttled across page/tab navigations & refreshes)
     useEffect(() => {
         if (!connected || !isMinecraft || !serverId) {
             return undefined;
         }
-        const lastSample = lastSampledByServer[serverId] || 0;
-        if (Date.now() - lastSample < 60000) {
+        const lastSample = getLastSampledAt(serverId);
+        if (Date.now() - lastSample < SAMPLE_INTERVAL_MS) {
             return undefined;
         }
         const timer = setTimeout(() => {
