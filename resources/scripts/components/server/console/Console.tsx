@@ -5,7 +5,6 @@ import { SearchAddon } from 'xterm-addon-search';
 import { SearchBarAddon } from 'xterm-addon-search-bar';
 import { WebLinksAddon } from 'xterm-addon-web-links';
 import { WebglAddon } from 'xterm-addon-webgl';
-import { ScrollDownHelperAddon } from '@/plugins/XtermScrollDownHelperAddon';
 import { ServerContext } from '@/state/server';
 import { usePermissions } from '@/plugins/usePermissions';
 import { theme as th } from 'twin.macro';
@@ -90,13 +89,13 @@ export default () => {
     const ref = useRef<HTMLDivElement>(null);
     const fullscreenRef = useRef<HTMLDivElement>(null);
     const disposedRef = useRef(false);
+    const isResizingRef = useRef(false);
     const webglAddonRef = useRef<WebglAddon | null>(null);
     const terminal = useMemo(() => new Terminal({ ...terminalProps }), []);
     const fitAddon = useMemo(() => new FitAddon(), []);
     const searchAddon = useMemo(() => new SearchAddon(), []);
     const searchBar = useMemo(() => new SearchBarAddon({ searchAddon }), [searchAddon]);
     const webLinksAddon = useMemo(() => new WebLinksAddon(), []);
-    const scrollDownHelperAddon = useMemo(() => new ScrollDownHelperAddon(), []);
 
     const { connected, instance } = ServerContext.useStoreState((state) => state.socket);
     const [canSendCommands] = usePermissions(['control.console']);
@@ -363,26 +362,45 @@ export default () => {
         if (disposedRef.current) return;
         const container = isFullscreen ? fullscreenRef.current : ref.current;
         if (!terminal.element || !container) return;
-        if (container.clientWidth < 40 || container.clientHeight < 40) return;
+        if (container.clientWidth < 100 || container.clientHeight < 120) return;
+
+        const shouldStayAtBottom = autoScrollRef.current && !isScrolledUpRef.current;
+        isResizingRef.current = true;
 
         try {
-            fitAddon.fit();
-        } catch {
-            return;
-        }
+            const dims = fitAddon.proposeDimensions();
+            if (!dims || !Number.isFinite(dims.cols) || !Number.isFinite(dims.rows) || dims.cols < 20 || dims.rows < 8) {
+                return;
+            }
 
-        const wrap = container.closest('.gta-console-terminal-wrap') as HTMLElement | null;
-        let maxHeight = container.clientHeight;
-        if (wrap) {
-            const cs = window.getComputedStyle(wrap);
-            const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-            maxHeight = Math.max(0, wrap.clientHeight - padY);
-        }
-        const screen = terminal.element.querySelector('.xterm-screen') as HTMLElement | null;
-        let guard = 0;
-        while (screen && maxHeight > 0 && screen.getBoundingClientRect().height > maxHeight && terminal.rows > 4 && guard < 6) {
-            terminal.resize(terminal.cols, terminal.rows - 1);
-            guard++;
+            if (terminal.cols !== dims.cols || terminal.rows !== dims.rows) {
+                terminal.resize(dims.cols, dims.rows);
+            }
+
+            const wrap = container.closest('.gta-console-terminal-wrap') as HTMLElement | null;
+            let maxHeight = container.clientHeight;
+            if (wrap) {
+                const cs = window.getComputedStyle(wrap);
+                const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+                maxHeight = Math.max(0, wrap.clientHeight - padY);
+            }
+            const screen = terminal.element.querySelector('.xterm-screen') as HTMLElement | null;
+            let guard = 0;
+            while (screen && maxHeight > 0 && screen.getBoundingClientRect().height > maxHeight && terminal.rows > 8 && guard < 6) {
+                terminal.resize(terminal.cols, terminal.rows - 1);
+                guard++;
+            }
+
+            if (shouldStayAtBottom) {
+                terminal.scrollToBottom();
+                isScrolledUpRef.current = false;
+                setIsScrolledUp(false);
+                setUnreadLines(0);
+            }
+        } catch {
+            // ignore transient resize errors
+        } finally {
+            isResizingRef.current = false;
         }
     };
 
@@ -396,9 +414,6 @@ export default () => {
             }
             requestAnimationFrame(() => {
                 fitTerminal();
-                if (autoScrollRef.current && !isScrolledUpRef.current) {
-                    terminal.scrollToBottom();
-                }
             });
             return;
         }
@@ -408,13 +423,17 @@ export default () => {
         terminal.loadAddon(searchAddon);
         terminal.loadAddon(searchBar);
         terminal.loadAddon(webLinksAddon);
-        terminal.loadAddon(scrollDownHelperAddon);
 
         terminal.open(targetRef);
         fitTerminal();
         requestAnimationFrame(() => {
             fitTerminal();
         });
+        const settleTimer = window.setTimeout(() => {
+            if (!disposedRef.current) {
+                fitTerminal();
+            }
+        }, 250);
         if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
             (document as any).fonts.ready.then(() => {
                 if (!disposedRef.current && terminal.element) {
@@ -432,7 +451,7 @@ export default () => {
             typeof window !== 'undefined' &&
             (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches);
 
-        if (!isMobileOrCoarse) {
+        if (!isMobileOrCoarse && targetRef.clientWidth >= 100 && targetRef.clientHeight >= 120) {
             try {
                 const webglAddon = new WebglAddon();
                 webglAddon.onContextLoss(() => {
@@ -441,6 +460,10 @@ export default () => {
                     } catch {}
                     webglAddonRef.current = null;
                     setIsWebglActive(false);
+                    if (!disposedRef.current && terminal.element) {
+                        fitTerminal();
+                        terminal.refresh(0, Math.max(0, terminal.rows - 1));
+                    }
                 });
                 terminal.loadAddon(webglAddon);
                 webglAddonRef.current = webglAddon;
@@ -453,6 +476,7 @@ export default () => {
 
         // Realtime Scroll & Tail Position Tracking
         terminal.onScroll(() => {
+            if (isResizingRef.current) return;
             const buffer = terminal.buffer.active;
             const linesBehind = buffer.baseY - buffer.viewportY;
             if (linesBehind > 2) {
@@ -465,6 +489,10 @@ export default () => {
                 setUnreadLines(0);
             }
         });
+
+        return () => {
+            window.clearTimeout(settleTimer);
+        };
 
         terminal.attachCustomKeyEventHandler((e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
@@ -666,8 +694,8 @@ export default () => {
                         { 'rounded-b-lg': !canSendCommands }
                     )}
                 >
-                    <div className={'h-full'}>
-                        <div id={styles.terminal} ref={ref} />
+                    <div className={'h-full w-full min-h-[240px]'}>
+                        <div id={styles.terminal} ref={ref} className={'h-full w-full min-h-[240px]'} />
                     </div>
 
                     {/* Floating "Jump to Bottom" Pill (Discord / Slack style) */}

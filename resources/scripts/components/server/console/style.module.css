@@ -38,7 +38,9 @@
     }
 
     & > .container {
-        @apply p-3.5 bg-[#080808] border-x border-[#262626] min-h-[22rem] flex-1 font-mono text-xs shadow-none;
+        @apply p-3.5 bg-[#080808] border-x border-[#262626] flex-1 font-mono text-xs shadow-none;
+        height: clamp(320px, 46vh, 500px);
+        min-height: 22rem;
 
         & :global(.xterm-viewport) {
             scrollbar-width: none !important;
