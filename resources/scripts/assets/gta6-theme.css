@@ -62,7 +62,7 @@ html[data-theme="gta6"] .app-content {
 
 /* 2. Top Header: Breadcrumb on left, Switch to Admin View + controls on right */
 html[data-theme="gta6"] .app-header {
-  height: 54px !important;
+  height: 60px !important;
   background: transparent !important;
   border-bottom: none !important;
   padding-left: 32px !important;
@@ -89,9 +89,34 @@ html[data-theme="gta6"] .gta-topbar-breadcrumb {
   color: rgba(255, 255, 255, 0.55);
 }
 
-html[data-theme="gta6"] .app-header button {
-  border-color: transparent !important;
-  background: transparent !important;
+html[data-theme="gta6"] .app-header .header-right {
+  gap: 10px !important;
+}
+
+html[data-theme="gta6"] .app-header .header-right > button,
+html[data-theme="gta6"] .app-header .header-right > div > button {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 9999px !important;
+  background: rgba(25, 19, 37, 0.94) !important;
+  color: #f1eef8 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: 6px 6px 14px #0c0813, -4px -4px 10px #281f3c !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="gta6"] .app-header .header-right > button:hover,
+html[data-theme="gta6"] .app-header .header-right > div > button:hover {
+  background: #1d1630 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="gta6"] .app-header .header-notification-wrap > button {
+  width: 36px !important;
+  padding: 0 !important;
 }
 
 html[data-theme="gta6"] .app-header .gta-upgrade-btn {
