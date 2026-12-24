@@ -654,7 +654,7 @@ export default () => {
     return (
         <div className={classNames(styles.terminal, 'relative w-full')}>
             {/* Pro Stream Toolbar */}
-            <div className="gta-console-toolbar bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-3 sm:px-4 py-2 flex flex-col gap-2.5 text-xs">
+            <div className="gta-console-toolbar hidden md:flex bg-[#050505] border border-[#1F1F1F] border-b-0 rounded-t-lg px-3 sm:px-4 py-2 flex-col gap-2.5 text-xs">
                 {/* Row 1: Stream Level Filter Pills + Wide Search Bar */}
                 <div className="gta-console-filter-row flex flex-wrap items-center gap-3">
                     <div className="gta-console-filter-tray flex flex-wrap items-center gap-1 font-mono">
