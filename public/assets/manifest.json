@@ -8,12 +8,12 @@
     "integrity": "sha384-/aT2DwwB+worTZUGxGOkov7MD6iIBgiJMYpkfWXI6NjrQfEweO/IeiIeAbg2VTDt"
   },
   "dashboard~server.js": {
-    "src": "/assets/dashboard~server.fa615a80.js",
-    "integrity": "sha384-AZkbV6MpzBL4p5Evh+EjxL89jS+TgmBa4cZnN8XS/1eU3pPzWf7LicHBaGbueBVz"
+    "src": "/assets/dashboard~server.40019eb3.js",
+    "integrity": "sha384-u1Vpp8FoHduBUtz15Kvgh5zsfqKJZ5IA/uE3p0sX5zZiXQ9LksbJJKycXgvf1c5a"
   },
   "main.js": {
-    "src": "/assets/bundle.a77a0a3c.js",
-    "integrity": "sha384-tLzyEDEhG7KqtUowzyZ9wc7nwFLtJo0x1nWYnqw9ognDRrZyGXTvH9z7KN8itPfd"
+    "src": "/assets/bundle.834b5583.js",
+    "integrity": "sha384-IBE7REcrBdpBWxvC+sX59VvKh/FaUtkn9mnroZjZvUCw/WGD5ED6KWk0c4xKjiQo"
   },
   "server.js": {
     "src": "/assets/server.505e2d6c.js",

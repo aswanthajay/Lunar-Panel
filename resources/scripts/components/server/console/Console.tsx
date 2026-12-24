@@ -20,10 +20,10 @@ import 'xterm/css/xterm.css';
 import styles from './style.module.css';
 
 const terminalTheme = {
-    background: '#0e0a19',
+    background: '#191325',
     cursor: '#FFFFFF',
-    cursorAccent: '#0e0a19',
-    black: '#0e0a19',
+    cursorAccent: '#191325',
+    black: '#191325',
     red: '#EF4444',
     green: '#10B981',
     yellow: '#F59E0B',
