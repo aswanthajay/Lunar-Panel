@@ -20,6 +20,7 @@ import styles from './style.module.css';
 
 const terminalTheme = {
     background: '#191325',
+    foreground: '#E5E7EB',
     cursor: '#FFFFFF',
     cursorAccent: '#191325',
     black: '#191325',
@@ -195,7 +196,37 @@ export default () => {
             return;
         }
 
-        // 2. Strip raw ANSI color/formatting escape codes to eliminate odd background artifacts
+        // 2. Preserve native ANSI foreground colors while stripping background codes/control sequences
+        const hasNativeAnsi = /\u001b\[[0-9;]*m/.test(cleanLine);
+        const sanitizedAnsi = cleanLine
+            // Remove non-SGR CSI sequences (cursor moves, clears, etc.)
+            .replace(/\u001b\[[0-9;?]*[A-LN-Za-ln-z]/g, '')
+            // Remove background color parameters from SGR sequences while keeping foreground & style
+            .replace(/\u001b\[([0-9;]*)m/g, (_m, params: string) => {
+                if (!params) return '\u001b[0m';
+                const parts = params.split(';');
+                const kept: string[] = [];
+                for (let i = 0; i < parts.length; i++) {
+                    const code = Number(parts[i]);
+                    if (code === 48 || code === 38) {
+                        if (parts[i + 1] === '5' && i + 2 < parts.length) {
+                            if (code === 38) kept.push(parts[i], parts[i + 1], parts[i + 2]);
+                            i += 2;
+                            continue;
+                        }
+                        if (parts[i + 1] === '2' && i + 4 < parts.length) {
+                            if (code === 38) kept.push(parts[i], parts[i + 1], parts[i + 2], parts[i + 3], parts[i + 4]);
+                            i += 4;
+                            continue;
+                        }
+                    }
+                    if ((code >= 40 && code <= 47) || (code >= 100 && code <= 107) || code === 49) {
+                        continue;
+                    }
+                    kept.push(parts[i]);
+                }
+                return kept.length ? `\u001b[${kept.join(';')}m` : '';
+            });
         const strippedLine = cleanLine.replace(/\u001b\[[0-9;]*[a-zA-Z]/g, '');
 
         // Hide automatic TPS / MSPT probe command echoes & responses during active sampling window
@@ -236,22 +267,46 @@ export default () => {
             }
         }
 
-        // 4. Normalize engine colors into unified palette:
-        // Error = Rose Red (#F87171), Warning = Amber (#F59E0B), Success = Emerald (#34D399), Info = Muted White/Zinc (#E5E7EB)
-        const isError = /\b(?:error|exception|fatal|severe|failure|critical|crash|panic)\b|^\s*at\s+[\w\W]+:\d+:\d+|caused by:\s+|\[(?:error|severe|fatal)\]/i.test(strippedLine);
-        const isWarn = !isError && /\b(?:warn|warning|alert|deprecated)\b|\[(?:warn|warning)\]/i.test(strippedLine);
-        const isSuccess = !isError && !isWarn && /\b(?:ready|done \([0-9.]+s\)!|server started|listening on (?:port|\*|\d)|started in [0-9.]+s|successfully started)\b/i.test(strippedLine);
+        // 4. Preserve native ANSI colors when present; otherwise apply structured multi-color log highlighting
+        let formattedBody = sanitizedAnsi;
+        if (!hasNativeAnsi) {
+            const isError = /\b(?:error|exception|fatal|severe|failure|critical|crash|panic)\b|^\s*at\s+[\w\W]+:\d+:\d+|caused by:\s+|\[(?:error|severe|fatal)\]/i.test(strippedLine);
+            const isWarn = !isError && /\b(?:warn|warning|alert|deprecated)\b|\[(?:warn|warning)\]/i.test(strippedLine);
+            const isSuccess = !isError && !isWarn && /\b(?:ready|done \([0-9.]+s\)!|server started|listening on (?:port|\*|\d)|started in [0-9.]+s|successfully started)\b/i.test(strippedLine);
 
-        let colorCode = '\u001b[38;2;229;231;235m'; // Standard Info
-        if (isError) {
-            colorCode = '\u001b[38;2;248;113;113m'; // Error Red
-        } else if (isWarn) {
-            colorCode = '\u001b[38;2;245;158;11m'; // Warning Amber
-        } else if (isSuccess) {
-            colorCode = '\u001b[38;2;52;211;153m'; // Success Emerald
+            if (isError) {
+                formattedBody = `\u001b[38;2;248;113;113m${strippedLine}`;
+            } else if (isWarn) {
+                formattedBody = `\u001b[38;2;245;158;11m${strippedLine}`;
+            } else if (isSuccess) {
+                formattedBody = `\u001b[38;2;52;211;153m${strippedLine}`;
+            } else {
+                formattedBody = `\u001b[38;2;229;231;235m${strippedLine}`
+                    // [HH:MM:SS INFO]: / [HH:MM:SS WARN]: / [HH:MM:SS ERROR]:
+                    .replace(
+                        /^(\u001b\[38;2;229;231;235m)?(\[)(\d{2}:\d{2}:\d{2})(\s+)(INFO|WARN|WARNING|ERROR|FATAL)(\]:?)/i,
+                        (_m, _p, ob, time, sp, level: string, cb) => {
+                            const lvlUpper = level.toUpperCase();
+                            const lvlColor =
+                                lvlUpper === 'INFO'
+                                    ? '\u001b[38;2;52;211;153m'
+                                    : lvlUpper.startsWith('WARN')
+                                    ? '\u001b[38;2;245;158;11m'
+                                    : '\u001b[38;2;248;113;113m';
+                            return `\u001b[38;2;148;163;184m${ob}\u001b[38;2;125;211;252m${time}${sp}${lvlColor}${level}\u001b[38;2;148;163;184m${cb}\u001b[38;2;229;231;235m`;
+                        }
+                    )
+                    // [PluginName] / [Not Secure] / [MSG] tags
+                    .replace(/\[([A-Za-z0-9_.\- ]{2,28})\]/g, '\u001b[38;2;192;132;252m[$1]\u001b[38;2;229;231;235m')
+                    // issued server command: /cmd ...
+                    .replace(
+                        /(issued server command:\s*)(\/\S+)/i,
+                        '$1\u001b[38;2;56;189;248m$2\u001b[38;2;229;231;235m'
+                    );
+            }
         }
 
-        const formatted = (prelude ? TERMINAL_PRELUDE : '') + colorCode + strippedLine + '\u001b[0m';
+        const formatted = (prelude ? TERMINAL_PRELUDE : '') + formattedBody + '\u001b[0m';
 
         rawBufferRef.current.push({ raw: strippedLine, formatted });
         if (rawBufferRef.current.length > 2500) {
