@@ -97,6 +97,21 @@
         <div id="votion-global-preloader" class="votion-preloader">
             <img class="votion-preloader-logo" src="/votion-cloud-logo.png" alt="Loading Votion Cloud..." />
         </div>
+        <script>
+            (function() {
+                function dismissPreloader() {
+                    var p = document.getElementById('votion-global-preloader');
+                    if (p) {
+                        p.style.opacity = '0';
+                        p.style.pointerEvents = 'none';
+                        setTimeout(function() { if (p && p.parentNode) p.parentNode.removeChild(p); }, 600);
+                    }
+                }
+                setTimeout(dismissPreloader, 2500);
+                window.addEventListener('load', function() { setTimeout(dismissPreloader, 300); });
+                window.addEventListener('pageshow', function(e) { if (e && e.persisted) dismissPreloader(); });
+            })();
+        </script>
         @section('content')
             @yield('above-container')
             @yield('container')
@@ -104,23 +119,6 @@
         @show
         @section('scripts')
             {!! $asset->js('main.js') !!}
-            <script>
-                // Fallback safety dismissal in case of slow network, stalled window.load, or script error
-                (function() {
-                    function dismissPreloader() {
-                        var p = document.getElementById('votion-global-preloader');
-                        if (p) {
-                            p.style.opacity = '0';
-                            p.style.pointerEvents = 'none';
-                            setTimeout(function() { if (p && p.parentNode) p.parentNode.removeChild(p); }, 600);
-                        }
-                    }
-                    setTimeout(dismissPreloader, 2500);
-                    window.addEventListener('load', function() {
-                        setTimeout(dismissPreloader, 400);
-                    });
-                })();
-            </script>
         @show
     </body>
 </html>
