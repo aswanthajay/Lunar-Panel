@@ -159,7 +159,7 @@ export const LiveStatsSidebar: React.FC<SidebarProps> = ({ playerStats: propPlay
                     </div>
 
                     {/* Storage */}
-                    <div className="mb-4">
+                    <div className="mb-1">
                         <div className="flex items-center justify-between mb-1">
                             <span className="text-[10px] uppercase tracking-[0.1em] text-[#6B7280] font-semibold">Storage</span>
                             <span className="text-[10px] font-mono text-[#737373]">{Math.round(dskPct)}%</span>
@@ -176,147 +176,98 @@ export const LiveStatsSidebar: React.FC<SidebarProps> = ({ playerStats: propPlay
                         </div>
                         <Bar pct={dskPct} color={dskPct > 90 ? 'bg-[#EF4444]' : dskPct > 70 ? 'bg-[#F59E0B]' : 'bg-[#10B981]'} />
                     </div>
-
-                    {/* Players (Game Servers Only) */}
-                    {isGameServer && (
-                        <div className="mb-3">
-                            <div className="flex items-center justify-between mb-1">
-                                <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px] uppercase tracking-[0.1em] text-[#6B7280] font-semibold">Players</span>
-                                    {playerStats.status === 'running' && playerStats.online > 0 && (
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-                                    )}
-                                </div>
-                                <span className="text-[10px] font-mono text-[#737373]">
-                                    {playerStats.max ? `${Math.round(playerPct)}%` : 'Active'}
-                                </span>
-                            </div>
-                            <div className="flex items-baseline justify-between gap-2">
-                                <span
-                                    className="text-base text-[#FFFFFF] leading-none tabular-nums font-mono font-medium whitespace-nowrap"
-                                >
-                                    {playerStats.online}
-                                </span>
-                                <span className="text-[11px] text-[#6B7280] font-mono whitespace-nowrap">
-                                    of {playerStats.max !== null ? `${playerStats.max} players` : 'Unlimited'}
-                                </span>
-                            </div>
-                            <Bar
-                                pct={playerPct}
-                                color={playerStats.online > 0 ? 'bg-[#10B981]' : 'bg-[#262626]'}
-                            />
-                        </div>
-                    )}
-
-                    {/* Minecraft Server Tick Health (TPS & MSPT) */}
-                    {server.isMinecraft && (() => {
-                        const rawMspt = tickStats?.mspt;
-                        const validMspt = rawMspt !== null && rawMspt !== undefined && rawMspt > 0 && rawMspt <= 150 ? rawMspt : null;
-                        const currentTps = tickStats?.tps !== null && tickStats?.tps !== undefined ? tickStats.tps : 20;
-
-                        let msptValue = 'Ready';
-                        let msptStatus = 'Normal';
-                        let msptPct = 25;
-                        let msptColor = 'bg-[#10B981]';
-
-                        if (validMspt !== null) {
-                            msptValue = `${validMspt.toFixed(1)}ms`;
-                            msptPct = Math.min((validMspt / 50) * 100, 100);
-                            msptStatus = `${Math.round(msptPct)}%`;
-                            msptColor = validMspt <= 35 ? 'bg-[#10B981]' : validMspt <= 50 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]';
-                        } else if (tickStats?.tps !== null && tickStats?.tps !== undefined) {
-                            if (currentTps >= 19.5) {
-                                msptValue = '< 50.0ms';
-                                msptStatus = 'Optimal';
-                                msptPct = 25;
-                                msptColor = 'bg-[#10B981]';
-                            } else {
-                                const estMspt = Math.min(Math.round((1000 / currentTps) * 10) / 10, 100);
-                                msptValue = `~${estMspt.toFixed(1)}ms`;
-                                msptPct = Math.min((estMspt / 50) * 100, 100);
-                                msptStatus = `${Math.round(msptPct)}%`;
-                                msptColor = estMspt <= 50 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]';
-                            }
-                        }
-
-                        return (
-                            <div className="mb-3 pt-3 border-t border-[#141414]">
-                                <div className="flex items-center justify-between mb-1">
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="text-[10px] uppercase tracking-[0.1em] text-[#6B7280] font-semibold">Tick Rate (TPS)</span>
-                                        <span
-                                            className={`w-1.5 h-1.5 rounded-full ${
-                                                currentTps >= 19.0
-                                                    ? 'bg-[#10B981] animate-pulse'
-                                                    : currentTps >= 16.0
-                                                    ? 'bg-[#F59E0B]'
-                                                    : 'bg-[#EF4444] animate-ping'
-                                            }`}
-                                        />
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={tickStats?.sample}
-                                        className="text-[9px] font-mono text-[#737373] hover:text-white transition-colors cursor-pointer"
-                                        title="Click to sample tick rate"
-                                    >
-                                        ↻ Sample
-                                    </button>
-                                </div>
-                                <div className="flex items-baseline justify-between gap-2">
-                                    <span
-                                        className={`text-base leading-none tabular-nums font-mono font-medium whitespace-nowrap ${
-                                            currentTps >= 19.0
-                                                ? 'text-[#FFFFFF]'
-                                                : currentTps >= 16.0
-                                                ? 'text-[#F59E0B]'
-                                                : 'text-[#EF4444]'
-                                        }`}
-                                    >
-                                        {tickStats?.tps !== null && tickStats?.tps !== undefined ? tickStats.tps.toFixed(1) : '20.0'}
-                                    </span>
-                                    <span className="text-[11px] text-[#6B7280] font-mono whitespace-nowrap">
-                                        Target 20.0
-                                    </span>
-                                </div>
-                                <Bar
-                                    pct={Math.min((currentTps / 20) * 100, 100)}
-                                    color={currentTps >= 19.0 ? 'bg-[#10B981]' : currentTps >= 16.0 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]'}
-                                />
-
-                                {/* MSPT Duration */}
-                                <div className="mt-3">
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="text-[10px] uppercase tracking-[0.1em] text-[#6B7280] font-semibold">Tick Duration (MSPT)</span>
-                                        <span className="text-[10px] font-mono text-[#737373]">
-                                            {msptStatus}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-baseline justify-between gap-2">
-                                        <span className="text-base text-[#FFFFFF] leading-none tabular-nums font-mono font-medium whitespace-nowrap">
-                                            {msptValue}
-                                        </span>
-                                        <span className="text-[11px] text-[#6B7280] font-mono whitespace-nowrap">
-                                            of 50.0ms limit
-                                        </span>
-                                    </div>
-                                    <Bar
-                                        pct={msptPct}
-                                        color={msptColor}
-                                    />
-                                </div>
-                            </div>
-                        );
-                    })()}
                 </div>
             </div>
 
             {/* ── Network & Uptime Card ── */}
-            <div className="gta-metrics-net-card border border-[#1F1F1F] rounded-lg bg-[#000000] overflow-hidden px-4 py-1.5">
-                <Row label="Inbound"  value={bytesToString(stats.rx)} />
-                <Row label="Outbound" value={bytesToString(stats.tx)} />
-                <Row label="Uptime"   value={uptime} />
-            </div>
+            {(() => {
+                const totalNet = Math.max(1, stats.rx + stats.tx);
+                const inPct = Math.round((stats.rx / totalNet) * 100);
+                const outPct = 100 - inPct;
+                const [rxVal, rxUnit = 'B'] = bytesToString(stats.rx).split(' ');
+                const [txVal, txUnit = 'B'] = bytesToString(stats.tx).split(' ');
+                const uptimeHours = stats.uptime > 0 ? Math.max(1, Math.min(24, Math.ceil(stats.uptime / (1000 * 60 * 60)))) : 0;
+
+                return (
+                    <div className="gta-metrics-net-card border border-[#1F1F1F] rounded-lg bg-[#000000] overflow-hidden p-5 space-y-4">
+                        <div className="text-[11px] uppercase tracking-[0.12em] text-[#e9e5f3] font-semibold">
+                            Network
+                        </div>
+
+                        {/* Traffic Split */}
+                        <div>
+                            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.08em] text-[#9b93b8] mb-2">
+                                <span>Traffic Split</span>
+                                <span>{inPct}% IN / {outPct}% OUT</span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-[#100b1a] overflow-hidden flex gap-0.5 p-0.5">
+                                <div
+                                    className="h-full rounded-full bg-[#F59E0B] transition-all duration-300"
+                                    style={{ width: `${Math.max(inPct, stats.rx > 0 ? 4 : 0)}%` }}
+                                />
+                                <div
+                                    className="h-full rounded-full bg-[#A78BFA] transition-all duration-300"
+                                    style={{ width: `${Math.max(outPct, stats.tx > 0 ? 4 : 0)}%` }}
+                                />
+                            </div>
+                            <div className="flex items-center justify-between mt-1.5 px-0.5 opacity-35">
+                                {Array.from({ length: 24 }).map((_, i) => (
+                                    <span key={i} className="w-px h-1.5 bg-[#9b93b8]" />
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Inbound / Outbound 2-col */}
+                        <div className="grid grid-cols-2 gap-3 pt-1">
+                            <div className="pr-2 border-r border-white/10">
+                                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.08em] text-[#9b93b8] mb-1">
+                                    <span className="w-1.5 h-1.5 rounded-xs bg-[#F59E0B]" />
+                                    <span>Inbound</span>
+                                </div>
+                                <div className="flex items-baseline gap-1 whitespace-nowrap">
+                                    <span className="text-lg font-bold text-[#f1eef8] tabular-nums">{rxVal}</span>
+                                    <span className="text-[10px] font-mono text-[#9b93b8]">{rxUnit}</span>
+                                </div>
+                            </div>
+                            <div className="pl-1">
+                                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.08em] text-[#9b93b8] mb-1">
+                                    <span className="w-1.5 h-1.5 rounded-xs bg-[#A78BFA]" />
+                                    <span>Outbound</span>
+                                </div>
+                                <div className="flex items-baseline gap-1 whitespace-nowrap">
+                                    <span className="text-lg font-bold text-[#f1eef8] tabular-nums">{txVal}</span>
+                                    <span className="text-[10px] font-mono text-[#9b93b8]">{txUnit}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Uptime 24h Segmented Bar */}
+                        <div className="pt-2 border-t border-white/5">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-[10px] uppercase tracking-[0.08em] text-[#9b93b8] font-mono">Uptime</span>
+                                <span className="text-sm font-bold text-[#f1eef8] tabular-nums">{uptime}</span>
+                            </div>
+                            <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
+                                {Array.from({ length: 24 }).map((_, i) => {
+                                    const active = uptimeHours > 0 && i >= 24 - uptimeHours;
+                                    return (
+                                        <span
+                                            key={i}
+                                            className={`h-4 rounded-[3px] transition-colors ${
+                                                active ? 'bg-[#34D399]' : 'bg-[#241c36]'
+                                            }`}
+                                        />
+                                    );
+                                })}
+                            </div>
+                            <div className="flex items-center justify-between mt-1.5 text-[9px] font-mono uppercase tracking-[0.08em] text-[#7f7699]">
+                                <span>24H AGO</span>
+                                <span>NOW</span>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {/* ── Spark Profiler Card ── */}
             {server.isMinecraft && (

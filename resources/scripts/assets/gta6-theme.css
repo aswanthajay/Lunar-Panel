@@ -952,15 +952,10 @@ html[data-theme="gta6"] #main-content .gta-metrics-panel span.text-base {
 html[data-theme="gta6"] #main-content .gta-metrics-net-card {
   background: rgba(25, 19, 37, 0.92) !important;
   border: none !important;
-  border-radius: 24px !important;
-  padding: 8px 22px !important;
-  box-shadow: inset 7px 7px 14px #0c0813, inset -6px -6px 13px #281f3c !important;
-}
-
-html[data-theme="gta6"] #main-content .gta-metrics-net-card > div {
-  border-bottom: none !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+  border-radius: 28px !important;
+  padding: 20px !important;
+  box-shadow: 10px 10px 24px #0c0813, -8px -8px 20px #281f3c !important;
+  backdrop-filter: blur(12px) !important;
 }
 
 html[data-theme="gta6"] #main-content .gta-metrics-spark-card {
