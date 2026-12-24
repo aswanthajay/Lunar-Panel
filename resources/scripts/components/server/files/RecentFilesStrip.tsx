@@ -78,7 +78,7 @@ export const RecentFilesStrip: React.FC = () => {
     if (!recentFiles.length) return null;
 
     return (
-        <div className="gta-recent-strip mb-3.5 py-1.5 px-3 flex items-center justify-between gap-3 select-none">
+        <div className="gta-recent-strip hidden md:flex mb-3.5 py-1.5 px-3 items-center justify-between gap-3 select-none">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1">
                 <span className="gta-recent-label text-[10px] font-semibold uppercase tracking-[0.08em] font-sans text-[#9b93b8] shrink-0 mr-1 flex items-center gap-1.5 select-none">
                     <svg className="w-3.5 h-3.5 text-[#9b93b8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>

@@ -64,6 +64,9 @@ export default () => {
         return 'compact';
     });
 
+    const effectiveViewMode: ViewMode =
+        typeof window !== 'undefined' && window.innerWidth < 768 ? 'compact' : viewMode;
+
     const handleSetViewMode = (mode: ViewMode) => {
         setViewMode(mode);
         try {
@@ -110,7 +113,7 @@ export default () => {
 
                     <div className="flex items-center flex-wrap gap-2.5 w-full md:w-auto justify-end">
                         {/* View Mode Switcher Group */}
-                        <div className="gta-files-view-tray flex items-center rounded-lg bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 select-none">
+                        <div className="gta-files-view-tray hidden md:flex items-center rounded-lg bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 select-none">
                             <button
                                 type="button"
                                 onClick={() => handleSetViewMode('compact')}
@@ -249,7 +252,7 @@ export default () => {
                                 )}
 
                                 {/* --- VIEW 1: TREE VIEW (SPLIT LAYOUT) --- */}
-                                {viewMode === 'tree' && (
+                                {effectiveViewMode === 'tree' && (
                                     <div className="flex flex-col md:flex-row gap-4 p-4 items-start">
                                         <div className="w-full md:w-64 lg:w-72 shrink-0 md:sticky md:top-4">
                                             <FileTreeView
@@ -288,12 +291,12 @@ export default () => {
                                 )}
 
                                 {/* --- VIEW 2: GRID CARDS VIEW --- */}
-                                {viewMode === 'grid' && (
+                                {effectiveViewMode === 'grid' && (
                                     <FileGridView files={sortedFiles} onOpenMedia={setActiveMediaFile} />
                                 )}
 
                                 {/* --- VIEW 3: COMPACT VIEW --- */}
-                                {viewMode === 'compact' && (
+                                {effectiveViewMode === 'compact' && (
                                     <FileCompactView
                                         files={sortedFiles}
                                         onOpenMedia={setActiveMediaFile}
@@ -304,7 +307,7 @@ export default () => {
                                 )}
 
                                 {/* --- VIEW 4: STANDARD LIST VIEW --- */}
-                                {viewMode === 'list' && (
+                                {effectiveViewMode === 'list' && (
                                     <>
                                         <div className="hidden sm:flex items-center border-b border-[#141414] bg-[#050505] text-[10px] uppercase tracking-[0.08em] text-zinc-500 font-semibold font-sans select-none rounded-t-md">
                                             <div className="w-12 flex items-center justify-center shrink-0 py-2">

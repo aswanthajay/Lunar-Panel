@@ -1606,6 +1606,7 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
   html[data-theme="gta6"] .gta-console-filter-row,
   html[data-theme="gta6"] .gta-console-actions-row,
   html[data-theme="gta6"] .gta-recent-strip,
+  html[data-theme="gta6"] #main-content .gta-files-view-tray,
   html[data-theme="gta6"] .gta-analytics-live,
   html[data-theme="gta6"] .gta-analytics-btn,
   html[data-theme="gta6"] .gta-analytics-expand,
