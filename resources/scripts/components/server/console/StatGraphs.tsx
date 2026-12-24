@@ -497,19 +497,19 @@ export default () => {
     };
 
     return (
-        <div className="w-full font-sans select-none space-y-4">
+        <div className="gta-analytics-root w-full font-sans select-none space-y-5">
             {/* Top Toolbar Strip */}
-            <div className="bg-[#000000] border border-[#1F1F1F] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                    <h2 className="font-sans text-sm font-semibold text-[#FFFFFF] m-0 tracking-tight">
+            <div className="gta-analytics-toolbar bg-[#000000] border border-[#1F1F1F] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="gta-analytics-title font-sans text-sm font-semibold text-[#FFFFFF] m-0 tracking-tight uppercase">
                         Performance Telemetry
                     </h2>
 
                     {/* Live Status Badge */}
                     <div
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono border ${
+                        className={`gta-analytics-live inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono border ${
                             isPaused
-                                ? 'bg-[#1C1405] text-[#F59E0B] border-[#F59E0B]/40'
+                                ? 'is-paused bg-[#1C1405] text-[#F59E0B] border-[#F59E0B]/40'
                                 : 'bg-[#051F14] text-[#10B981] border-[#10B981]/40'
                         }`}
                     >
@@ -521,7 +521,7 @@ export default () => {
                     <button
                         type="button"
                         onClick={() => setIsPaused(!isPaused)}
-                        className="px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#383838] text-[11px] font-mono text-[#A0A0A0] hover:text-[#FFFFFF] transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="gta-analytics-btn px-3 py-1 rounded-full bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#383838] text-[11px] font-mono text-[#A0A0A0] hover:text-[#FFFFFF] transition-colors cursor-pointer flex items-center gap-1.5"
                         title={isPaused ? 'Resume live chart stream' : 'Pause stream to freeze and inspect history'}
                     >
                         {isPaused ? (
@@ -546,27 +546,27 @@ export default () => {
                     <button
                         type="button"
                         onClick={handleReset}
-                        className="px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#383838] text-[11px] font-mono text-[#A0A0A0] hover:text-[#FFFFFF] transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="gta-analytics-btn px-3 py-1 rounded-full bg-[#0A0A0A] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#383838] text-[11px] font-mono text-[#A0A0A0] hover:text-[#FFFFFF] transition-colors cursor-pointer flex items-center gap-1.5"
                         title="Clear historical buffer"
                     >
-                        <svg className="w-3 h-3 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[#a89fc0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                         <span>Reset</span>
                     </button>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     {/* Time Window Selector */}
-                    <div className="flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md p-1 text-xs gap-1">
+                    <div className="gta-analytics-tray flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-full p-1 text-xs gap-1">
                         {([30, 60, 120, 300] as const).map((secs) => (
                             <button
                                 key={secs}
                                 type="button"
                                 onClick={() => setTimeWindow(secs)}
-                                className={`px-2.5 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer border-none ${
+                                className={`gta-analytics-tray-btn px-2.5 py-0.5 rounded-full text-[11px] font-mono transition-colors cursor-pointer border-none ${
                                     timeWindow === secs
-                                        ? 'bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
+                                        ? 'is-active bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
                                         : 'bg-transparent text-[#737373] hover:text-[#FFFFFF]'
                                 }`}
                             >
@@ -576,13 +576,13 @@ export default () => {
                     </div>
 
                     {/* View Mode Toggle: Grid vs Master */}
-                    <div className="flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md p-1 text-xs gap-1">
+                    <div className="gta-analytics-tray flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-full p-1 text-xs gap-1">
                         <button
                             type="button"
                             onClick={() => setViewMode('grid')}
-                            className={`px-2.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer border-none flex items-center gap-1.5 ${
+                            className={`gta-analytics-tray-btn px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer border-none flex items-center gap-1.5 ${
                                 viewMode === 'grid'
-                                    ? 'bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
+                                    ? 'is-active bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
                                     : 'bg-transparent text-[#737373] hover:text-[#FFFFFF]'
                             }`}
                             title="3-Card Telemetry Grid"
@@ -595,9 +595,9 @@ export default () => {
                         <button
                             type="button"
                             onClick={() => setViewMode('master')}
-                            className={`px-2.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer border-none flex items-center gap-1.5 ${
+                            className={`gta-analytics-tray-btn px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer border-none flex items-center gap-1.5 ${
                                 viewMode === 'master'
-                                    ? 'bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
+                                    ? 'is-active bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
                                     : 'bg-transparent text-[#737373] hover:text-[#FFFFFF]'
                             }`}
                             title="Unified Master Timeline"
@@ -615,18 +615,18 @@ export default () => {
             {viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                     {/* 1. CPU LOAD CARD */}
-                    <div className="bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] rounded-lg p-5 flex flex-col justify-between transition-all duration-150">
+                    <div className="gta-analytics-card bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] rounded-lg p-5 flex flex-col justify-between transition-all duration-150">
                         <div>
-                            <div className="flex items-start justify-between gap-2 mb-2">
+                            <div className="flex items-start justify-between gap-2 mb-3">
                                 <div>
-                                    <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
+                                    <span className="text-[10.5px] font-semibold font-sans uppercase tracking-[0.12em] text-[#9b93b8] block">
                                         CPU Core Load
                                     </span>
-                                    <div className="flex items-baseline gap-2 mt-1">
-                                        <span className="text-2xl font-mono font-medium text-[#FFFFFF]">
+                                    <div className="flex items-baseline gap-2 mt-1.5">
+                                        <span className="gta-analytics-kpi text-3xl font-mono font-bold text-[#FFFFFF]">
                                             {currentCpu}%
                                         </span>
-                                        <span className="text-xs font-mono text-[#737373]">
+                                        <span className="text-xs font-mono text-[#9b93b8]">
                                             / {limits.cpu > 0 ? `${limits.cpu}%` : 'Unlimited'}
                                         </span>
                                     </div>
@@ -635,7 +635,7 @@ export default () => {
                                 <button
                                     type="button"
                                     onClick={() => setFocusedMetric('cpu')}
-                                    className="text-[#737373] hover:text-[#FFFFFF] bg-transparent border-none p-1 cursor-pointer transition-colors"
+                                    className="gta-analytics-expand text-[#a89fc0] hover:text-[#FFFFFF] bg-transparent border-none p-1.5 cursor-pointer transition-colors"
                                     title="Expand CPU Load"
                                 >
                                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -645,35 +645,42 @@ export default () => {
                             </div>
 
                             {/* Stat Badges */}
-                            <div className="flex items-center gap-2 text-[10px] font-mono text-[#737373] mb-3">
-                                <span>MIN: <strong className="text-[#A0A0A0]">{cpuStats.min}%</strong></span>
-                                <span>&bull;</span>
-                                <span>AVG: <strong className="text-[#A0A0A0]">{cpuStats.avg}%</strong></span>
-                                <span>&bull;</span>
-                                <span>PEAK: <strong className="text-[#10B981]">{cpuStats.max}%</strong></span>
+                            <div className="gta-analytics-stat-grid grid grid-cols-3 gap-2 mb-4">
+                                <div className="gta-analytics-stat-pill">
+                                    <span>MIN</span>
+                                    <strong>{cpuStats.min}%</strong>
+                                </div>
+                                <div className="gta-analytics-stat-pill">
+                                    <span>AVG</span>
+                                    <strong>{cpuStats.avg}%</strong>
+                                </div>
+                                <div className="gta-analytics-stat-pill">
+                                    <span>PEAK</span>
+                                    <strong className="text-[#34D399]">{cpuStats.max}%</strong>
+                                </div>
                             </div>
                         </div>
 
                         {/* Line Chart */}
-                        <div className="h-28 w-full">
+                        <div className="gta-analytics-chart-well h-36 w-full">
                             <Line data={cpuChartData} options={cpuChartOptions} />
                         </div>
                     </div>
 
                     {/* 2. MEMORY UTILIZATION CARD */}
-                    <div className="bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] rounded-lg p-5 flex flex-col justify-between transition-all duration-150">
+                    <div className="gta-analytics-card bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] rounded-lg p-5 flex flex-col justify-between transition-all duration-150">
                         <div>
-                            <div className="flex items-start justify-between gap-2 mb-2">
+                            <div className="flex items-start justify-between gap-2 mb-3">
                                 <div>
-                                    <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
+                                    <span className="text-[10.5px] font-semibold font-sans uppercase tracking-[0.12em] text-[#9b93b8] block">
                                         Memory Utilization
                                     </span>
-                                    <div className="flex items-baseline gap-2 mt-1">
-                                        <span className="text-2xl font-mono font-medium text-[#FFFFFF]">
-                                            {currentMem} <span className="text-xs font-normal text-[#737373]">MiB</span>
+                                    <div className="flex items-baseline gap-2 mt-1.5">
+                                        <span className="gta-analytics-kpi text-3xl font-mono font-bold text-[#FFFFFF]">
+                                            {currentMem}
                                         </span>
-                                        <span className="text-xs font-mono text-[#737373]">
-                                            / {limits.memory > 0 ? `${limits.memory} MiB` : 'Unlimited'}
+                                        <span className="text-xs font-mono text-[#9b93b8]">
+                                            MiB / {limits.memory > 0 ? `${limits.memory} MiB` : 'Unlimited'}
                                         </span>
                                     </div>
                                 </div>
@@ -681,7 +688,7 @@ export default () => {
                                 <button
                                     type="button"
                                     onClick={() => setFocusedMetric('memory')}
-                                    className="text-[#737373] hover:text-[#FFFFFF] bg-transparent border-none p-1 cursor-pointer transition-colors"
+                                    className="gta-analytics-expand text-[#a89fc0] hover:text-[#FFFFFF] bg-transparent border-none p-1.5 cursor-pointer transition-colors"
                                     title="Expand Memory Utilization"
                                 >
                                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -691,34 +698,41 @@ export default () => {
                             </div>
 
                             {/* Stat Badges */}
-                            <div className="flex items-center gap-2 text-[10px] font-mono text-[#737373] mb-3">
-                                <span>MIN: <strong className="text-[#A0A0A0]">{memStats.min} MiB</strong></span>
-                                <span>&bull;</span>
-                                <span>AVG: <strong className="text-[#A0A0A0]">{memStats.avg} MiB</strong></span>
-                                <span>&bull;</span>
-                                <span>PEAK: <strong className="text-[#06B6D4]">{memStats.max} MiB</strong></span>
+                            <div className="gta-analytics-stat-grid grid grid-cols-3 gap-2 mb-4">
+                                <div className="gta-analytics-stat-pill">
+                                    <span>MIN</span>
+                                    <strong>{memStats.min} MiB</strong>
+                                </div>
+                                <div className="gta-analytics-stat-pill">
+                                    <span>AVG</span>
+                                    <strong>{memStats.avg} MiB</strong>
+                                </div>
+                                <div className="gta-analytics-stat-pill">
+                                    <span>PEAK</span>
+                                    <strong className="text-[#38BDF8]">{memStats.max} MiB</strong>
+                                </div>
                             </div>
                         </div>
 
                         {/* Line Chart */}
-                        <div className="h-28 w-full">
+                        <div className="gta-analytics-chart-well h-36 w-full">
                             <Line data={memChartData} options={memChartOptions} />
                         </div>
                     </div>
 
                     {/* 3. NETWORK I/O CARD */}
-                    <div className="bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] rounded-lg p-5 flex flex-col justify-between transition-all duration-150">
+                    <div className="gta-analytics-card bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] rounded-lg p-5 flex flex-col justify-between transition-all duration-150">
                         <div>
-                            <div className="flex items-start justify-between gap-2 mb-2">
+                            <div className="flex items-start justify-between gap-2 mb-3">
                                 <div>
-                                    <span className="text-[10px] font-semibold font-sans uppercase tracking-[0.1em] text-[#6B7280] block">
+                                    <span className="text-[10.5px] font-semibold font-sans uppercase tracking-[0.12em] text-[#9b93b8] block">
                                         Network Throughput
                                     </span>
-                                    <div className="flex items-baseline gap-3 mt-1">
-                                        <span className="text-base font-mono text-[#F59E0B] font-medium">
+                                    <div className="flex items-baseline gap-3 mt-1.5">
+                                        <span className="gta-analytics-kpi text-2xl font-mono text-[#F59E0B] font-bold">
                                             ↓ {bytesToString(currentRx)}/s
                                         </span>
-                                        <span className="text-base font-mono text-[#8B5CF6] font-medium">
+                                        <span className="gta-analytics-kpi text-2xl font-mono text-[#A78BFA] font-bold">
                                             ↑ {bytesToString(currentTx)}/s
                                         </span>
                                     </div>
@@ -727,7 +741,7 @@ export default () => {
                                 <button
                                     type="button"
                                     onClick={() => setFocusedMetric('network')}
-                                    className="text-[#737373] hover:text-[#FFFFFF] bg-transparent border-none p-1 cursor-pointer transition-colors"
+                                    className="gta-analytics-expand text-[#a89fc0] hover:text-[#FFFFFF] bg-transparent border-none p-1.5 cursor-pointer transition-colors"
                                     title="Expand Network Throughput"
                                 >
                                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -737,22 +751,27 @@ export default () => {
                             </div>
 
                             {/* Stat Badges */}
-                            <div className="flex items-center gap-2 text-[10px] font-mono text-[#737373] mb-3">
-                                <span>TOTAL IN: <strong className="text-[#A0A0A0]">{bytesToString(totalRx)}</strong></span>
-                                <span>&bull;</span>
-                                <span>TOTAL OUT: <strong className="text-[#A0A0A0]">{bytesToString(totalTx)}</strong></span>
+                            <div className="gta-analytics-stat-grid grid grid-cols-2 gap-2 mb-4">
+                                <div className="gta-analytics-stat-pill">
+                                    <span>TOTAL IN</span>
+                                    <strong>{bytesToString(totalRx)}</strong>
+                                </div>
+                                <div className="gta-analytics-stat-pill">
+                                    <span>TOTAL OUT</span>
+                                    <strong>{bytesToString(totalTx)}</strong>
+                                </div>
                             </div>
                         </div>
 
                         {/* Line Chart */}
-                        <div className="h-28 w-full">
+                        <div className="gta-analytics-chart-well h-36 w-full">
                             <Line data={netChartData} options={netChartOptions} />
                         </div>
                     </div>
                 </div>
             ) : (
                 /* View Mode B: Unified Master Timeline */
-                <div className="bg-[#000000] border border-[#1F1F1F] rounded-lg p-5">
+                <div className="gta-analytics-card bg-[#000000] border border-[#1F1F1F] rounded-lg p-5">
                     {/* Master Series Toggles */}
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141414] pb-3 mb-4">
                         <div className="text-xs font-sans font-semibold text-[#FFFFFF]">Synchronized Master Telemetry</div>

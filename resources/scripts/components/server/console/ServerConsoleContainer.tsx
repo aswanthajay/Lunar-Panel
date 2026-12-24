@@ -41,10 +41,12 @@ const ServerConsoleContainer = () => {
             {/* Workstation Layout: Left Stats Sidebar + Right Main Content */}
             <div className="gta-console-root flex gap-7 items-start">
 
-                {/* ── Left: Live Stats Sidebar ── */}
-                <div className="hidden xl:flex flex-col gap-0 w-[310px] shrink-0">
-                    <LiveStatsSidebar playerStats={playerStats} tickStats={tickStats} />
-                </div>
+                {/* ── Left: Live Stats Sidebar (Console tab only) ── */}
+                {activeTab === 'stream' && (
+                    <div className="hidden xl:flex flex-col gap-0 w-[310px] shrink-0">
+                        <LiveStatsSidebar playerStats={playerStats} tickStats={tickStats} />
+                    </div>
+                )}
 
                 {/* ── Right: Main Workstation Canvas ── */}
                 <div className="gta-console-shell flex-1 min-w-0 flex flex-col gap-3.5">
@@ -241,9 +243,11 @@ const ServerConsoleContainer = () => {
                     </div>
 
                     {/* Mobile-only compact stats row */}
-                    <div className="xl:hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        <MobileStatCards playerStats={playerStats} tickStats={tickStats} />
-                    </div>
+                    {activeTab === 'stream' && (
+                        <div className="xl:hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                            <MobileStatCards playerStats={playerStats} tickStats={tickStats} />
+                        </div>
+                    )}
                 </div>
             </div>
 
