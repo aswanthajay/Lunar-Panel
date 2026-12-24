@@ -109,7 +109,7 @@ export default () => {
     }
 
     return (
-        <div className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end font-sans">
+        <div className="hidden sm:flex fixed bottom-5 right-5 z-50 flex-col items-end font-sans">
             {open && (
                 <div
                     className="mb-3.5 w-[340px] sm:w-[390px] max-w-[calc(100vw-2rem)] rounded-[24px] overflow-hidden flex flex-col backdrop-blur-xl border border-[#2d2342]/70"
