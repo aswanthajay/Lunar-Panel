@@ -105,17 +105,21 @@
         @section('scripts')
             {!! $asset->js('main.js') !!}
             <script>
-                // Fallback safety dismissal in case of script load failure or slow network
-                window.addEventListener('load', function() {
-                    setTimeout(function() {
+                // Fallback safety dismissal in case of slow network, stalled window.load, or script error
+                (function() {
+                    function dismissPreloader() {
                         var p = document.getElementById('votion-global-preloader');
                         if (p) {
                             p.style.opacity = '0';
                             p.style.pointerEvents = 'none';
                             setTimeout(function() { if (p && p.parentNode) p.parentNode.removeChild(p); }, 600);
                         }
-                    }, 3500);
-                });
+                    }
+                    setTimeout(dismissPreloader, 2500);
+                    window.addEventListener('load', function() {
+                        setTimeout(dismissPreloader, 400);
+                    });
+                })();
             </script>
         @show
     </body>
