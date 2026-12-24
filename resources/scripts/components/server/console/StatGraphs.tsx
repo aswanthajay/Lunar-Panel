@@ -728,13 +728,27 @@ export default () => {
                                     <span className="text-[10.5px] font-semibold font-sans uppercase tracking-[0.12em] text-[#9b93b8] block">
                                         Network Throughput
                                     </span>
-                                    <div className="flex items-baseline gap-3 mt-1.5">
-                                        <span className="gta-analytics-kpi text-2xl font-mono text-[#F59E0B] font-bold">
-                                            ↓ {bytesToString(currentRx)}/s
-                                        </span>
-                                        <span className="gta-analytics-kpi text-2xl font-mono text-[#A78BFA] font-bold">
-                                            ↑ {bytesToString(currentTx)}/s
-                                        </span>
+                                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-1.5">
+                                        {(() => {
+                                            const [rxVal, rxUnit = 'B'] = bytesToString(currentRx).split(' ');
+                                            const [txVal, txUnit = 'B'] = bytesToString(currentTx).split(' ');
+                                            return (
+                                                <>
+                                                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                                                        <span className="gta-analytics-kpi text-xl xl:text-2xl font-mono text-[#F59E0B] font-bold">
+                                                            ↓ {rxVal}
+                                                        </span>
+                                                        <span className="text-[11px] font-mono text-[#F59E0B]/80">{rxUnit}/s</span>
+                                                    </span>
+                                                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                                                        <span className="gta-analytics-kpi text-xl xl:text-2xl font-mono text-[#A78BFA] font-bold">
+                                                            ↑ {txVal}
+                                                        </span>
+                                                        <span className="text-[11px] font-mono text-[#A78BFA]/80">{txUnit}/s</span>
+                                                    </span>
+                                                </>
+                                            );
+                                        })()}
                                     </div>
                                 </div>
 
