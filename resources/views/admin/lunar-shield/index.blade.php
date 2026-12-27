@@ -5,44 +5,38 @@
 @endsection
 
 @section('content-header')
-    <div class="craft-header-container">
-        <div class="craft-nav-chevrons">
-            <button type="button" class="craft-nav-btn" onclick="window.history.back()" title="Back">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 18 9 12 15 6"></polyline>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:4px 0 10px 0;">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; background:rgba(139,92,246,0.16); border:1px solid rgba(139,92,246,0.35); color:#c4b5fd;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
-            </button>
-            <button type="button" class="craft-nav-btn" onclick="window.history.forward()" title="Forward">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-            </button>
+            </div>
+            <div>
+                <h1 style="margin:0; font-size:20px; font-weight:700; color:#f8fafc; letter-spacing:-0.01em;">Lunar Shield XDP &amp; Transfer Mesh</h1>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">Mumbai eBPF/XDP telemetry, fail-open control &amp; SG &rarr; Mumbai deployment generator</div>
+            </div>
         </div>
 
-        <div class="craft-header-main">
-            <div class="craft-title-cluster">
-                <span class="craft-circle-action" title="Lunar Shield XDP">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                </span>
-                <span class="craft-title-divider"></span>
-                <h1 class="craft-title-text">Lunar Shield XDP &amp; Transfer Mesh</h1>
-            </div>
-
-            <div class="craft-tabs-container">
-                <div class="craft-tabs-pill-group">
-                    <button type="button" class="craft-tab-pill active" data-ls-tab="telemetry">Live XDP Telemetry</button>
-                    <button type="button" class="craft-tab-pill" data-ls-tab="automation">Deployment Automation</button>
-                    <button type="button" class="craft-tab-pill" data-ls-tab="inventory">Eggs &amp; Proxies ({{ $servers->count() }})</button>
-                </div>
-            </div>
+        <div style="display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:12px; background:rgba(18,17,28,0.9); border:1px solid rgba(255,255,255,0.08);">
+            <button type="button" class="ls-tab-pill active" data-ls-tab="telemetry">Live XDP Telemetry</button>
+            <button type="button" class="ls-tab-pill" data-ls-tab="automation">Deployment Automation</button>
+            <button type="button" class="ls-tab-pill" data-ls-tab="inventory">Eggs &amp; Proxies ({{ $servers->count() }})</button>
         </div>
     </div>
 @endsection
 
 @section('content')
 <style>
+    .ls-tab-pill {
+        background: transparent; color: #94a3b8; border: 1px solid transparent;
+        border-radius: 9px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+        cursor: pointer; transition: all 0.15s ease;
+    }
+    .ls-tab-pill:hover { color: #f8fafc; background: rgba(255,255,255,0.05); }
+    .ls-tab-pill.active {
+        background: rgba(139, 92, 246, 0.24); border-color: rgba(139, 92, 246, 0.45); color: #f5f3ff;
+    }
     .ls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .ls-card {
         background: rgba(18, 17, 28, 0.88);
