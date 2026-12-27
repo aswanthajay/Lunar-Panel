@@ -20,7 +20,7 @@
     "file_denylist": [],
     "startup": "java -Xms256M -XX:MaxRAMPercentage=85.0 -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -jar {{SERVER_JARFILE}} nogui",
     "config": {
-        "files": "{\r\n    \"server.properties\": {\r\n        \"parser\": \"properties\",\r\n        \"find\": {\r\n            \"server-ip\": \"0.0.0.0\",\r\n            \"server-port\": \"{{server.build.default.port}}\",\r\n            \"online-mode\": \"false\"\r\n        }\r\n    }\r\n}",
+        "files": "{\r\n    \"server.properties\": {\r\n        \"parser\": \"properties\",\r\n        \"find\": {\r\n            \"server-ip\": \"0.0.0.0\",\r\n            \"server-port\": \"{{server.build.default.port}}\",\r\n            \"online-mode\": \"false\",\r\n            \"view-distance\": \"2\",\r\n            \"simulation-distance\": \"2\",\r\n            \"spawn-monsters\": \"false\",\r\n            \"spawn-animals\": \"false\",\r\n            \"spawn-npcs\": \"false\"\r\n        }\r\n    }\r\n}",
         "startup": "{\r\n    \"done\": \")! For help, type \"\r\n}",
         "logs": "{}",
         "stop": "stop"

@@ -1,0 +1,66 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL PANEL / LUNAR-PANEL (PTDL_v2)",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-27T15:45:00+00:00",
+    "name": "Lunar Shield Limbo (NanoLimbo)",
+    "author": "lunarshield@lunarcloud.in",
+    "description": "Ultra-lightweight NanoLimbo auth holding server (~64MB RAM, zero world ticks, 5000+ player capacity). Ideal for proxy-side auth plugins like JPremium, LimboAuth, or nLogin Velocity on SG Edge.",
+    "features": [
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms64M -XX:MaxRAMPercentage=85.0 -XX:+UseG1GC -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\r\n    \"settings.yml\": {\r\n        \"parser\": \"yaml\",\r\n        \"find\": {\r\n            \"bind.ip\": \"0.0.0.0\",\r\n            \"bind.port\": \"{{server.build.default.port}}\",\r\n            \"info-forwarding.type\": \"{{server.build.env.FORWARDING_TYPE}}\",\r\n            \"info-forwarding.secret\": \"{{server.build.env.VELOCITY_SECRET}}\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \"Server started on\"\r\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\nset -e\ncd /mnt/server\n\necho \"[Lunar Shield Limbo] Fetching latest Nan1t/NanoLimbo release...\"\nDOWNLOAD_URL=$(curl -sSL \"https://api.github.com/repos/Nan1t/NanoLimbo/releases/latest\" | jq -r '.assets[] | select(.name | test(\"\\\\.jar$\")) | .browser_download_url' | head -n 1)\nif [ -z \"$DOWNLOAD_URL\" ] || [ \"$DOWNLOAD_URL\" = \"null\" ]; then\n  echo \"ERROR: Could not resolve NanoLimbo release JAR from GitHub.\"\n  exit 1\nfi\ncurl -sSL -o /mnt/server/${SERVER_JARFILE} \"${DOWNLOAD_URL}\"\n\nif [ ! -f /mnt/server/settings.yml ]; then\n  cat > /mnt/server/settings.yml <<'EOF'\nbind:\n  ip: \"0.0.0.0\"\n  port: 25565\nmaxPlayers: 2000\nping:\n  description: \"&bLunar Shield Auth Limbo\"\n  version: \"1.21.4\"\ndimension: \"THE_END\"\ninfo-forwarding:\n  type: \"MODERN\"\n  secret: \"\"\nreadTimeout: 30000\ndebugLevel: 2\nEOF\nfi\n\necho \"[Lunar Shield Limbo] Installation complete.\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Name of the NanoLimbo JAR file.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "NanoLimbo.jar",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Info Forwarding Type",
+            "description": "Velocity forwarding mode: MODERN (recommended for Velocity 3.4), BUNGEE_GUARD, LEGACY, or NONE.",
+            "env_variable": "FORWARDING_TYPE",
+            "default_value": "MODERN",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|in:MODERN,BUNGEE_GUARD,LEGACY,NONE",
+            "field_type": "text"
+        },
+        {
+            "name": "Velocity Forwarding Secret",
+            "description": "Exact contents of forwarding.secret from your SG Velocity proxy (required when FORWARDING_TYPE=MODERN).",
+            "env_variable": "VELOCITY_SECRET",
+            "default_value": "",
+            "user_viewable": false,
+            "user_editable": true,
+            "rules": "nullable|string|max:256",
+            "field_type": "text"
+        }
+    ]
+}
