@@ -665,6 +665,7 @@ export default ({ servers, onPageSelect }: Props) => {
     const pagination = servers?.pagination;
     const [selectedServer, setSelectedServer] = useState<Server | null>(null);
     const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+    const [isLunarShieldOpen, setIsLunarShieldOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
     const [adminDisplayMode, setAdminDisplayMode] = useState<'map' | 'instances' | 'explorer'>('map');
@@ -853,6 +854,34 @@ export default ({ servers, onPageSelect }: Props) => {
                 (s.node && s.node.toLowerCase().includes(q))
         );
     }, [serverList, searchQuery]);
+
+    const isLunarShieldServer = useCallback((s: Server) => {
+        return s.nestName === 'Lunar Shield' || (s.eggName?.startsWith('Lunar Shield') ?? false);
+    }, []);
+
+    const getLunarShieldRoleOrder = (s: Server) => {
+        const label = `${s.eggName || ''} ${s.name}`.toLowerCase();
+        if (label.includes('sg edge')) return 1;
+        if (label.includes('limbo') || label.includes('auth lobby')) return 2;
+        if (label.includes('mumbai')) return 3;
+        return 4;
+    };
+
+    const regularServers = useMemo(
+        () => filteredServers.filter((s) => !isLunarShieldServer(s)),
+        [filteredServers, isLunarShieldServer]
+    );
+
+    const lunarShieldServers = useMemo(
+        () =>
+            filteredServers
+                .filter((s) => isLunarShieldServer(s))
+                .sort((a, b) => getLunarShieldRoleOrder(a) - getLunarShieldRoleOrder(b)),
+        [filteredServers, isLunarShieldServer]
+    );
+
+    const showGroupedLunarShield = lunarShieldServers.length > 1;
+    const displayedServers = showGroupedLunarShield ? regularServers : filteredServers;
 
     // CPU core calculations & overcommit factor
     const allocatedCores = telemetry.totalCpu / 100;
@@ -1234,54 +1263,218 @@ export default ({ servers, onPageSelect }: Props) => {
                                     No instances or bots deployed or matching search.
                                 </div>
                             ) : viewMode === 'grid' ? (
-                                <div className='gta-server-grid grid grid-cols-1 md:grid-cols-2 gap-4'>
-                                    {filteredServers.map((server) => (
-                                        <LunarServerCard
-                                            key={server.id}
-                                            server={server}
-                                            currentStatus={serverStatuses[server.uuid]}
-                                            onOpenDetails={(s) => {
-                                                setSelectedServer(s);
-                                                setIsDetailsModalOpen(true);
-                                            }}
-                                            onStatusUpdate={handleStatusUpdate}
-                                        />
-                                    ))}
-                                </div>
+                                <>
+                                    <div className='gta-server-grid grid grid-cols-1 md:grid-cols-2 gap-4'>
+                                        {showGroupedLunarShield && (
+                                            <div
+                                                onClick={() => setIsLunarShieldOpen((prev) => !prev)}
+                                                className='gta-server-card relative rounded-2xl border border-violet-500/30 bg-[#0A0A0F] hover:border-violet-400/60 p-5 cursor-pointer transition-all flex flex-col justify-between gap-4'
+                                            >
+                                                <div className='flex items-start justify-between gap-3'>
+                                                    <div className='min-w-0'>
+                                                        <div className='flex items-center gap-2 mb-1.5 flex-wrap'>
+                                                            <span className='inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30'>
+                                                                LUNAR SHIELD PROXY
+                                                            </span>
+                                                            <span className='text-[11px] font-mono text-[#94a3b8]'>
+                                                                {lunarShieldServers.length} Linked Servers
+                                                            </span>
+                                                        </div>
+                                                        <h3 className='text-base font-semibold text-white truncate m-0'>
+                                                            Lunar Shield Proxy Mesh
+                                                        </h3>
+                                                        <p className='text-xs font-mono text-[#71717a] mt-1 mb-0 truncate'>
+                                                            {lunarShieldServers.map((s) => s.node).filter((v, i, a) => a.indexOf(v) === i).join(' \u2192 ')}
+                                                        </p>
+                                                    </div>
+                                                    <button
+                                                        type='button'
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setIsLunarShieldOpen((prev) => !prev);
+                                                        }}
+                                                        className='shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/40 transition-colors'
+                                                    >
+                                                        {isLunarShieldOpen ? 'Hide Mesh' : `Open (${lunarShieldServers.length})`}
+                                                    </button>
+                                                </div>
+
+                                                <div className='flex items-center justify-between pt-3 border-t border-white/5 text-xs font-mono text-[#a1a1aa]'>
+                                                    <span>
+                                                        Online:{' '}
+                                                        <strong className='text-emerald-400'>
+                                                            {lunarShieldServers.filter((s) => serverStatuses[s.uuid] === 'running').length}
+                                                        </strong>
+                                                        /{lunarShieldServers.length}
+                                                    </span>
+                                                    <span>
+                                                        Total RAM:{' '}
+                                                        <strong className='text-white'>
+                                                            {Math.round(
+                                                                lunarShieldServers.reduce((acc, s) => acc + (s.limits?.memory || 0), 0) / 1024 * 10
+                                                            ) / 10}{' '}
+                                                            GiB
+                                                        </strong>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {displayedServers.map((server) => (
+                                            <LunarServerCard
+                                                key={server.id}
+                                                server={server}
+                                                currentStatus={serverStatuses[server.uuid]}
+                                                onOpenDetails={(s) => {
+                                                    setSelectedServer(s);
+                                                    setIsDetailsModalOpen(true);
+                                                }}
+                                                onStatusUpdate={handleStatusUpdate}
+                                            />
+                                        ))}
+                                    </div>
+
+                                    {showGroupedLunarShield && isLunarShieldOpen && (
+                                        <div className='mt-5 rounded-2xl border border-violet-500/25 bg-[#07070b] p-4 sm:p-5'>
+                                            <div className='flex items-center justify-between gap-3 mb-4'>
+                                                <div>
+                                                    <div className='text-xs font-mono uppercase tracking-wider text-violet-300 font-semibold'>
+                                                        Lunar Shield Proxy — Secondary Section
+                                                    </div>
+                                                    <div className='text-xs text-[#71717a] mt-0.5'>
+                                                        Select any individual proxy or auth server below to open its console &amp; files.
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type='button'
+                                                    onClick={() => setIsLunarShieldOpen(false)}
+                                                    className='px-3 py-1 rounded-lg text-xs font-mono text-[#a1a1aa] hover:text-white bg-white/5 border border-white/10'
+                                                >
+                                                    Close
+                                                </button>
+                                            </div>
+                                            <div className='gta-server-grid grid grid-cols-1 md:grid-cols-3 gap-4'>
+                                                {lunarShieldServers.map((server) => (
+                                                    <LunarServerCard
+                                                        key={server.id}
+                                                        server={server}
+                                                        currentStatus={serverStatuses[server.uuid]}
+                                                        onOpenDetails={(s) => {
+                                                            setSelectedServer(s);
+                                                            setIsDetailsModalOpen(true);
+                                                        }}
+                                                        onStatusUpdate={handleStatusUpdate}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </>
                             ) : (
-                                <div className='gta-fleet-table-wrap w-full overflow-x-auto rounded-xl border border-[#1F1F1F] bg-[#050505] shadow-lg'>
-                                    <table className='w-full min-w-[760px] text-left border-collapse text-xs font-mono'>
-                                        <thead>
-                                            <tr className='border-b border-[#1F1F1F] bg-[#080808] text-[10px] text-[#6B7280] uppercase tracking-wider font-semibold'>
-                                                <th className='py-2.5 px-3.5 whitespace-nowrap w-[95px]'>Status</th>
-                                                <th className='py-2.5 px-3.5 min-w-[160px]'>Instance &amp; Node</th>
-                                                <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[130px]'>
-                                                    Endpoint
-                                                </th>
-                                                <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[185px]'>
-                                                    Compute &amp; Limits
-                                                </th>
-                                                <th className='gta-table-sticky py-2.5 px-3.5 whitespace-nowrap text-right sticky right-0 bg-[#080808] z-10 min-w-[170px] shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.5)]'>
-                                                    Actions
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className='divide-y divide-[#141414]'>
-                                            {filteredServers.map((server) => (
-                                                <LunarServerTableRow
-                                                    key={server.id}
-                                                    server={server}
-                                                    currentStatus={serverStatuses[server.uuid]}
-                                                    onOpenDetails={(s) => {
-                                                        setSelectedServer(s);
-                                                        setIsDetailsModalOpen(true);
-                                                    }}
-                                                    onStatusUpdate={handleStatusUpdate}
-                                                />
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <>
+                                    <div className='gta-fleet-table-wrap w-full overflow-x-auto rounded-xl border border-[#1F1F1F] bg-[#050505] shadow-lg'>
+                                        <table className='w-full min-w-[760px] text-left border-collapse text-xs font-mono'>
+                                            <thead>
+                                                <tr className='border-b border-[#1F1F1F] bg-[#080808] text-[10px] text-[#6B7280] uppercase tracking-wider font-semibold'>
+                                                    <th className='py-2.5 px-3.5 whitespace-nowrap w-[95px]'>Status</th>
+                                                    <th className='py-2.5 px-3.5 min-w-[160px]'>Instance &amp; Node</th>
+                                                    <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[130px]'>
+                                                        Endpoint
+                                                    </th>
+                                                    <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[185px]'>
+                                                        Compute &amp; Limits
+                                                    </th>
+                                                    <th className='gta-table-sticky py-2.5 px-3.5 whitespace-nowrap text-right sticky right-0 bg-[#080808] z-10 min-w-[170px] shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.5)]'>
+                                                        Actions
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className='divide-y divide-[#141414]'>
+                                                {showGroupedLunarShield && (
+                                                    <tr
+                                                        onClick={() => setIsLunarShieldOpen((prev) => !prev)}
+                                                        className='hover:bg-violet-500/5 cursor-pointer transition-colors'
+                                                    >
+                                                        <td className='py-3 px-3.5'>
+                                                            <span className='px-2 py-0.5 rounded-full text-[10px] bg-violet-500/15 text-violet-300 border border-violet-500/30'>
+                                                                MESH
+                                                            </span>
+                                                        </td>
+                                                        <td className='py-3 px-3.5'>
+                                                            <div className='text-white font-semibold'>Lunar Shield Proxy Mesh</div>
+                                                            <div className='text-[11px] text-[#71717a]'>
+                                                                {lunarShieldServers.length} Linked Servers
+                                                            </div>
+                                                        </td>
+                                                        <td className='py-3 px-3.5 text-[#a1a1aa]'>
+                                                            {lunarShieldServers.map((s) => s.node).filter((v, i, a) => a.indexOf(v) === i).join(' \u2192 ')}
+                                                        </td>
+                                                        <td className='py-3 px-3.5 text-[#a1a1aa]'>
+                                                            {lunarShieldServers.filter((s) => serverStatuses[s.uuid] === 'running').length}/{lunarShieldServers.length} Online
+                                                        </td>
+                                                        <td className='py-3 px-3.5 text-right'>
+                                                            <button
+                                                                type='button'
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setIsLunarShieldOpen((prev) => !prev);
+                                                                }}
+                                                                className='px-2.5 py-1 rounded-md text-xs bg-violet-500/20 text-violet-200 border border-violet-500/40'
+                                                            >
+                                                                {isLunarShieldOpen ? 'Hide Mesh' : `Open (${lunarShieldServers.length})`}
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                                {displayedServers.map((server) => (
+                                                    <LunarServerTableRow
+                                                        key={server.id}
+                                                        server={server}
+                                                        currentStatus={serverStatuses[server.uuid]}
+                                                        onOpenDetails={(s) => {
+                                                            setSelectedServer(s);
+                                                            setIsDetailsModalOpen(true);
+                                                        }}
+                                                        onStatusUpdate={handleStatusUpdate}
+                                                    />
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    {showGroupedLunarShield && isLunarShieldOpen && (
+                                        <div className='mt-5 rounded-2xl border border-violet-500/25 bg-[#07070b] p-4 sm:p-5'>
+                                            <div className='flex items-center justify-between gap-3 mb-4'>
+                                                <div>
+                                                    <div className='text-xs font-mono uppercase tracking-wider text-violet-300 font-semibold'>
+                                                        Lunar Shield Proxy — Secondary Section
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type='button'
+                                                    onClick={() => setIsLunarShieldOpen(false)}
+                                                    className='px-3 py-1 rounded-lg text-xs font-mono text-[#a1a1aa] hover:text-white bg-white/5 border border-white/10'
+                                                >
+                                                    Close
+                                                </button>
+                                            </div>
+                                            <div className='gta-server-grid grid grid-cols-1 md:grid-cols-3 gap-4'>
+                                                {lunarShieldServers.map((server) => (
+                                                    <LunarServerCard
+                                                        key={server.id}
+                                                        server={server}
+                                                        currentStatus={serverStatuses[server.uuid]}
+                                                        onOpenDetails={(s) => {
+                                                            setSelectedServer(s);
+                                                            setIsDetailsModalOpen(true);
+                                                        }}
+                                                        onStatusUpdate={handleStatusUpdate}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </>
                             )}
 
                             {/* Pagination Footer - Unboxed with hairline top divider */}

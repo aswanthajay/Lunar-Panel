@@ -26,6 +26,8 @@ export interface Server {
     };
     invocation: string;
     dockerImage: string;
+    eggName?: string | null;
+    nestName?: string | null;
     description: string;
     limits: {
         memory: number;
@@ -68,6 +70,8 @@ export const rawDataToServerObject = ({ attributes: data }: FractalResponseData)
     status: data.status,
     invocation: data.invocation,
     dockerImage: data.docker_image,
+    eggName: data.egg_name || null,
+    nestName: data.nest_name || null,
     sftpDetails: {
         ip: data.sftp_details.ip,
         port: data.sftp_details.port,
