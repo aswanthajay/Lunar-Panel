@@ -1,0 +1,67 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL PANEL / LUNAR-PANEL (PTDL_v2)",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-27T14:15:00+00:00",
+    "name": "Lunar Shield Auth Lobby (Paper + AuthBridge)",
+    "author": "lunarshield@lunarcloud.in",
+    "description": "Singapore Paper auth-lobby server pre-configured with Lunar Shield AuthBridge so AuthMeReloaded login/register success notifies SG Velocity over lunarshield:auth before Mumbai XDP ever whitelists the player's IP.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms256M -XX:MaxRAMPercentage=85.0 -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -jar {{SERVER_JARFILE}} nogui",
+    "config": {
+        "files": "{\r\n    \"server.properties\": {\r\n        \"parser\": \"properties\",\r\n        \"find\": {\r\n            \"server-ip\": \"0.0.0.0\",\r\n            \"server-port\": \"{{server.build.default.port}}\",\r\n            \"online-mode\": \"false\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \")! For help, type \"\r\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\nset -e\ncd /mnt/server\nmkdir -p plugins\n\nVERSION=\"${MINECRAFT_VERSION:-1.21.4}\"\necho \"[Lunar Shield Auth Lobby] Fetching latest Paper ${VERSION} build...\"\nBUILD_NUM=$(curl -sSL \"https://api.papermc.io/v2/projects/paper/versions/${VERSION}/builds\" | jq -r '.builds[-1].build')\nif [ -z \"$BUILD_NUM\" ] || [ \"$BUILD_NUM\" = \"null\" ]; then\n  echo \"ERROR: Could not resolve Paper build for version ${VERSION}\"\n  exit 1\nfi\nJAR_NAME=\"paper-${VERSION}-${BUILD_NUM}.jar\"\ncurl -sSL -o /mnt/server/${SERVER_JARFILE} \"https://api.papermc.io/v2/projects/paper/versions/${VERSION}/builds/${BUILD_NUM}/downloads/${JAR_NAME}\"\n\necho \"eula=true\" > /mnt/server/eula.txt\n\nif [ -n \"${AUTH_BRIDGE_JAR_URL}\" ]; then\n  echo \"[Lunar Shield Auth Lobby] Downloading lunar-shield-auth-bridge plugin...\"\n  curl -sSL -o /mnt/server/plugins/lunar-shield-auth-bridge.jar \"${AUTH_BRIDGE_JAR_URL}\"\nelse\n  echo \"[Lunar Shield Auth Lobby] AUTH_BRIDGE_JAR_URL is empty. Upload lunar-shield-auth-bridge-0.1.0.jar and AuthMeReloaded into /plugins/ manually.\"\nfi\n\necho \"[Lunar Shield Auth Lobby] Installation complete.\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Name of the Paper server JAR file.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Minecraft Version",
+            "description": "Paper version to install (1.20.5+ recommended; 1.21.4 default).",
+            "env_variable": "MINECRAFT_VERSION",
+            "default_value": "1.21.4",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:16",
+            "field_type": "text"
+        },
+        {
+            "name": "AuthBridge Plugin URL",
+            "description": "Direct download URL for lunar-shield-auth-bridge-0.1.0.jar (auto-hosted on terminal.lunarcloud.in).",
+            "env_variable": "AUTH_BRIDGE_JAR_URL",
+            "default_value": "https://terminal.lunarcloud.in/lunar-shield/lunar-shield-auth-bridge-0.1.0.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|url",
+            "field_type": "text"
+        }
+    ]
+}

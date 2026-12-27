@@ -1,0 +1,157 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL PANEL / LUNAR-PANEL (PTDL_v2)",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-27T14:15:00+00:00",
+    "name": "Lunar Shield SG Edge (Velocity 3.4)",
+    "author": "lunarshield@lunarcloud.in",
+    "description": "Singapore DDoS-protected Velocity 3.4 edge proxy for Lunar Shield. Authenticates players in an offline-mode auth lobby (JPremium / AuthMe) and whitelists their IP on the Mumbai XDP agent over WireGuard ONLY after login succeeds, then transfers MC 1.20.5+ clients via signed cookie + Transfer packet.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25"
+    },
+    "file_denylist": [],
+    "startup": "mkdir -p plugins/lunarshield-sg && printf 'in-control-url=%s\\nin-transfer-host=%s\\nin-transfer-port=%s\\nshared-secret=%s\\njoin-ttl-seconds=%s\\ntrigger-mode=%s\\nauth-lobby-servers=%s\\ntransfer-target-servers=%s\\nhttp-timeout-ms=3000\\nblock-when-under-attack=false\\nblock-server-commands-before-login=%s\\n' \"${IN_CONTROL_URL}\" \"${IN_TRANSFER_HOST}\" \"${IN_TRANSFER_PORT}\" \"${SHARED_SECRET}\" \"${JOIN_TTL_SECONDS}\" \"${TRIGGER_MODE}\" \"${AUTH_LOBBY_SERVERS}\" \"${TRANSFER_TARGET_SERVERS}\" \"${BLOCK_CMDS_BEFORE_LOGIN}\" > plugins/lunarshield-sg/config.properties && java -Xms128M -XX:MaxRAMPercentage=90.0 -XX:+UseG1GC -XX:G1HeapRegionSize=4M -XX:+UnlockExperimentalVMOptions -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\r\n    \"velocity.toml\": {\r\n        \"parser\": \"file\",\r\n        \"find\": {\r\n            \"bind =\": \"bind = \\\"0.0.0.0:{{server.build.default.port}}\\\"\",\r\n            \"online-mode =\": \"online-mode = false\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \"Done (\"\r\n}",
+        "logs": "{}",
+        "stop": "end"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\nset -e\ncd /mnt/server\nmkdir -p plugins/lunarshield-sg\n\necho \"[Lunar Shield SG] Fetching latest Velocity ${VELOCITY_VERSION} build...\"\nPROJECT=\"velocity\"\nVERSION=\"${VELOCITY_VERSION:-3.4.0-SNAPSHOT}\"\nBUILD_NUM=$(curl -sSL \"https://api.papermc.io/v2/projects/${PROJECT}/versions/${VERSION}/builds\" | jq -r '.builds[-1].build')\nif [ -z \"$BUILD_NUM\" ] || [ \"$BUILD_NUM\" = \"null\" ]; then\n  echo \"ERROR: Could not resolve Velocity build for version ${VERSION}\"\n  exit 1\nfi\nJAR_NAME=\"${PROJECT}-${VERSION}-${BUILD_NUM}.jar\"\nDOWNLOAD_URL=\"https://api.papermc.io/v2/projects/${PROJECT}/versions/${VERSION}/builds/${BUILD_NUM}/downloads/${JAR_NAME}\"\necho \"Downloading ${DOWNLOAD_URL}\"\ncurl -sSL -o /mnt/server/${SERVER_JARFILE} \"${DOWNLOAD_URL}\"\n\nif [ ! -f /mnt/server/velocity.toml ]; then\n  cat > /mnt/server/velocity.toml <<EOF\nconfig-version = \"2.7\"\nbind = \"0.0.0.0:${SERVER_PORT}\"\nmotd = \"&#6366f1Lunar Shield SG Edge\"\nshow-max-players = 500\nonline-mode = false\nplayer-info-forwarding-mode = \"modern\"\n\n[servers]\nauth = \"127.0.0.1:25566\"\ntry = [\"auth\"]\n\n[forced-hosts]\n\n[advanced]\ncompression-threshold = 256\nlogin-ratelimit = 3000\nEOF\nfi\n\nif [ -n \"${LUNAR_SG_JAR_URL}\" ]; then\n  echo \"[Lunar Shield SG] Downloading lunar-shield-sg plugin...\"\n  curl -sSL -o /mnt/server/plugins/lunar-shield-sg.jar \"${LUNAR_SG_JAR_URL}\"\nelse\n  echo \"[Lunar Shield SG] LUNAR_SG_JAR_URL is empty. Upload lunar-shield-sg-0.1.0.jar into /plugins/ manually.\"\nfi\n\necho \"[Lunar Shield SG] Installation complete.\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Name of the Velocity JAR file to run.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "velocity.jar",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Velocity Version",
+            "description": "Velocity version on PaperMC API (requires 3.4.0-SNAPSHOT for Cookie/Transfer support).",
+            "env_variable": "VELOCITY_VERSION",
+            "default_value": "3.4.0-SNAPSHOT",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        },
+        {
+            "name": "Lunar Shield SG Plugin URL",
+            "description": "Direct download URL for lunar-shield-sg-0.1.0.jar (auto-hosted on terminal.lunarcloud.in).",
+            "env_variable": "LUNAR_SG_JAR_URL",
+            "default_value": "https://terminal.lunarcloud.in/lunar-shield/lunar-shield-sg-0.1.0.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|url",
+            "field_type": "text"
+        },
+        {
+            "name": "Mumbai Agent Control URL (WireGuard)",
+            "description": "Internal WireGuard URL of lunar-shield-agent on Mumbai (e.g. http://10.88.0.2:9443).",
+            "env_variable": "IN_CONTROL_URL",
+            "default_value": "http://10.88.0.2:9443",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|url",
+            "field_type": "text"
+        },
+        {
+            "name": "Mumbai Transfer Host",
+            "description": "Public domain or IP players are transferred to on Mumbai after login (e.g. in.example.com).",
+            "env_variable": "IN_TRANSFER_HOST",
+            "default_value": "in.example.com",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Mumbai Transfer Port",
+            "description": "Public Minecraft port protected by XDP on Mumbai.",
+            "env_variable": "IN_TRANSFER_PORT",
+            "default_value": "25565",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Shared HMAC Secret",
+            "description": "Exact same 32+ character secret used in Mumbai agent.json and lunar-shield-in config (openssl rand -hex 32).",
+            "env_variable": "SHARED_SECRET",
+            "default_value": "CHANGE_ME_TO_32_PLUS_RANDOM_CHARACTERS_SECRET",
+            "user_viewable": false,
+            "user_editable": true,
+            "rules": "required|string|min:32|max:256",
+            "field_type": "text"
+        },
+        {
+            "name": "Join Allowlist TTL (seconds)",
+            "description": "Seconds an authenticated IP remains whitelisted on Mumbai to complete the transfer handshake.",
+            "env_variable": "JOIN_TTL_SECONDS",
+            "default_value": "45",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:10,300",
+            "field_type": "text"
+        },
+        {
+            "name": "Auth Trigger Mode",
+            "description": "Use PLUGIN_MESSAGE (strictest, requires AuthMe auth-bridge or JPremium hook), SERVER_SWITCH, or BOTH.",
+            "env_variable": "TRIGGER_MODE",
+            "default_value": "PLUGIN_MESSAGE",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|in:PLUGIN_MESSAGE,SERVER_SWITCH,BOTH",
+            "field_type": "text"
+        },
+        {
+            "name": "Auth Lobby Server Names",
+            "description": "Comma-separated Velocity server names running the auth lobby (e.g. auth,limbo).",
+            "env_variable": "AUTH_LOBBY_SERVERS",
+            "default_value": "auth,limbo",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Transfer Target Server Names",
+            "description": "Comma-separated target servers that trigger Mumbai transfer (* = any non-auth server).",
+            "env_variable": "TRANSFER_TARGET_SERVERS",
+            "default_value": "*",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Block /server Before Login",
+            "description": "Prevents unauthenticated players from running /server or /send before login succeeds.",
+            "env_variable": "BLOCK_CMDS_BEFORE_LOGIN",
+            "default_value": "true",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|in:true,false",
+            "field_type": "text"
+        }
+    ]
+}

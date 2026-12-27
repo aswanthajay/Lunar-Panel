@@ -246,6 +246,17 @@
                             </a>
                         </li>
                         @endif
+                        @if(Auth::user()->root_admin || Auth::user()->hasAdminPermission('nodes.*'))
+                        <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.lunar-shield') ? 'active' : '' }}">
+                            <a href="{{ route('admin.lunar-shield') }}">
+                                <svg class="v-nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    <path d="M9 12l2 2 4-4"></path>
+                                </svg>
+                                <span>Lunar Shield XDP</span>
+                            </a>
+                        </li>
+                        @endif
                         @if(Auth::user()->root_admin || Auth::user()->hasAdminPermission('locations.*'))
                         <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.locations') ? 'active' : '' }}">
                             <a href="{{ route('admin.locations') }}">

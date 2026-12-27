@@ -1,0 +1,137 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL PANEL / LUNAR-PANEL (PTDL_v2)",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-27T14:15:00+00:00",
+    "name": "Lunar Shield Mumbai Proxy (Velocity 3.4)",
+    "author": "lunarshield@lunarcloud.in",
+    "description": "Mumbai (India) Velocity 3.4 verification proxy sitting behind Lunar Shield XDP. Verifies the HMAC-SHA256 transfer cookie from Singapore (blocks CGNAT/offline-mode username spoofing) and sends keepalive/quit updates to lunar-shield-agent. Note: In Docker bridge mode, set LOCAL_AGENT_URL to the pterodactyl0 gateway IP (e.g. http://172.18.0.1:9444) instead of 127.0.0.1.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25"
+    },
+    "file_denylist": [],
+    "startup": "mkdir -p plugins/lunarshield-in && printf 'local-agent-url=%s\\nshared-secret=%s\\nrequire-ip-match=%s\\nsession-ttl-seconds=%s\\nkeepalive-interval-seconds=%s\\ncookie-timeout-ms=%s\\nsg-proxy-domain=%s\\nreject-message=Please connect through our protected proxy: {proxy}\\n' \"${LOCAL_AGENT_URL}\" \"${SHARED_SECRET}\" \"${REQUIRE_IP_MATCH}\" \"${SESSION_TTL_SECONDS}\" \"${KEEPALIVE_INTERVAL_SECONDS}\" \"${COOKIE_TIMEOUT_MS}\" \"${SG_PROXY_DOMAIN}\" > plugins/lunarshield-in/config.properties && java -Xms128M -XX:MaxRAMPercentage=90.0 -XX:+UseG1GC -XX:G1HeapRegionSize=4M -XX:+UnlockExperimentalVMOptions -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\r\n    \"velocity.toml\": {\r\n        \"parser\": \"file\",\r\n        \"find\": {\r\n            \"bind =\": \"bind = \\\"0.0.0.0:{{server.build.default.port}}\\\"\",\r\n            \"online-mode =\": \"online-mode = false\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \"Done (\"\r\n}",
+        "logs": "{}",
+        "stop": "end"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\nset -e\ncd /mnt/server\nmkdir -p plugins/lunarshield-in\n\necho \"[Lunar Shield Mumbai] Fetching latest Velocity ${VELOCITY_VERSION} build...\"\nPROJECT=\"velocity\"\nVERSION=\"${VELOCITY_VERSION:-3.4.0-SNAPSHOT}\"\nBUILD_NUM=$(curl -sSL \"https://api.papermc.io/v2/projects/${PROJECT}/versions/${VERSION}/builds\" | jq -r '.builds[-1].build')\nif [ -z \"$BUILD_NUM\" ] || [ \"$BUILD_NUM\" = \"null\" ]; then\n  echo \"ERROR: Could not resolve Velocity build for version ${VERSION}\"\n  exit 1\nfi\nJAR_NAME=\"${PROJECT}-${VERSION}-${BUILD_NUM}.jar\"\nDOWNLOAD_URL=\"https://api.papermc.io/v2/projects/${PROJECT}/versions/${VERSION}/builds/${BUILD_NUM}/downloads/${JAR_NAME}\"\necho \"Downloading ${DOWNLOAD_URL}\"\ncurl -sSL -o /mnt/server/${SERVER_JARFILE} \"${DOWNLOAD_URL}\"\n\nif [ ! -f /mnt/server/velocity.toml ]; then\n  cat > /mnt/server/velocity.toml <<EOF\nconfig-version = \"2.7\"\nbind = \"0.0.0.0:${SERVER_PORT}\"\nmotd = \"&#6366f1Lunar Shield Mumbai Node\"\nshow-max-players = 500\nonline-mode = false\nplayer-info-forwarding-mode = \"modern\"\n\n[servers]\nlobby = \"127.0.0.1:25566\"\ntry = [\"lobby\"]\n\n[forced-hosts]\n\n[advanced]\ncompression-threshold = 256\nlogin-ratelimit = 3000\nEOF\nfi\n\nif [ -n \"${LUNAR_IN_JAR_URL}\" ]; then\n  echo \"[Lunar Shield Mumbai] Downloading lunar-shield-in plugin...\"\n  curl -sSL -o /mnt/server/plugins/lunar-shield-in.jar \"${LUNAR_IN_JAR_URL}\"\nelse\n  echo \"[Lunar Shield Mumbai] LUNAR_IN_JAR_URL is empty. Upload lunar-shield-in-0.1.0.jar into /plugins/ manually.\"\nfi\n\necho \"[Lunar Shield Mumbai] Installation complete.\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Name of the Velocity JAR file to run.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "velocity.jar",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Velocity Version",
+            "description": "Velocity version on PaperMC API (requires 3.4.0-SNAPSHOT for Cookie/Transfer support).",
+            "env_variable": "VELOCITY_VERSION",
+            "default_value": "3.4.0-SNAPSHOT",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        },
+        {
+            "name": "Lunar Shield IN Plugin URL",
+            "description": "Direct download URL for lunar-shield-in-0.1.0.jar (auto-hosted on terminal.lunarcloud.in).",
+            "env_variable": "LUNAR_IN_JAR_URL",
+            "default_value": "https://terminal.lunarcloud.in/lunar-shield/lunar-shield-in-0.1.0.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|url",
+            "field_type": "text"
+        },
+        {
+            "name": "Local XDP Agent URL",
+            "description": "URL of lunar-shield-agent on the Mumbai host. Use http://172.18.0.1:9444 (your pterodactyl0 bridge IP) for Docker bridge containers, or http://127.0.0.1:9444 if using host networking.",
+            "env_variable": "LOCAL_AGENT_URL",
+            "default_value": "http://172.18.0.1:9444",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|url",
+            "field_type": "text"
+        },
+        {
+            "name": "Shared HMAC Secret",
+            "description": "Exact same 32+ character secret used in Mumbai agent.json and lunar-shield-sg config.",
+            "env_variable": "SHARED_SECRET",
+            "default_value": "CHANGE_ME_TO_32_PLUS_RANDOM_CHARACTERS_SECRET",
+            "user_viewable": false,
+            "user_editable": true,
+            "rules": "required|string|min:32|max:256",
+            "field_type": "text"
+        },
+        {
+            "name": "Require Cookie IP Match",
+            "description": "Verify the arriving client IP matches the IP inside the SG-signed cookie (recommended: true).",
+            "env_variable": "REQUIRE_IP_MATCH",
+            "default_value": "true",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Active Session TTL (seconds)",
+            "description": "How long each keepalive extends the player's IP in the Mumbai XDP allowlist.",
+            "env_variable": "SESSION_TTL_SECONDS",
+            "default_value": "120",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:30,300",
+            "field_type": "text"
+        },
+        {
+            "name": "Keepalive Interval (seconds)",
+            "description": "How often Velocity refreshes online players' XDP leases.",
+            "env_variable": "KEEPALIVE_INTERVAL_SECONDS",
+            "default_value": "45",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:10,120",
+            "field_type": "text"
+        },
+        {
+            "name": "Cookie Verification Timeout (ms)",
+            "description": "Max milliseconds to wait for the MC client to return its SG-signed cookie.",
+            "env_variable": "COOKIE_TIMEOUT_MS",
+            "default_value": "4000",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1000,15000",
+            "field_type": "text"
+        },
+        {
+            "name": "Singapore Proxy Domain",
+            "description": "Public domain shown to players who try to connect directly to Mumbai without authenticating in Singapore.",
+            "env_variable": "SG_PROXY_DOMAIN",
+            "default_value": "play.example.com",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        }
+    ]
+}

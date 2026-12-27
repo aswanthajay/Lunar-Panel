@@ -392,3 +392,18 @@ Route::group(['prefix' => 'roles', 'middleware' => ['admin.permission:roles.mana
     Route::delete('/staff/{staff}', [Admin\RoleController::class, 'removeStaff'])->name('admin.roles.staff.remove');
     Route::post('/staff/{staff}/toggle', [Admin\RoleController::class, 'toggleStaffStatus'])->name('admin.roles.staff.toggle');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Lunar Shield XDP & Proxy Control Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /admin/lunar-shield
+|
+*/
+Route::group(['prefix' => 'lunar-shield', 'middleware' => ['admin.permission:nodes.view,nodes.manage']], function () {
+    Route::get('/', [Admin\LunarShieldController::class, 'index'])->name('admin.lunar-shield');
+    Route::get('/status', [Admin\LunarShieldController::class, 'status'])->name('admin.lunar-shield.status');
+    Route::post('/fail-open', [Admin\LunarShieldController::class, 'toggleFailOpen'])->name('admin.lunar-shield.fail-open');
+    Route::post('/deploy-bundle', [Admin\LunarShieldController::class, 'generateBundle'])->name('admin.lunar-shield.deploy-bundle');
+});

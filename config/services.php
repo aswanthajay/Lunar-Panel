@@ -40,4 +40,14 @@ return [
         'webhook_secret' => env('MARIONETTE_WEBHOOK_SECRET'),
         'chat_url' => env('MARIONETTE_CHAT_URL', 'http://78.46.74.56:4000/api/widget/chat'),
     ],
+
+    'lunar_shield' => [
+        'agent_url' => env('LUNAR_SHIELD_AGENT_URL', ''),
+        'agent_secret' => env('LUNAR_SHIELD_AGENT_SECRET', ''),
+        'mumbai_ip' => env('LUNAR_SHIELD_MUMBAI_IP', '148.113.5.98'),
+        'sg_ip' => env('LUNAR_SHIELD_SG_IP', '15.235.169.62'),
+        'wg_mumbai_ip' => env('LUNAR_SHIELD_WG_MUMBAI_IP', '10.88.0.2'),
+        'wg_sg_ip' => env('LUNAR_SHIELD_WG_SG_IP', '10.88.0.1'),
+        'game_port' => (int) env('LUNAR_SHIELD_GAME_PORT', 25565),
+    ],
 ];
