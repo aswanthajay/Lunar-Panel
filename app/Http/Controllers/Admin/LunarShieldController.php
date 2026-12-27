@@ -47,8 +47,7 @@ class LunarShieldController extends Controller
             'defaults' => [
                 'mumbai_ip' => config('services.lunar_shield.mumbai_ip'),
                 'sg_ip' => config('services.lunar_shield.sg_ip'),
-                'wg_mumbai_ip' => config('services.lunar_shield.wg_mumbai_ip'),
-                'wg_sg_ip' => config('services.lunar_shield.wg_sg_ip'),
+                'panel_ip' => config('services.lunar_shield.panel_ip'),
                 'game_port' => config('services.lunar_shield.game_port'),
             ],
         ]);
@@ -89,8 +88,7 @@ class LunarShieldController extends Controller
             'game_port' => ['required', 'integer', 'min:1', 'max:65535'],
             'mumbai_public_ip' => ['required', 'string', 'max:64'],
             'sg_public_ip' => ['required', 'string', 'max:64'],
-            'wg_mumbai_ip' => ['required', 'string', 'max:64'],
-            'wg_sg_ip' => ['required', 'string', 'max:64'],
+            'panel_ip' => ['required', 'string', 'max:64'],
             'pterodactyl_bridge_ip' => ['required', 'string', 'max:64'],
             'attach_mode' => ['required', 'in:auto,drv,skb'],
             'generate_secret' => ['sometimes', 'boolean'],

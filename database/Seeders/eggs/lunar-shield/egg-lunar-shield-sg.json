@@ -7,7 +7,7 @@
     "exported_at": "2026-12-27T14:15:00+00:00",
     "name": "Lunar Shield SG Edge (Velocity 3.4)",
     "author": "lunarshield@lunarcloud.in",
-    "description": "Singapore DDoS-protected Velocity 3.4 edge proxy for Lunar Shield. Authenticates players in an offline-mode auth lobby (JPremium / AuthMe) and whitelists their IP on the Mumbai XDP agent over WireGuard ONLY after login succeeds, then transfers MC 1.20.5+ clients via signed cookie + Transfer packet.",
+    "description": "Singapore DDoS-protected Velocity 3.4 edge proxy for Lunar Shield. Authenticates players in an offline-mode auth lobby (JPremium / AuthMe) and whitelists their IP on the Mumbai XDP agent via HMAC-SHA256 API ONLY after login succeeds, then transfers MC 1.20.5+ clients via signed cookie + Transfer packet.",
     "features": [
         "eula",
         "java_version",
@@ -64,10 +64,10 @@
             "field_type": "text"
         },
         {
-            "name": "Mumbai Agent Control URL (WireGuard)",
-            "description": "Internal WireGuard URL of lunar-shield-agent on Mumbai (e.g. http://10.88.0.2:9443).",
+            "name": "Mumbai Agent Control URL (HMAC API)",
+            "description": "Control API URL of lunar-shield-agent on Mumbai (e.g. http://148.113.5.98:9443), secured with HMAC-SHA256 and IP-restricted on port 9443.",
             "env_variable": "IN_CONTROL_URL",
-            "default_value": "http://10.88.0.2:9443",
+            "default_value": "http://148.113.5.98:9443",
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|url",

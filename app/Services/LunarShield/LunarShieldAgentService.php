@@ -47,7 +47,7 @@ class LunarShieldAgentService
     }
 
     /**
-     * Generate architecture-compliant deployment configs and install commands
+     * Generate architecture-compliant API-only deployment configs and install commands
      * for Mumbai (XDP + in-agent + Velocity IN) and Singapore (Velocity SG + Auth Lobby).
      */
     public function generateDeploymentBundle(array $params): array
@@ -56,8 +56,7 @@ class LunarShieldAgentService
         $gamePort = max(1, min(65535, (int) ($params['game_port'] ?? config('services.lunar_shield.game_port', 25565))));
         $mumbaiPublicIp = trim((string) ($params['mumbai_public_ip'] ?? config('services.lunar_shield.mumbai_ip', '148.113.5.98')));
         $sgPublicIp = trim((string) ($params['sg_public_ip'] ?? config('services.lunar_shield.sg_ip', '15.235.169.62')));
-        $wgMumbaiIp = trim((string) ($params['wg_mumbai_ip'] ?? config('services.lunar_shield.wg_mumbai_ip', '10.88.0.2')));
-        $wgSgIp = trim((string) ($params['wg_sg_ip'] ?? config('services.lunar_shield.wg_sg_ip', '10.88.0.1')));
+        $panelIp = trim((string) ($params['panel_ip'] ?? config('services.lunar_shield.panel_ip', '78.46.74.4')));
         $bridgeIp = trim((string) ($params['pterodactyl_bridge_ip'] ?? '172.18.0.1'));
         $attachMode = in_array(($params['attach_mode'] ?? 'auto'), ['auto', 'drv', 'skb'], true)
             ? $params['attach_mode']
@@ -77,7 +76,7 @@ class LunarShieldAgentService
             'max_syn_pps' => 40,
             'max_pkt_pps' => 2500,
             'global_syn_pps' => 2000,
-            'control_listen_addr' => "{$wgMumbaiIp}:9443",
+            'control_listen_addr' => '0.0.0.0:9443',
             'local_listen_addr' => "{$bridgeIp}:9444",
             'shared_secret' => $sharedSecret,
             'default_join_ttl_sec' => 45,
@@ -91,50 +90,21 @@ class LunarShieldAgentService
             "mkdir -p /opt/lunar-shield && tar -xzf /tmp/lunar-shield-mumbai-xdp.tar.gz -C /opt/lunar-shield",
             "cd /opt/lunar-shield && sudo bash deploy/install-in-vm.sh {$interface}",
             "",
-            "# Restrict Docker bridge local_listen_addr strictly to pterodactyl0 + WireGuard wg0",
+            "# Restrict local_listen_addr (9444) to pterodactyl0 and HMAC API (9443) strictly to SG + Panel",
             "sudo iptables -I INPUT -i pterodactyl0 -p tcp --dport 9444 -j ACCEPT",
             "sudo iptables -A INPUT ! -i pterodactyl0 -p tcp --dport 9444 -j DROP",
-            "sudo iptables -I INPUT -i wg0 -p tcp --dport 9443 -j ACCEPT",
-            "sudo iptables -A INPUT ! -i wg0 -p tcp --dport 9443 -j DROP",
+            "sudo iptables -I INPUT -s {$sgPublicIp} -p tcp --dport 9443 -j ACCEPT",
+            "sudo iptables -I INPUT -s {$panelIp} -p tcp --dport 9443 -j ACCEPT",
+            "sudo iptables -A INPUT -p tcp --dport 9443 -j DROP",
             "",
             "# Verify XDP driver mode + agent health",
             "journalctl -u lunar-shield-agent -n 30 --no-pager",
             "curl -s http://{$bridgeIp}:9444/v1/health | jq .",
         ]);
 
-        $wgMumbai = implode("\n", [
-            "# /etc/wireguard/wg0.conf on Mumbai ({$mumbaiPublicIp})",
-            "[Interface]",
-            "Address = {$wgMumbaiIp}/24",
-            "ListenPort = 51820",
-            "PrivateKey = <MUMBAI_WG_PRIVATE_KEY>",
-            "",
-            "[Peer]",
-            "# Singapore Edge ({$sgPublicIp})",
-            "PublicKey = <SG_WG_PUBLIC_KEY>",
-            "AllowedIPs = {$wgSgIp}/32",
-            "Endpoint = {$sgPublicIp}:51820",
-            "PersistentKeepalive = 25",
-        ]);
-
-        $wgSg = implode("\n", [
-            "# /etc/wireguard/wg0.conf on Singapore ({$sgPublicIp})",
-            "[Interface]",
-            "Address = {$wgSgIp}/24",
-            "ListenPort = 51820",
-            "PrivateKey = <SG_WG_PRIVATE_KEY>",
-            "",
-            "[Peer]",
-            "# Mumbai XDP Node ({$mumbaiPublicIp})",
-            "PublicKey = <MUMBAI_WG_PUBLIC_KEY>",
-            "AllowedIPs = {$wgMumbaiIp}/32",
-            "Endpoint = {$mumbaiPublicIp}:51820",
-            "PersistentKeepalive = 25",
-        ]);
-
         $eggSgEnv = implode("\n", [
             "# Egg 75: Lunar Shield SG Edge (Velocity 3.4) - Startup Variables",
-            "IN_CONTROL_URL=http://{$wgMumbaiIp}:9443",
+            "IN_CONTROL_URL=http://{$mumbaiPublicIp}:9443",
             "IN_TRANSFER_HOST={$mumbaiPublicIp}",
             "IN_TRANSFER_PORT={$gamePort}",
             "SHARED_SECRET={$sharedSecret}",
@@ -157,17 +127,16 @@ class LunarShieldAgentService
 
         $panelEnv = implode("\n", [
             "# /var/www/pterodactyl/.env (Lunar-Panel XDP Telemetry)",
-            "LUNAR_SHIELD_AGENT_URL=http://{$wgMumbaiIp}:9443",
+            "LUNAR_SHIELD_AGENT_URL=http://{$mumbaiPublicIp}:9443",
             "LUNAR_SHIELD_AGENT_SECRET={$sharedSecret}",
             "LUNAR_SHIELD_MUMBAI_IP={$mumbaiPublicIp}",
             "LUNAR_SHIELD_SG_IP={$sgPublicIp}",
+            "LUNAR_SHIELD_PANEL_IP={$panelIp}",
         ]);
 
         return [
             'agent_config_json' => $agentConfig,
             'mumbai_install_sh' => $mumbaiInstall,
-            'wg_mumbai_conf' => $wgMumbai,
-            'wg_sg_conf' => $wgSg,
             'egg_sg_env' => $eggSgEnv,
             'egg_mumbai_env' => $eggMumbaiEnv,
             'panel_env' => $panelEnv,

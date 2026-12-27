@@ -46,8 +46,7 @@ return [
         'agent_secret' => env('LUNAR_SHIELD_AGENT_SECRET', ''),
         'mumbai_ip' => env('LUNAR_SHIELD_MUMBAI_IP', '148.113.5.98'),
         'sg_ip' => env('LUNAR_SHIELD_SG_IP', '15.235.169.62'),
-        'wg_mumbai_ip' => env('LUNAR_SHIELD_WG_MUMBAI_IP', '10.88.0.2'),
-        'wg_sg_ip' => env('LUNAR_SHIELD_WG_SG_IP', '10.88.0.1'),
+        'panel_ip' => env('LUNAR_SHIELD_PANEL_IP', '78.46.74.4'),
         'game_port' => (int) env('LUNAR_SHIELD_GAME_PORT', 25565),
     ],
 ];

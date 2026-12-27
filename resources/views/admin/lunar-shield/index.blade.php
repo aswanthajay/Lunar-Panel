@@ -14,7 +14,7 @@
             </div>
             <div>
                 <h1 style="margin:0; font-size:20px; font-weight:700; color:#f8fafc; letter-spacing:-0.01em;">Lunar Shield XDP &amp; Transfer Mesh</h1>
-                <div style="font-size:12px; color:#64748b; margin-top:2px;">Mumbai eBPF/XDP telemetry, fail-open control &amp; SG &rarr; Mumbai deployment generator</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">Mumbai eBPF/XDP telemetry, fail-open control &amp; SG &rarr; Mumbai API-only deployment generator</div>
             </div>
         </div>
 
@@ -171,12 +171,8 @@
                     <input class="ls-input" name="sg_public_ip" value="{{ $defaults['sg_ip'] ?? '15.235.169.62' }}" required>
                 </div>
                 <div>
-                    <label class="ls-label">WireGuard Mumbai IP</label>
-                    <input class="ls-input" name="wg_mumbai_ip" value="{{ $defaults['wg_mumbai_ip'] ?? '10.88.0.2' }}" required>
-                </div>
-                <div>
-                    <label class="ls-label">WireGuard SG IP</label>
-                    <input class="ls-input" name="wg_sg_ip" value="{{ $defaults['wg_sg_ip'] ?? '10.88.0.1' }}" required>
+                    <label class="ls-label">Panel IP (Allowed on :9443)</label>
+                    <input class="ls-input" name="panel_ip" value="{{ $defaults['panel_ip'] ?? '78.46.74.4' }}" required>
                 </div>
                 <div>
                     <label class="ls-label">Docker Bridge IP (pterodactyl0)</label>
@@ -206,8 +202,6 @@
             <div class="ls-subtabs" style="margin-bottom:0;">
                 <button type="button" class="ls-subtab active" data-bundle-key="mumbai_install_sh">Mumbai Install &amp; Firewall</button>
                 <button type="button" class="ls-subtab" data-bundle-key="agent_config_json">/etc/lunar-shield/config.json</button>
-                <button type="button" class="ls-subtab" data-bundle-key="wg_mumbai_conf">WG Mumbai</button>
-                <button type="button" class="ls-subtab" data-bundle-key="wg_sg_conf">WG SG</button>
                 <button type="button" class="ls-subtab" data-bundle-key="egg_sg_env">Egg 75 (SG Edge)</button>
                 <button type="button" class="ls-subtab" data-bundle-key="egg_mumbai_env">Egg 77 (Mumbai Proxy)</button>
                 <button type="button" class="ls-subtab" data-bundle-key="panel_env">Panel .env</button>
@@ -404,8 +398,7 @@
             game_port: Number(fd.get('game_port')),
             mumbai_public_ip: fd.get('mumbai_public_ip'),
             sg_public_ip: fd.get('sg_public_ip'),
-            wg_mumbai_ip: fd.get('wg_mumbai_ip'),
-            wg_sg_ip: fd.get('wg_sg_ip'),
+            panel_ip: fd.get('panel_ip'),
             pterodactyl_bridge_ip: fd.get('pterodactyl_bridge_ip'),
             attach_mode: fd.get('attach_mode'),
             generate_secret: fd.get('generate_secret') === '1'
