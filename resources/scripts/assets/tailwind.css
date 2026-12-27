@@ -1995,6 +1995,13 @@ body::-webkit-scrollbar,
     min-height: 44px;
   }
 
+  .app-content .gta-files-breadcrumbs a {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    display: inline-flex;
+    align-items: center;
+  }
+
   body > #root .fixed.inset-0 input:not([type="checkbox"]):not([type="radio"]),
   body > #root .fixed.inset-0 select,
   body > #root .fixed.inset-0 textarea {
