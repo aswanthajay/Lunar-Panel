@@ -3,6 +3,7 @@
 namespace Pterodactyl\Services\LunarShield;
 
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
 
@@ -322,6 +323,121 @@ class LunarShieldAgentService
             'egg_mumbai_env' => $eggMumbaiEnv,
             'panel_env' => $panelEnv,
         ];
+    }
+
+    /**
+     * Create a single-use, 15-minute bootstrap token for one-click Mumbai/XDP host setup.
+     */
+    public function createInstallerToken(?string $profileId = null): array
+    {
+        $profile = $this->getProfile($profileId);
+
+        if (empty($profile['agent_secret'])) {
+            $profile['agent_secret'] = bin2hex(random_bytes(32));
+            $profile = $this->upsertProfile($profile, false);
+        }
+
+        $token = bin2hex(random_bytes(32));
+        Cache::put('lunar_shield_install:' . $token, [
+            'profile_id' => $profile['id'],
+        ], now()->addMinutes(15));
+
+        return [
+            'token' => $token,
+            'profile_id' => $profile['id'],
+            'profile_name' => $profile['name'],
+            'expires_in' => 900,
+        ];
+    }
+
+    /**
+     * Consume a one-time installer token and render the complete bash setup script.
+     */
+    public function consumeInstallerScript(string $token): ?string
+    {
+        if (!ctype_xdigit($token) || strlen($token) !== 64) {
+            return null;
+        }
+
+        $payload = Cache::pull('lunar_shield_install:' . $token);
+        if (!is_array($payload) || empty($payload['profile_id'])) {
+            return null;
+        }
+
+        $profile = $this->getProfile((string) $payload['profile_id']);
+        $interface = preg_replace('/[^a-zA-Z0-9._-]/', '', (string) ($profile['interface'] ?? 'eth0')) ?: 'eth0';
+        $bridgeIp = trim((string) ($profile['pterodactyl_bridge_ip'] ?? '172.18.0.1'));
+        $sgIp = trim((string) ($profile['sg_public_ip'] ?? ''));
+        $panelIp = trim((string) ($profile['panel_ip'] ?? ''));
+
+        $configJson = json_encode([
+            'interface' => $interface,
+            'xdp_object' => '/opt/lunar-shield/xdp_shield.o',
+            'attach_mode' => $profile['attach_mode'] ?? 'auto',
+            'game_port' => (int) ($profile['game_port'] ?? 25565),
+            'drop_udp_game' => (bool) ($profile['drop_udp_game'] ?? false),
+            'drop_ip_frags' => (bool) ($profile['drop_ip_frags'] ?? true),
+            'max_syn_pps' => (int) ($profile['max_syn_pps'] ?? 40),
+            'max_pkt_pps' => (int) ($profile['max_pkt_pps'] ?? 2500),
+            'global_syn_pps' => (int) ($profile['global_syn_pps'] ?? 2000),
+            'control_listen_addr' => '0.0.0.0:9443',
+            'local_listen_addr' => "{$bridgeIp}:9444",
+            'shared_secret' => (string) ($profile['agent_secret'] ?? ''),
+            'default_join_ttl_sec' => (int) ($profile['default_join_ttl_sec'] ?? 45),
+            'max_ttl_sec' => (int) ($profile['max_ttl_sec'] ?? 300),
+            'attack_drop_pps_alert' => (int) ($profile['attack_drop_pps_alert'] ?? 5000),
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        $panelUrl = rtrim((string) config('app.url', 'https://terminal.lunarcloud.in'), '/');
+
+        $iptablesLines = [
+            "iptables -C INPUT -i pterodactyl0 -p tcp --dport 9444 -j ACCEPT 2>/dev/null || iptables -I INPUT -i pterodactyl0 -p tcp --dport 9444 -j ACCEPT",
+            "iptables -C INPUT ! -i pterodactyl0 -p tcp --dport 9444 -j DROP 2>/dev/null || iptables -A INPUT ! -i pterodactyl0 -p tcp --dport 9444 -j DROP",
+        ];
+        if (filter_var($sgIp, FILTER_VALIDATE_IP)) {
+            $iptablesLines[] = "iptables -C INPUT -s {$sgIp} -p tcp --dport 9443 -j ACCEPT 2>/dev/null || iptables -I INPUT -s {$sgIp} -p tcp --dport 9443 -j ACCEPT";
+        }
+        if (filter_var($panelIp, FILTER_VALIDATE_IP)) {
+            $iptablesLines[] = "iptables -C INPUT -s {$panelIp} -p tcp --dport 9443 -j ACCEPT 2>/dev/null || iptables -I INPUT -s {$panelIp} -p tcp --dport 9443 -j ACCEPT";
+        }
+        $iptablesLines[] = "iptables -C INPUT -p tcp --dport 9443 -j DROP 2>/dev/null || iptables -A INPUT -p tcp --dport 9443 -j DROP";
+
+        $iptablesBlock = implode("\n", $iptablesLines);
+
+        return <<<BASH
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "\$(id -u)" -ne 0 ]; then
+  echo "ERROR: Please run as root (sudo bash)." >&2
+  exit 1
+fi
+
+echo "[Lunar Shield] Installing XDP + in-agent for profile: {$profile['name']} (iface={$interface})"
+curl -fsSL "{$panelUrl}/lunar-shield/lunar-shield-mumbai-xdp.tar.gz" -o /tmp/lunar-shield-mumbai-xdp.tar.gz
+mkdir -p /opt/lunar-shield /etc/lunar-shield
+tar -xzf /tmp/lunar-shield-mumbai-xdp.tar.gz -C /opt/lunar-shield
+rm -f /tmp/lunar-shield-mumbai-xdp.tar.gz
+
+cd /opt/lunar-shield
+bash deploy/install-in-vm.sh "{$interface}"
+
+cat > /etc/lunar-shield/config.json <<'LUNAR_CFG'
+{$configJson}
+LUNAR_CFG
+chmod 600 /etc/lunar-shield/config.json
+
+{$iptablesBlock}
+
+systemctl restart lunar-shield-agent
+sleep 2
+echo "[Lunar Shield] Service status:"
+journalctl -u lunar-shield-agent -n 15 --no-pager || true
+echo "[Lunar Shield] Local health:"
+curl -fsS "http://{$bridgeIp}:9444/v1/health" || true
+echo ""
+echo "[Lunar Shield] Done! XDP protection is active."
+BASH;
     }
 
     protected function defaultProfileFromConfig(): array

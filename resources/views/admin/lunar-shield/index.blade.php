@@ -139,6 +139,13 @@
             <div class="ls-value" id="ls-active-sessions">0</div>
             <div class="ls-sub">Authenticated player leases</div>
         </div>
+        <div id="ls-oneclick-box" style="display:none; margin-top:14px; padding:12px 14px; border-radius:10px; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.35);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="font-size:12px; font-weight:700; color:#ddd6fe;" id="ls-oneclick-title">1-Click Mumbai / XDP Host Installer (Single-Use, 15 min TTL)</span>
+                <button type="button" class="ls-btn" id="ls-oneclick-copy" style="padding:4px 10px; font-size:12px;">Copy Command</button>
+            </div>
+            <pre class="ls-pre" id="ls-oneclick-cmd" style="margin:0; padding:10px 12px;"></pre>
+        </div>
     </div>
 
     <div class="ls-card">
@@ -197,6 +204,7 @@
                             @endif
                         </td>
                         <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="ls-btn primary ls-oneclick-install" data-id="{{ $p['id'] }}" style="padding:4px 10px; font-size:12px;">1-Click Install Cmd</button>
                             <button type="button" class="ls-btn ls-edit-profile" data-profile='@json($p)' style="padding:4px 10px; font-size:12px;">Edit</button>
                             @if($p['id'] !== $activeProfileId)
                                 <button type="button" class="ls-btn success ls-activate-profile" data-id="{{ $p['id'] }}" style="padding:4px 10px; font-size:12px;">Set Active</button>
@@ -209,6 +217,13 @@
                 @endforeach
             </tbody>
         </table>
+        <div id="ls-oneclick-box" style="display:none; margin-top:14px; padding:12px 14px; border-radius:10px; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.35);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="font-size:12px; font-weight:700; color:#ddd6fe;" id="ls-oneclick-title">1-Click Mumbai / XDP Host Installer (Single-Use, 15 min TTL)</span>
+                <button type="button" class="ls-btn" id="ls-oneclick-copy" style="padding:4px 10px; font-size:12px;">Copy Command</button>
+            </div>
+            <pre class="ls-pre" id="ls-oneclick-cmd" style="margin:0; padding:10px 12px;"></pre>
+        </div>
     </div>
 
     <div class="ls-card">
@@ -507,6 +522,13 @@
         @else
             <p style="color:#94a3b8; margin:0;">Lunar Shield Nest not found yet. Run <code>php artisan db:seed --class=LunarShieldSeeder --force</code>.</p>
         @endif
+        <div id="ls-oneclick-box" style="display:none; margin-top:14px; padding:12px 14px; border-radius:10px; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.35);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="font-size:12px; font-weight:700; color:#ddd6fe;" id="ls-oneclick-title">1-Click Mumbai / XDP Host Installer (Single-Use, 15 min TTL)</span>
+                <button type="button" class="ls-btn" id="ls-oneclick-copy" style="padding:4px 10px; font-size:12px;">Copy Command</button>
+            </div>
+            <pre class="ls-pre" id="ls-oneclick-cmd" style="margin:0; padding:10px 12px;"></pre>
+        </div>
     </div>
 
     <div class="ls-card">
@@ -724,6 +746,40 @@
             });
             window.location.reload();
         });
+    });
+
+    document.querySelectorAll('.ls-oneclick-install').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            try {
+                const res = await fetch('{{ route("admin.lunar-shield.install-link") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({ profile_id: btn.dataset.id })
+                });
+                const json = await res.json();
+                if (json.ok && json.command) {
+                    document.getElementById('ls-oneclick-title').textContent =
+                        '1-Click XDP Installer (' + json.profile_name + ' — single-use, expires in 15 min)';
+                    document.getElementById('ls-oneclick-cmd').textContent = json.command;
+                    document.getElementById('ls-oneclick-box').style.display = 'block';
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = orig;
+            }
+        });
+    });
+
+    document.getElementById('ls-oneclick-copy').addEventListener('click', async function () {
+        const cmd = document.getElementById('ls-oneclick-cmd').textContent;
+        if (!cmd) return;
+        await navigator.clipboard.writeText(cmd);
+        const orig = this.textContent;
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = orig; }, 1500);
     });
 
     document.getElementById('ls-profile-form').addEventListener('submit', async function (e) {

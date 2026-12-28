@@ -192,6 +192,47 @@ class LunarShieldController extends Controller
     }
 
     /**
+     * Generate a short-lived single-use 1-click installer command for the XDP host.
+     */
+    public function createInstallLink(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'profile_id' => ['nullable', 'string', 'max:64'],
+        ]);
+
+        $info = $this->agent->createInstallerToken($validated['profile_id'] ?? null);
+        $url = url('/lunar-shield/install/' . $info['token']);
+
+        return response()->json([
+            'ok' => true,
+            'url' => $url,
+            'command' => "curl -fsSL \"{$url}\" | sudo bash",
+            'expires_in' => $info['expires_in'],
+            'profile_name' => $info['profile_name'],
+        ]);
+    }
+
+    /**
+     * Serve the single-use bash installer script to the dedicated XDP host.
+     */
+    public function serveInstallScript(string $token)
+    {
+        $script = $this->agent->consumeInstallerScript($token);
+        if ($script === null) {
+            return response(
+                "#!/usr/bin/env bash\necho 'ERROR: Lunar Shield installer link is invalid, expired, or already used.' >&2\nexit 1\n",
+                404,
+                ['Content-Type' => 'text/x-shellscript; charset=utf-8', 'Cache-Control' => 'no-store']
+            );
+        }
+
+        return response($script, 200, [
+            'Content-Type' => 'text/x-shellscript; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
      * Provision a complete 3-server Lunar Shield mesh (Edge + Auth Lobby + Protected Proxy)
      * using dynamic nodes/profile config from Admin.
      */

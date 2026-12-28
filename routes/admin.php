@@ -406,6 +406,7 @@ Route::group(['prefix' => 'lunar-shield', 'middleware' => ['admin.permission:nod
     Route::get('/status', [Admin\LunarShieldController::class, 'status'])->name('admin.lunar-shield.status');
     Route::post('/fail-open', [Admin\LunarShieldController::class, 'toggleFailOpen'])->name('admin.lunar-shield.fail-open');
     Route::post('/deploy-bundle', [Admin\LunarShieldController::class, 'generateBundle'])->name('admin.lunar-shield.deploy-bundle');
+    Route::post('/install-link', [Admin\LunarShieldController::class, 'createInstallLink'])->name('admin.lunar-shield.install-link');
     Route::post('/provision', [Admin\LunarShieldController::class, 'provisionMesh'])->name('admin.lunar-shield.provision');
     Route::post('/profiles', [Admin\LunarShieldController::class, 'saveProfile'])->name('admin.lunar-shield.profiles.save');
     Route::post('/profiles/{profileId}/activate', [Admin\LunarShieldController::class, 'activateProfile'])->name('admin.lunar-shield.profiles.activate');
