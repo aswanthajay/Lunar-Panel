@@ -43,6 +43,7 @@ class LunarShieldController extends Controller
 
         $nodes = Node::query()
             ->withCount(['allocations as free_allocations_count' => fn ($q) => $q->whereNull('server_id')])
+            ->with(['allocations' => fn ($q) => $q->select(['id', 'node_id', 'ip', 'ip_alias', 'port'])->limit(1)])
             ->orderBy('id')
             ->get();
 
@@ -50,52 +51,122 @@ class LunarShieldController extends Controller
             ->orderBy('id')
             ->get(['id', 'username', 'email']);
 
+        $profiles = $this->agent->getPublicProfiles();
+        $activeProfileId = $this->agent->getActiveProfileId();
+        $activeProfile = collect($profiles)->firstWhere('id', $activeProfileId) ?? ($profiles[0] ?? []);
+
         return view('admin.lunar-shield.index', [
             'nest' => $nest,
             'servers' => $servers,
             'nodes' => $nodes,
             'users' => $users,
-            'agentConfigured' => $this->agent->isConfigured(),
-            'defaults' => [
-                'mumbai_ip' => config('services.lunar_shield.mumbai_ip'),
-                'sg_ip' => config('services.lunar_shield.sg_ip'),
-                'panel_ip' => config('services.lunar_shield.panel_ip'),
-                'game_port' => config('services.lunar_shield.game_port'),
-            ],
+            'profiles' => $profiles,
+            'activeProfileId' => $activeProfileId,
+            'activeProfile' => $activeProfile,
+            'agentConfigured' => $this->agent->isConfigured($activeProfileId),
         ]);
     }
 
     /**
-     * Proxy live XDP telemetry from Mumbai in-agent (/v1/health).
+     * Proxy live XDP telemetry from the selected profile's in-agent (/v1/health).
      */
-    public function status(): JsonResponse
+    public function status(Request $request): JsonResponse
     {
-        $result = $this->agent->health();
-
-        return response()->json($result);
+        $profileId = $request->query('profile_id');
+        return response()->json($this->agent->health(is_string($profileId) ? $profileId : null));
     }
 
     /**
-     * Toggle fail-open mode on the Mumbai in-agent.
+     * Toggle fail-open mode on the selected profile's in-agent.
      */
     public function toggleFailOpen(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'enabled' => ['required', 'boolean'],
+            'profile_id' => ['nullable', 'string', 'max:64'],
         ]);
 
-        $result = $this->agent->setFailOpen((bool) $validated['enabled']);
+        $result = $this->agent->setFailOpen(
+            (bool) $validated['enabled'],
+            $validated['profile_id'] ?? null
+        );
 
         $statusCode = ($result['reachable'] && empty($result['error'])) ? 200 : 502;
         return response()->json($result, $statusCode);
     }
 
     /**
-     * Generate SG + Mumbai deployment automation configs and install scripts.
+     * Create or update a Lunar Shield Config Profile.
+     */
+    public function saveProfile(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id' => ['nullable', 'string', 'max:64'],
+            'name' => ['required', 'string', 'max:64'],
+            'agent_url' => ['nullable', 'url', 'max:255'],
+            'agent_secret' => ['nullable', 'string', 'max:256'],
+            'sg_node_id' => ['nullable', 'integer', 'exists:nodes,id'],
+            'mumbai_node_id' => ['nullable', 'integer', 'exists:nodes,id'],
+            'sg_public_ip' => ['nullable', 'string', 'max:64'],
+            'mumbai_public_ip' => ['nullable', 'string', 'max:64'],
+            'panel_ip' => ['nullable', 'string', 'max:64'],
+            'interface' => ['required', 'string', 'max:32'],
+            'game_port' => ['required', 'integer', 'min:1', 'max:65535'],
+            'pterodactyl_bridge_ip' => ['required', 'string', 'max:64'],
+            'attach_mode' => ['required', 'in:auto,drv,skb'],
+            'max_syn_pps' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'max_pkt_pps' => ['required', 'integer', 'min:10', 'max:10000000'],
+            'global_syn_pps' => ['required', 'integer', 'min:10', 'max:10000000'],
+            'default_join_ttl_sec' => ['required', 'integer', 'min:5', 'max:3600'],
+            'max_ttl_sec' => ['required', 'integer', 'min:30', 'max:86400'],
+            'attack_drop_pps_alert' => ['required', 'integer', 'min:100', 'max:10000000'],
+            'drop_ip_frags' => ['sometimes', 'boolean'],
+            'drop_udp_game' => ['sometimes', 'boolean'],
+            'set_active' => ['sometimes', 'boolean'],
+        ]);
+
+        $saved = $this->agent->upsertProfile($validated, (bool) ($validated['set_active'] ?? true));
+
+        return response()->json([
+            'ok' => true,
+            'active_profile_id' => $this->agent->getActiveProfileId(),
+            'profile_id' => $saved['id'],
+            'profiles' => $this->agent->getPublicProfiles(),
+        ]);
+    }
+
+    public function activateProfile(string $profileId): JsonResponse
+    {
+        if (!$this->agent->setActiveProfile($profileId)) {
+            return response()->json(['ok' => false, 'error' => 'Profile not found.'], 404);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'active_profile_id' => $this->agent->getActiveProfileId(),
+        ]);
+    }
+
+    public function deleteProfile(string $profileId): JsonResponse
+    {
+        if (!$this->agent->deleteProfile($profileId)) {
+            return response()->json(['ok' => false, 'error' => 'Cannot delete the last remaining profile or profile not found.'], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'active_profile_id' => $this->agent->getActiveProfileId(),
+            'profiles' => $this->agent->getPublicProfiles(),
+        ]);
+    }
+
+    /**
+     * Generate Edge + Protected XDP deployment automation configs and install scripts.
      */
     public function generateBundle(Request $request): JsonResponse
     {
         $validated = $request->validate([
+            'profile_id' => ['nullable', 'string', 'max:64'],
             'interface' => ['required', 'string', 'max:32'],
             'game_port' => ['required', 'integer', 'min:1', 'max:65535'],
             'mumbai_public_ip' => ['required', 'string', 'max:64'],
@@ -103,6 +174,14 @@ class LunarShieldController extends Controller
             'panel_ip' => ['required', 'string', 'max:64'],
             'pterodactyl_bridge_ip' => ['required', 'string', 'max:64'],
             'attach_mode' => ['required', 'in:auto,drv,skb'],
+            'max_syn_pps' => ['nullable', 'integer', 'min:1', 'max:1000000'],
+            'max_pkt_pps' => ['nullable', 'integer', 'min:10', 'max:10000000'],
+            'global_syn_pps' => ['nullable', 'integer', 'min:10', 'max:10000000'],
+            'default_join_ttl_sec' => ['nullable', 'integer', 'min:5', 'max:3600'],
+            'max_ttl_sec' => ['nullable', 'integer', 'min:30', 'max:86400'],
+            'attack_drop_pps_alert' => ['nullable', 'integer', 'min:100', 'max:10000000'],
+            'drop_ip_frags' => ['sometimes', 'boolean'],
+            'drop_udp_game' => ['sometimes', 'boolean'],
             'generate_secret' => ['sometimes', 'boolean'],
         ]);
 
@@ -113,12 +192,13 @@ class LunarShieldController extends Controller
     }
 
     /**
-     * Provision a complete 3-server Lunar Shield mesh (SG Edge + Auth Lobby + Mumbai Proxy)
-     * with matching SHARED_SECRET, VELOCITY_SECRET, and [lunar-shield-mesh:<slug>] tags.
+     * Provision a complete 3-server Lunar Shield mesh (Edge + Auth Lobby + Protected Proxy)
+     * using dynamic nodes/profile config from Admin.
      */
     public function provisionMesh(Request $request, ServerCreationService $creationService): JsonResponse
     {
         $validated = $request->validate([
+            'profile_id' => ['nullable', 'string', 'max:64'],
             'mesh_name' => ['required', 'string', 'max:48'],
             'owner_id' => ['required', 'integer', 'exists:users,id'],
             'sg_node_id' => ['required', 'integer', 'exists:nodes,id'],
@@ -128,6 +208,9 @@ class LunarShieldController extends Controller
             'auth_memory' => ['required', 'integer', 'min:64', 'max:16384'],
             'mumbai_memory' => ['required', 'integer', 'min:256', 'max:32768'],
         ]);
+
+        $profile = $this->agent->getProfile($validated['profile_id'] ?? null);
+        $bridgeIp = trim((string) ($profile['pterodactyl_bridge_ip'] ?? '172.18.0.1'));
 
         $nest = Nest::query()->with('eggs')->where('name', 'Lunar Shield')->first();
         if (!$nest) {
@@ -153,7 +236,7 @@ class LunarShieldController extends Controller
             ->get();
 
         if ($sgAllocs->count() < 2) {
-            return response()->json(['ok' => false, 'error' => 'SG node requires at least 2 free allocations (SG Edge + Auth Lobby).'], 422);
+            return response()->json(['ok' => false, 'error' => 'Edge node requires at least 2 free allocations (Edge Proxy + Auth Lobby).'], 422);
         }
 
         $mumbaiAlloc = Allocation::query()
@@ -163,22 +246,23 @@ class LunarShieldController extends Controller
             ->first();
 
         if (!$mumbaiAlloc) {
-            return response()->json(['ok' => false, 'error' => 'Mumbai node has no free allocations.'], 422);
+            return response()->json(['ok' => false, 'error' => 'Protected XDP node has no free allocations.'], 422);
         }
 
         $meshName = trim($validated['mesh_name']);
         $meshSlug = Str::slug($meshName) ?: 'mesh-' . Str::lower(Str::random(4));
         $tag = "[lunar-shield-mesh:{$meshSlug}]";
-        $sharedSecret = bin2hex(random_bytes(32));
+        $sharedSecret = !empty($profile['agent_secret']) ? (string) $profile['agent_secret'] : bin2hex(random_bytes(32));
         $velocitySecret = bin2hex(random_bytes(16));
-        $mumbaiPublicIp = $mumbaiAlloc->ip_alias ?: $mumbaiAlloc->ip;
+        $mumbaiPublicIp = $profile['mumbai_public_ip'] ?: ($mumbaiAlloc->ip_alias ?: $mumbaiAlloc->ip);
+        $controlUrl = !empty($profile['agent_url']) ? rtrim((string) $profile['agent_url'], '/') : "http://{$mumbaiPublicIp}:9443";
 
         $firstImage = fn ($egg) => collect($egg->docker_images ?? [])->values()->first() ?: 'ghcr.io/pterodactyl/yolks:java_21';
 
         try {
             $mumbaiServer = $creationService->handle([
                 'name' => "{$meshName} - Mumbai Proxy",
-                'description' => "Lunar Shield Mumbai Velocity Proxy {$tag}",
+                'description' => "Lunar Shield Protected Velocity Proxy {$tag}",
                 'owner_id' => (int) $validated['owner_id'],
                 'node_id' => (int) $validated['mumbai_node_id'],
                 'allocation_id' => $mumbaiAlloc->id,
@@ -193,7 +277,7 @@ class LunarShieldController extends Controller
                 'cpu' => 0,
                 'oom_disabled' => true,
                 'environment' => [
-                    'LOCAL_AGENT_URL' => 'http://172.18.0.1:9444',
+                    'LOCAL_AGENT_URL' => "http://{$bridgeIp}:9444",
                     'PUBLIC_TRANSFER_HOST' => $mumbaiPublicIp,
                     'PUBLIC_TRANSFER_PORT' => (string) $mumbaiAlloc->port,
                     'SHARED_SECRET' => $sharedSecret,
@@ -227,7 +311,7 @@ class LunarShieldController extends Controller
 
             $sgServer = $creationService->handle([
                 'name' => "{$meshName} - SG Edge",
-                'description' => "Lunar Shield Singapore Edge Velocity {$tag}",
+                'description' => "Lunar Shield Edge Velocity {$tag}",
                 'owner_id' => (int) $validated['owner_id'],
                 'node_id' => (int) $validated['sg_node_id'],
                 'allocation_id' => $sgAllocs[0]->id,
@@ -242,10 +326,11 @@ class LunarShieldController extends Controller
                 'cpu' => 0,
                 'oom_disabled' => true,
                 'environment' => [
-                    'IN_CONTROL_URL' => "http://{$mumbaiPublicIp}:9443",
+                    'IN_CONTROL_URL' => $controlUrl,
                     'IN_TRANSFER_HOST' => $mumbaiPublicIp,
                     'IN_TRANSFER_PORT' => (string) $mumbaiAlloc->port,
                     'SHARED_SECRET' => $sharedSecret,
+                    'JOIN_TTL_SECONDS' => (string) ($profile['default_join_ttl_sec'] ?? 45),
                     'TRIGGER_MODE' => 'PLUGIN_MESSAGE',
                     'BLOCK_CMDS_BEFORE_LOGIN' => 'true',
                 ],
@@ -256,9 +341,9 @@ class LunarShieldController extends Controller
                 'ok' => true,
                 'mesh_tag' => $tag,
                 'servers' => [
-                    ['role' => 'SG Edge', 'id' => $sgServer->id, 'identifier' => $sgServer->uuidShort, 'name' => $sgServer->name, 'address' => ($sgAllocs[0]->ip_alias ?: $sgAllocs[0]->ip) . ':' . $sgAllocs[0]->port],
+                    ['role' => 'Edge Proxy', 'id' => $sgServer->id, 'identifier' => $sgServer->uuidShort, 'name' => $sgServer->name, 'address' => ($sgAllocs[0]->ip_alias ?: $sgAllocs[0]->ip) . ':' . $sgAllocs[0]->port],
                     ['role' => 'Auth', 'id' => $authServer->id, 'identifier' => $authServer->uuidShort, 'name' => $authServer->name, 'address' => ($sgAllocs[1]->ip_alias ?: $sgAllocs[1]->ip) . ':' . $sgAllocs[1]->port],
-                    ['role' => 'Mumbai Proxy', 'id' => $mumbaiServer->id, 'identifier' => $mumbaiServer->uuidShort, 'name' => $mumbaiServer->name, 'address' => "{$mumbaiPublicIp}:{$mumbaiAlloc->port}"],
+                    ['role' => 'Protected Proxy', 'id' => $mumbaiServer->id, 'identifier' => $mumbaiServer->uuidShort, 'name' => $mumbaiServer->name, 'address' => "{$mumbaiPublicIp}:{$mumbaiAlloc->port}"],
                 ],
             ]);
         } catch (\Throwable $e) {

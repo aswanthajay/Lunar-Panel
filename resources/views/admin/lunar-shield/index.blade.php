@@ -14,12 +14,13 @@
             </div>
             <div>
                 <h1 style="margin:0; font-size:20px; font-weight:700; color:#f8fafc; letter-spacing:-0.01em;">Lunar Shield XDP &amp; Transfer Mesh</h1>
-                <div style="font-size:12px; color:#64748b; margin-top:2px;">Mumbai eBPF/XDP telemetry, fail-open control &amp; SG &rarr; Mumbai API-only deployment generator</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">Dynamic eBPF/XDP telemetry, config profiles, mesh provisioner &amp; API-only deployment generator</div>
             </div>
         </div>
 
-        <div style="display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:12px; background:rgba(18,17,28,0.9); border:1px solid rgba(255,255,255,0.08);">
+        <div style="display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:12px; background:rgba(18,17,28,0.9); border:1px solid rgba(255,255,255,0.08); flex-wrap:wrap;">
             <button type="button" class="ls-tab-pill active" data-ls-tab="telemetry">Live XDP Telemetry</button>
+            <button type="button" class="ls-tab-pill" data-ls-tab="profiles">Config Profiles ({{ count($profiles) }})</button>
             <button type="button" class="ls-tab-pill" data-ls-tab="provision">Provision Mesh</button>
             <button type="button" class="ls-tab-pill" data-ls-tab="automation">Deployment Automation</button>
             <button type="button" class="ls-tab-pill" data-ls-tab="inventory">Eggs &amp; Proxies ({{ $servers->count() }})</button>
@@ -46,7 +47,7 @@
         padding: 16px 18px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     }
-    .ls-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 6px; }
+    .ls-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 6px; display: block; }
     .ls-value { font-size: 26px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums; }
     .ls-sub { font-size: 12px; color: #64748b; margin-top: 4px; }
     .ls-badge {
@@ -95,7 +96,14 @@
     <div class="ls-card" style="margin-bottom: 16px;">
         <div class="ls-toolbar" style="margin-bottom: 0;">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                <span class="ls-badge" id="ls-status-badge">Checking Mumbai XDP...</span>
+                <select class="ls-input" id="ls-telemetry-profile" style="width:auto; min-width:210px;">
+                    @foreach($profiles as $p)
+                        <option value="{{ $p['id'] }}" {{ $p['id'] === $activeProfileId ? 'selected' : '' }}>
+                            {{ $p['name'] }}
+                        </option>
+                    @endforeach
+                </select>
+                <span class="ls-badge" id="ls-status-badge">Checking XDP Agent...</span>
                 <span class="ls-badge" id="ls-mode-badge">Mode: —</span>
                 <span class="ls-badge" id="ls-attack-badge">Attack: —</span>
                 <span style="font-size:12px; color:#64748b;" id="ls-last-updated">Last poll: —</span>
@@ -149,12 +157,197 @@
     </div>
 </div>
 
-{{-- TAB 2: 1-CLICK MESH PROVISIONER --}}
+{{-- TAB 2: CONFIG PROFILES (ADD / EDIT / SWITCH) --}}
+<div class="ls-tab-panel" id="ls-panel-profiles">
+    <div class="ls-card" style="margin-bottom: 16px;">
+        <div class="ls-toolbar">
+            <div>
+                <div class="ls-label" style="margin-bottom:2px;">Saved Lunar Shield Config Profiles</div>
+                <div style="font-size:12px; color:#64748b;">Manage multiple XDP clusters, node mappings, agent credentials, and rate limits without touching <code>.env</code>.</div>
+            </div>
+            <button type="button" class="ls-btn primary" id="ls-new-profile-btn">+ Add New Config</button>
+        </div>
+
+        <table class="table table-hover" style="color:#e2e8f0; margin-bottom:0;">
+            <thead>
+                <tr>
+                    <th>Profile</th>
+                    <th>Agent URL</th>
+                    <th>Protected IP : Port</th>
+                    <th>Secret</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="ls-profiles-tbody">
+                @foreach($profiles as $p)
+                    <tr>
+                        <td>
+                            <strong>{{ $p['name'] }}</strong>
+                            @if($p['id'] === $activeProfileId)
+                                <span class="ls-badge ok" style="margin-left:6px; padding:2px 8px; font-size:11px;">Active</span>
+                            @endif
+                        </td>
+                        <td><code>{{ $p['agent_url'] ?: 'Not set' }}</code></td>
+                        <td><code>{{ $p['mumbai_public_ip'] ?: '—' }}:{{ $p['game_port'] ?? 25565 }}</code></td>
+                        <td>
+                            @if(!empty($p['has_secret']))
+                                <span class="ls-badge ok" style="padding:2px 8px; font-size:11px;">Configured</span>
+                            @else
+                                <span class="ls-badge warn" style="padding:2px 8px; font-size:11px;">Missing</span>
+                            @endif
+                        </td>
+                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="ls-btn ls-edit-profile" data-profile='@json($p)' style="padding:4px 10px; font-size:12px;">Edit</button>
+                            @if($p['id'] !== $activeProfileId)
+                                <button type="button" class="ls-btn success ls-activate-profile" data-id="{{ $p['id'] }}" style="padding:4px 10px; font-size:12px;">Set Active</button>
+                            @endif
+                            @if(count($profiles) > 1)
+                                <button type="button" class="ls-btn danger ls-delete-profile" data-id="{{ $p['id'] }}" style="padding:4px 10px; font-size:12px;">Delete</button>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    <div class="ls-card">
+        <div class="ls-label" id="ls-profile-form-title" style="margin-bottom: 12px;">Edit Config Profile</div>
+        <form id="ls-profile-form">
+            <input type="hidden" name="id" id="ls-pf-id" value="{{ $activeProfile['id'] ?? 'default' }}">
+            <div class="ls-form-grid">
+                <div>
+                    <label class="ls-label">Profile Name</label>
+                    <input class="ls-input" name="name" id="ls-pf-name" value="{{ $activeProfile['name'] ?? 'Default Lunar Shield Cluster' }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Edge Proxy Node</label>
+                    <select class="ls-input" name="sg_node_id" id="ls-pf-sg-node">
+                        <option value="">-- Select Edge Node --</option>
+                        @foreach($nodes as $n)
+                            @php $nodeIp = optional($n->allocations->first())->ip_alias ?: optional($n->allocations->first())->ip ?: $n->fqdn; @endphp
+                            <option value="{{ $n->id }}" data-ip="{{ $nodeIp }}" {{ ($activeProfile['sg_node_id'] ?? null) == $n->id ? 'selected' : '' }}>
+                                {{ $n->name }} ({{ $n->fqdn }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">Protected XDP Node</label>
+                    <select class="ls-input" name="mumbai_node_id" id="ls-pf-mumbai-node">
+                        <option value="">-- Select XDP Node --</option>
+                        @foreach($nodes as $n)
+                            @php $nodeIp = optional($n->allocations->first())->ip_alias ?: optional($n->allocations->first())->ip ?: $n->fqdn; @endphp
+                            <option value="{{ $n->id }}" data-ip="{{ $nodeIp }}" {{ ($activeProfile['mumbai_node_id'] ?? null) == $n->id ? 'selected' : '' }}>
+                                {{ $n->name }} ({{ $n->fqdn }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">Edge Public IP</label>
+                    <input class="ls-input" name="sg_public_ip" id="ls-pf-sg-ip" value="{{ $activeProfile['sg_public_ip'] ?? '' }}" placeholder="e.g. 15.235.169.62">
+                </div>
+                <div>
+                    <label class="ls-label">Protected Node Public IP</label>
+                    <input class="ls-input" name="mumbai_public_ip" id="ls-pf-mumbai-ip" value="{{ $activeProfile['mumbai_public_ip'] ?? '' }}" placeholder="e.g. 148.113.5.98">
+                </div>
+                <div>
+                    <label class="ls-label">Panel IP (Allowed on :9443)</label>
+                    <input class="ls-input" name="panel_ip" id="ls-pf-panel-ip" value="{{ $activeProfile['panel_ip'] ?? '' }}" placeholder="e.g. 78.46.74.4">
+                </div>
+                <div>
+                    <label class="ls-label">XDP Agent Control URL</label>
+                    <input class="ls-input" name="agent_url" id="ls-pf-agent-url" value="{{ $activeProfile['agent_url'] ?? '' }}" placeholder="http://148.113.5.98:9443">
+                </div>
+                <div>
+                    <label class="ls-label">HMAC Shared Secret (blank keeps existing)</label>
+                    <div style="display:flex; gap:6px;">
+                        <input class="ls-input" name="agent_secret" id="ls-pf-agent-secret" placeholder="{{ !empty($activeProfile['has_secret']) ? 'Configured (leave blank to keep)' : 'Paste or generate 64-char hex' }}">
+                        <button type="button" class="ls-btn" id="ls-gen-secret-btn" title="Generate 32-byte hex secret" style="white-space:nowrap;">Gen</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="ls-label">NIC Interface</label>
+                    <input class="ls-input" name="interface" id="ls-pf-interface" value="{{ $activeProfile['interface'] ?? 'eth0' }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Game Port</label>
+                    <input class="ls-input" type="number" name="game_port" id="ls-pf-game-port" value="{{ $activeProfile['game_port'] ?? 25565 }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Docker Bridge IP (pterodactyl0)</label>
+                    <input class="ls-input" name="pterodactyl_bridge_ip" id="ls-pf-bridge-ip" value="{{ $activeProfile['pterodactyl_bridge_ip'] ?? '172.18.0.1' }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">XDP Attach Mode</label>
+                    <select class="ls-input" name="attach_mode" id="ls-pf-attach-mode">
+                        <option value="auto" {{ ($activeProfile['attach_mode'] ?? 'auto') === 'auto' ? 'selected' : '' }}>auto (drv with skb fallback)</option>
+                        <option value="drv" {{ ($activeProfile['attach_mode'] ?? '') === 'drv' ? 'selected' : '' }}>drv (native driver only)</option>
+                        <option value="skb" {{ ($activeProfile['attach_mode'] ?? '') === 'skb' ? 'selected' : '' }}>skb (generic)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">Max SYN PPS / IP</label>
+                    <input class="ls-input" type="number" name="max_syn_pps" id="ls-pf-max-syn" value="{{ $activeProfile['max_syn_pps'] ?? 40 }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Max Packet PPS / IP</label>
+                    <input class="ls-input" type="number" name="max_pkt_pps" id="ls-pf-max-pkt" value="{{ $activeProfile['max_pkt_pps'] ?? 2500 }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Global SYN PPS Cap</label>
+                    <input class="ls-input" type="number" name="global_syn_pps" id="ls-pf-global-syn" value="{{ $activeProfile['global_syn_pps'] ?? 2000 }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Default Join TTL (sec)</label>
+                    <input class="ls-input" type="number" name="default_join_ttl_sec" id="ls-pf-join-ttl" value="{{ $activeProfile['default_join_ttl_sec'] ?? 45 }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Max Lease TTL (sec)</label>
+                    <input class="ls-input" type="number" name="max_ttl_sec" id="ls-pf-max-ttl" value="{{ $activeProfile['max_ttl_sec'] ?? 300 }}" required>
+                </div>
+                <div>
+                    <label class="ls-label">Attack Alert Drop PPS</label>
+                    <input class="ls-input" type="number" name="attack_drop_pps_alert" id="ls-pf-attack-pps" value="{{ $activeProfile['attack_drop_pps_alert'] ?? 5000 }}" required>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div style="display:flex; gap:18px; flex-wrap:wrap; color:#cbd5e1; font-size:13px;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" name="drop_ip_frags" id="ls-pf-drop-frags" value="1" {{ ($activeProfile['drop_ip_frags'] ?? true) ? 'checked' : '' }}>
+                        Drop IP Fragments
+                    </label>
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" name="drop_udp_game" id="ls-pf-drop-udp" value="1" {{ ($activeProfile['drop_udp_game'] ?? false) ? 'checked' : '' }}>
+                        Drop UDP on Game Port
+                    </label>
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" name="set_active" value="1" checked>
+                        Set as Active Profile
+                    </label>
+                </div>
+                <button type="submit" class="ls-btn primary">Save Config Profile</button>
+            </div>
+        </form>
+        <div id="ls-profile-result" style="display:none; margin-top:12px; padding:10px 14px; border-radius:10px; font-size:13px;"></div>
+    </div>
+</div>
+
+{{-- TAB 3: 1-CLICK MESH PROVISIONER --}}
 <div class="ls-tab-panel" id="ls-panel-provision">
     <div class="ls-card" style="margin-bottom: 16px;">
-        <div class="ls-label" style="margin-bottom: 10px;">1-Click 3-Server Mesh Provisioner (SG Edge + Auth Limbo + Mumbai Proxy)</div>
+        <div class="ls-label" style="margin-bottom: 10px;">1-Click 3-Server Mesh Provisioner (Edge Proxy + Auth Lobby + Protected Proxy)</div>
         <form id="ls-provision-form">
             <div class="ls-form-grid">
+                <div>
+                    <label class="ls-label">Config Profile</label>
+                    <select class="ls-input" name="profile_id">
+                        @foreach($profiles as $p)
+                            <option value="{{ $p['id'] }}" {{ $p['id'] === $activeProfileId ? 'selected' : '' }}>{{ $p['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div>
                     <label class="ls-label">Project / Mesh Name</label>
                     <input class="ls-input" name="mesh_name" placeholder="e.g. Survival" required>
@@ -168,20 +361,20 @@
                     </select>
                 </div>
                 <div>
-                    <label class="ls-label">Singapore Node (Needs 2 Free Allocs)</label>
+                    <label class="ls-label">Edge Node (Needs 2 Free Allocs)</label>
                     <select class="ls-input" name="sg_node_id" required>
                         @foreach($nodes as $n)
-                            <option value="{{ $n->id }}" {{ stripos($n->name, 'singapore') !== false ? 'selected' : '' }}>
+                            <option value="{{ $n->id }}" {{ ($activeProfile['sg_node_id'] ?? null) == $n->id ? 'selected' : '' }}>
                                 {{ $n->name }} ({{ $n->free_allocations_count }} free)
                             </option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="ls-label">Mumbai Node (Needs 1 Free Alloc)</label>
+                    <label class="ls-label">Protected XDP Node (Needs 1 Free Alloc)</label>
                     <select class="ls-input" name="mumbai_node_id" required>
                         @foreach($nodes as $n)
-                            <option value="{{ $n->id }}" {{ stripos($n->name, 'mumbai') !== false ? 'selected' : '' }}>
+                            <option value="{{ $n->id }}" {{ ($activeProfile['mumbai_node_id'] ?? null) == $n->id ? 'selected' : '' }}>
                                 {{ $n->name }} ({{ $n->free_allocations_count }} free)
                             </option>
                         @endforeach
@@ -195,7 +388,7 @@
                     </select>
                 </div>
                 <div>
-                    <label class="ls-label">SG Edge RAM (MB)</label>
+                    <label class="ls-label">Edge Proxy RAM (MB)</label>
                     <input class="ls-input" type="number" name="sg_memory" value="1024" min="256" required>
                 </div>
                 <div>
@@ -203,62 +396,63 @@
                     <input class="ls-input" type="number" name="auth_memory" value="256" min="64" required>
                 </div>
                 <div>
-                    <label class="ls-label">Mumbai Proxy RAM (MB)</label>
+                    <label class="ls-label">Protected Proxy RAM (MB)</label>
                     <input class="ls-input" type="number" name="mumbai_memory" value="1024" min="256" required>
                 </div>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-                <span style="font-size:12px; color:#94a3b8;">Auto-generates matching 32-byte <code>SHARED_SECRET</code>, <code>VELOCITY_SECRET</code>, and <code>[lunar-shield-mesh:*]</code> grouping tag.</span>
+                <span style="font-size:12px; color:#94a3b8;">Uses the selected profile's XDP agent URL, bridge IP &amp; secret (or generates a new secret) and tags all 3 servers with <code>[lunar-shield-mesh:*]</code>.</span>
                 <button type="submit" class="ls-btn primary" id="ls-provision-submit">Provision 3-Server Mesh</button>
             </div>
         </form>
-        <div id="ls-provision-result" style="display:none; margin-top:14px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#a7f3d0; font-size:13px;"></div>
+        <div id="ls-provision-result" style="display:none; margin-top:14px; padding:12px 14px; border-radius:10px; font-size:13px;"></div>
     </div>
 </div>
 
-{{-- TAB 3: DEPLOYMENT AUTOMATION --}}
+{{-- TAB 4: DEPLOYMENT AUTOMATION --}}
 <div class="ls-tab-panel" id="ls-panel-automation">
     <div class="ls-card" style="margin-bottom: 16px;">
-        <div class="ls-label" style="margin-bottom: 10px;">SG &rarr; Mumbai Deployment Config &amp; Script Generator</div>
+        <div class="ls-label" style="margin-bottom: 10px;">Edge &rarr; Protected XDP Deployment Config &amp; Script Generator</div>
         <form id="ls-deploy-form">
+            <input type="hidden" name="profile_id" value="{{ $activeProfileId }}">
             <div class="ls-form-grid">
                 <div>
-                    <label class="ls-label">Mumbai NIC Interface</label>
-                    <input class="ls-input" name="interface" value="eth0" required>
+                    <label class="ls-label">XDP NIC Interface</label>
+                    <input class="ls-input" name="interface" value="{{ $activeProfile['interface'] ?? 'eth0' }}" required>
                 </div>
                 <div>
                     <label class="ls-label">Game Port</label>
-                    <input class="ls-input" type="number" name="game_port" value="{{ $defaults['game_port'] ?? 25565 }}" required>
+                    <input class="ls-input" type="number" name="game_port" value="{{ $activeProfile['game_port'] ?? 25565 }}" required>
                 </div>
                 <div>
-                    <label class="ls-label">Mumbai Public IP</label>
-                    <input class="ls-input" name="mumbai_public_ip" value="{{ $defaults['mumbai_ip'] ?? '148.113.5.98' }}" required>
+                    <label class="ls-label">Protected Node Public IP</label>
+                    <input class="ls-input" name="mumbai_public_ip" value="{{ $activeProfile['mumbai_public_ip'] ?? '' }}" required>
                 </div>
                 <div>
-                    <label class="ls-label">Singapore Public IP</label>
-                    <input class="ls-input" name="sg_public_ip" value="{{ $defaults['sg_ip'] ?? '15.235.169.62' }}" required>
+                    <label class="ls-label">Edge Node Public IP</label>
+                    <input class="ls-input" name="sg_public_ip" value="{{ $activeProfile['sg_public_ip'] ?? '' }}" required>
                 </div>
                 <div>
                     <label class="ls-label">Panel IP (Allowed on :9443)</label>
-                    <input class="ls-input" name="panel_ip" value="{{ $defaults['panel_ip'] ?? '78.46.74.4' }}" required>
+                    <input class="ls-input" name="panel_ip" value="{{ $activeProfile['panel_ip'] ?? '' }}" required>
                 </div>
                 <div>
                     <label class="ls-label">Docker Bridge IP (pterodactyl0)</label>
-                    <input class="ls-input" name="pterodactyl_bridge_ip" value="172.18.0.1" required>
+                    <input class="ls-input" name="pterodactyl_bridge_ip" value="{{ $activeProfile['pterodactyl_bridge_ip'] ?? '172.18.0.1' }}" required>
                 </div>
                 <div>
                     <label class="ls-label">XDP Attach Mode</label>
                     <select class="ls-input" name="attach_mode">
-                        <option value="auto" selected>auto (drv with skb fallback)</option>
-                        <option value="drv">drv (native driver only)</option>
-                        <option value="skb">skb (generic)</option>
+                        <option value="auto" {{ ($activeProfile['attach_mode'] ?? 'auto') === 'auto' ? 'selected' : '' }}>auto (drv with skb fallback)</option>
+                        <option value="drv" {{ ($activeProfile['attach_mode'] ?? '') === 'drv' ? 'selected' : '' }}>drv (native driver only)</option>
+                        <option value="skb" {{ ($activeProfile['attach_mode'] ?? '') === 'skb' ? 'selected' : '' }}>skb (generic)</option>
                     </select>
                 </div>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                 <label style="display:inline-flex; align-items:center; gap:8px; color:#cbd5e1; font-size:13px; cursor:pointer;">
-                    <input type="checkbox" name="generate_secret" value="1" checked>
-                    Generate fresh 32-byte HMAC-SHA256 shared secret
+                    <input type="checkbox" name="generate_secret" value="1">
+                    Generate a brand-new 32-byte secret (uncheck to use saved profile secret)
                 </label>
                 <button type="submit" class="ls-btn primary">Generate Deployment Bundle</button>
             </div>
@@ -268,11 +462,11 @@
     <div class="ls-card" id="ls-bundle-output" style="display:none;">
         <div class="ls-toolbar">
             <div class="ls-subtabs" style="margin-bottom:0;">
-                <button type="button" class="ls-subtab active" data-bundle-key="mumbai_install_sh">Mumbai Install &amp; Firewall</button>
+                <button type="button" class="ls-subtab active" data-bundle-key="mumbai_install_sh">XDP Node Install &amp; Firewall</button>
                 <button type="button" class="ls-subtab" data-bundle-key="agent_config_json">/etc/lunar-shield/config.json</button>
-                <button type="button" class="ls-subtab" data-bundle-key="egg_sg_env">Egg 75 (SG Edge)</button>
-                <button type="button" class="ls-subtab" data-bundle-key="egg_mumbai_env">Egg 77 (Mumbai Proxy)</button>
-                <button type="button" class="ls-subtab" data-bundle-key="panel_env">Panel .env</button>
+                <button type="button" class="ls-subtab" data-bundle-key="egg_sg_env">Edge Velocity Vars</button>
+                <button type="button" class="ls-subtab" data-bundle-key="egg_mumbai_env">Protected Velocity Vars</button>
+                <button type="button" class="ls-subtab" data-bundle-key="panel_env">Panel .env (Fallback)</button>
             </div>
             <button type="button" class="ls-btn" id="ls-copy-bundle-btn">Copy Active Snippet</button>
         </div>
@@ -280,7 +474,7 @@
     </div>
 </div>
 
-{{-- TAB 3: EGGS & PROXIES INVENTORY --}}
+{{-- TAB 5: EGGS & PROXIES INVENTORY --}}
 <div class="ls-tab-panel" id="ls-panel-inventory">
     <div class="ls-card" style="margin-bottom: 16px;">
         <div class="ls-label" style="margin-bottom: 10px;">
@@ -350,7 +544,6 @@
 (function () {
     const csrf = document.querySelector('meta[name="_token"]')?.getAttribute('content') || '{{ csrf_token() }}';
     let pollingPaused = false;
-    let pollTimer = null;
     let currentBundle = {};
     let activeBundleKey = 'mumbai_install_sh';
 
@@ -368,13 +561,18 @@
         return Number(n || 0).toLocaleString();
     }
 
+    function selectedProfileId() {
+        return document.getElementById('ls-telemetry-profile')?.value || '';
+    }
+
     async function fetchStatus() {
         const badge = document.getElementById('ls-status-badge');
         const modeBadge = document.getElementById('ls-mode-badge');
         const atkBadge = document.getElementById('ls-attack-badge');
         const errBanner = document.getElementById('ls-error-banner');
         try {
-            const res = await fetch('{{ route("admin.lunar-shield.status") }}', { headers: { 'Accept': 'application/json' } });
+            const url = '{{ route("admin.lunar-shield.status") }}?profile_id=' + encodeURIComponent(selectedProfileId());
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
             const json = await res.json();
             document.getElementById('ls-last-updated').textContent = 'Last poll: ' + new Date().toLocaleTimeString();
 
@@ -382,7 +580,7 @@
                 badge.className = 'ls-badge warn';
                 badge.textContent = json.configured ? 'Agent Unreachable' : 'Agent Not Configured';
                 errBanner.style.display = 'block';
-                errBanner.textContent = json.error || 'Unable to reach Mumbai in-agent.';
+                errBanner.textContent = json.error || 'Unable to reach XDP in-agent.';
                 return;
             }
 
@@ -421,7 +619,7 @@
     }
 
     async function setFailOpen(enabled) {
-        if (enabled && !confirm('Enable Fail-Open on Mumbai XDP? This temporarily bypasses login-first IP filtering.')) {
+        if (enabled && !confirm('Enable Fail-Open on this XDP node? This temporarily bypasses login-first IP filtering.')) {
             return;
         }
         const errBanner = document.getElementById('ls-error-banner');
@@ -432,7 +630,7 @@
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': csrf
             },
-            body: JSON.stringify({ enabled })
+            body: JSON.stringify({ enabled, profile_id: selectedProfileId() })
         });
         const json = await res.json();
         if (!res.ok || json.error) {
@@ -444,6 +642,7 @@
         }
     }
 
+    document.getElementById('ls-telemetry-profile').addEventListener('change', fetchStatus);
     document.getElementById('ls-refresh-btn').addEventListener('click', fetchStatus);
     document.getElementById('ls-pause-btn').addEventListener('click', function () {
         pollingPaused = !pollingPaused;
@@ -453,15 +652,130 @@
     document.getElementById('ls-failopen-off-btn').addEventListener('click', () => setFailOpen(false));
 
     fetchStatus();
-    pollTimer = setInterval(() => {
+    setInterval(() => {
         if (!pollingPaused) fetchStatus();
     }, 3000);
+
+    // Profile Editor Helpers
+    document.getElementById('ls-pf-sg-node').addEventListener('change', function () {
+        const ip = this.options[this.selectedIndex]?.dataset?.ip;
+        if (ip) document.getElementById('ls-pf-sg-ip').value = ip;
+    });
+    document.getElementById('ls-pf-mumbai-node').addEventListener('change', function () {
+        const ip = this.options[this.selectedIndex]?.dataset?.ip;
+        if (ip) {
+            document.getElementById('ls-pf-mumbai-ip').value = ip;
+            if (!document.getElementById('ls-pf-agent-url').value) {
+                document.getElementById('ls-pf-agent-url').value = 'http://' + ip + ':9443';
+            }
+        }
+    });
+    document.getElementById('ls-gen-secret-btn').addEventListener('click', function () {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        document.getElementById('ls-pf-agent-secret').value = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    });
+
+    function loadProfileIntoForm(p) {
+        document.getElementById('ls-profile-form-title').textContent = p ? ('Edit Config Profile: ' + p.name) : 'Create New Config Profile';
+        document.getElementById('ls-pf-id').value = p?.id || '';
+        document.getElementById('ls-pf-name').value = p?.name || '';
+        document.getElementById('ls-pf-sg-node').value = p?.sg_node_id || '';
+        document.getElementById('ls-pf-mumbai-node').value = p?.mumbai_node_id || '';
+        document.getElementById('ls-pf-sg-ip').value = p?.sg_public_ip || '';
+        document.getElementById('ls-pf-mumbai-ip').value = p?.mumbai_public_ip || '';
+        document.getElementById('ls-pf-panel-ip').value = p?.panel_ip || '';
+        document.getElementById('ls-pf-agent-url').value = p?.agent_url || '';
+        document.getElementById('ls-pf-agent-secret').value = '';
+        document.getElementById('ls-pf-agent-secret').placeholder = p?.has_secret ? 'Configured (leave blank to keep)' : 'Paste or generate 64-char hex';
+        document.getElementById('ls-pf-interface').value = p?.interface || 'eth0';
+        document.getElementById('ls-pf-game-port').value = p?.game_port || 25565;
+        document.getElementById('ls-pf-bridge-ip').value = p?.pterodactyl_bridge_ip || '172.18.0.1';
+        document.getElementById('ls-pf-attach-mode').value = p?.attach_mode || 'auto';
+        document.getElementById('ls-pf-max-syn').value = p?.max_syn_pps || 40;
+        document.getElementById('ls-pf-max-pkt').value = p?.max_pkt_pps || 2500;
+        document.getElementById('ls-pf-global-syn').value = p?.global_syn_pps || 2000;
+        document.getElementById('ls-pf-join-ttl').value = p?.default_join_ttl_sec || 45;
+        document.getElementById('ls-pf-max-ttl').value = p?.max_ttl_sec || 300;
+        document.getElementById('ls-pf-attack-pps').value = p?.attack_drop_pps_alert || 5000;
+        document.getElementById('ls-pf-drop-frags').checked = p ? Boolean(p.drop_ip_frags) : true;
+        document.getElementById('ls-pf-drop-udp').checked = p ? Boolean(p.drop_udp_game) : false;
+    }
+
+    document.getElementById('ls-new-profile-btn').addEventListener('click', () => loadProfileIntoForm(null));
+    document.querySelectorAll('.ls-edit-profile').forEach(btn => {
+        btn.addEventListener('click', () => loadProfileIntoForm(JSON.parse(btn.dataset.profile)));
+    });
+    document.querySelectorAll('.ls-activate-profile').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            await fetch('{{ url("/admin/lunar-shield/profiles") }}/' + encodeURIComponent(btn.dataset.id) + '/activate', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
+            });
+            window.location.reload();
+        });
+    });
+    document.querySelectorAll('.ls-delete-profile').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Delete this Lunar Shield config profile?')) return;
+            await fetch('{{ url("/admin/lunar-shield/profiles") }}/' + encodeURIComponent(btn.dataset.id), {
+                method: 'DELETE',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
+            });
+            window.location.reload();
+        });
+    });
+
+    document.getElementById('ls-profile-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        const box = document.getElementById('ls-profile-result');
+        const payload = {
+            id: fd.get('id') || null,
+            name: fd.get('name'),
+            sg_node_id: fd.get('sg_node_id') ? Number(fd.get('sg_node_id')) : null,
+            mumbai_node_id: fd.get('mumbai_node_id') ? Number(fd.get('mumbai_node_id')) : null,
+            sg_public_ip: fd.get('sg_public_ip') || '',
+            mumbai_public_ip: fd.get('mumbai_public_ip') || '',
+            panel_ip: fd.get('panel_ip') || '',
+            agent_url: fd.get('agent_url') || '',
+            agent_secret: fd.get('agent_secret') || '',
+            interface: fd.get('interface'),
+            game_port: Number(fd.get('game_port')),
+            pterodactyl_bridge_ip: fd.get('pterodactyl_bridge_ip'),
+            attach_mode: fd.get('attach_mode'),
+            max_syn_pps: Number(fd.get('max_syn_pps')),
+            max_pkt_pps: Number(fd.get('max_pkt_pps')),
+            global_syn_pps: Number(fd.get('global_syn_pps')),
+            default_join_ttl_sec: Number(fd.get('default_join_ttl_sec')),
+            max_ttl_sec: Number(fd.get('max_ttl_sec')),
+            attack_drop_pps_alert: Number(fd.get('attack_drop_pps_alert')),
+            drop_ip_frags: fd.get('drop_ip_frags') === '1',
+            drop_udp_game: fd.get('drop_udp_game') === '1',
+            set_active: fd.get('set_active') === '1',
+        };
+        const res = await fetch('{{ route("admin.lunar-shield.profiles.save") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        box.style.display = 'block';
+        if (!res.ok || !json.ok) {
+            box.style.background = 'rgba(239,68,68,0.12)';
+            box.style.color = '#fca5a5';
+            box.textContent = json.error || json.message || 'Failed to save profile.';
+        } else {
+            window.location.reload();
+        }
+    });
 
     // Deployment automation generator
     document.getElementById('ls-deploy-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         const fd = new FormData(this);
         const payload = {
+            profile_id: fd.get('profile_id'),
             interface: fd.get('interface'),
             game_port: Number(fd.get('game_port')),
             mumbai_public_ip: fd.get('mumbai_public_ip'),
@@ -474,11 +788,7 @@
 
         const res = await fetch('{{ route("admin.lunar-shield.deploy-bundle") }}', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrf
-            },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
             body: JSON.stringify(payload)
         });
         const json = await res.json();
@@ -518,6 +828,7 @@
 
         const fd = new FormData(this);
         const payload = {
+            profile_id: fd.get('profile_id'),
             mesh_name: fd.get('mesh_name'),
             owner_id: Number(fd.get('owner_id')),
             sg_node_id: Number(fd.get('sg_node_id')),
@@ -531,11 +842,7 @@
         try {
             const res = await fetch('{{ route("admin.lunar-shield.provision") }}', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrf
-                },
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
                 body: JSON.stringify(payload)
             });
             const json = await res.json();
