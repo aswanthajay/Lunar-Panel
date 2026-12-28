@@ -61,10 +61,6 @@ Route::prefix('/application/o')->group(function () {
         ->withoutMiddleware([RequireTwoFactorAuthentication::class, VerifyCsrfToken::class, 'auth.session']);
 });
 
-Route::get('/lunar-shield/install/{token}', [\Pterodactyl\Http\Controllers\Admin\LunarShieldController::class, 'serveInstallScript'])
-    ->withoutMiddleware(['auth', 'auth.session', RequireTwoFactorAuthentication::class])
-    ->name('lunar-shield.install');
-
 Route::get('/{react}', [Base\IndexController::class, 'index'])
     ->where('react', '^(?!(\/)?(api|auth|admin|daemon|oauth|application\/o|\.well-known)).+');
 

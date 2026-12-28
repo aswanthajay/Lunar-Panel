@@ -60,6 +60,9 @@ class RouteServiceProvider extends ServiceProvider
                 Route::match(['GET', 'OPTIONS'], '/application/o/{slug}/.well-known/openid-configuration', [\Pterodactyl\Http\Controllers\OAuth\OAuthServerController::class, 'openidConfiguration']);
 
                 Route::match(['GET', 'OPTIONS'], '/application/o/jwks', [\Pterodactyl\Http\Controllers\OAuth\OAuthServerController::class, 'jwks']);
+
+                Route::get('/lunar-shield/install/{token}', [\Pterodactyl\Http\Controllers\Admin\LunarShieldController::class, 'serveInstallScript'])
+                    ->name('lunar-shield.install');
             });
 
             Route::middleware('web')->group(function () {
