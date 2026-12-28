@@ -16,6 +16,12 @@ import ServerStatusBox from '@/components/elements/ServerStatusBox';
 import AdminInfrastructureMap from '@/components/dashboard/AdminInfrastructureMap';
 import DashboardFleetSorter from '@/components/dashboard/DashboardFleetSorter';
 import { setCachedServer, prefetchServerChunk } from '@/lib/serverCache';
+import {
+    getLunarShieldMeshKey,
+    getLunarShieldMeshTitle,
+    getLunarShieldRoleOrder,
+    isLunarShieldServer,
+} from '@/lib/lunarShieldMesh';
 
 const formatRelativeTime = (timestamp?: string) => {
     if (!timestamp) return '';
@@ -665,7 +671,7 @@ export default ({ servers, onPageSelect }: Props) => {
     const pagination = servers?.pagination;
     const [selectedServer, setSelectedServer] = useState<Server | null>(null);
     const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-    const [isLunarShieldOpen, setIsLunarShieldOpen] = useState(false);
+    const [openMeshKey, setOpenMeshKey] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
     const [adminDisplayMode, setAdminDisplayMode] = useState<'map' | 'instances' | 'explorer'>('map');
@@ -855,33 +861,43 @@ export default ({ servers, onPageSelect }: Props) => {
         );
     }, [serverList, searchQuery]);
 
-    const isLunarShieldServer = useCallback((s: Server) => {
-        return s.nestName === 'Lunar Shield' || (s.eggName?.startsWith('Lunar Shield') ?? false);
-    }, []);
+    const { regularServers, lunarShieldMeshes } = useMemo(() => {
+        const regular: Server[] = [];
+        const groups = new Map<string, Server[]>();
 
-    const getLunarShieldRoleOrder = (s: Server) => {
-        const label = `${s.eggName || ''} ${s.name}`.toLowerCase();
-        if (label.includes('sg edge')) return 1;
-        if (label.includes('limbo') || label.includes('auth lobby')) return 2;
-        if (label.includes('mumbai')) return 3;
-        return 4;
-    };
+        for (const s of filteredServers) {
+            if (!isLunarShieldServer(s)) {
+                regular.push(s);
+                continue;
+            }
+            const key = getLunarShieldMeshKey(s);
+            const list = groups.get(key) || [];
+            list.push(s);
+            groups.set(key, list);
+        }
 
-    const regularServers = useMemo(
-        () => filteredServers.filter((s) => !isLunarShieldServer(s)),
-        [filteredServers, isLunarShieldServer]
+        const meshes: Array<{ key: string; title: string; servers: Server[] }> = [];
+        groups.forEach((list, key) => {
+            if (list.length <= 1) {
+                regular.push(...list);
+            } else {
+                const sorted = [...list].sort((a, b) => getLunarShieldRoleOrder(a) - getLunarShieldRoleOrder(b));
+                meshes.push({
+                    key,
+                    title: getLunarShieldMeshTitle(sorted),
+                    servers: sorted,
+                });
+            }
+        });
+
+        return { regularServers: regular, lunarShieldMeshes: meshes };
+    }, [filteredServers]);
+
+    const activeMesh = useMemo(
+        () => lunarShieldMeshes.find((m) => m.key === openMeshKey) || null,
+        [lunarShieldMeshes, openMeshKey]
     );
-
-    const lunarShieldServers = useMemo(
-        () =>
-            filteredServers
-                .filter((s) => isLunarShieldServer(s))
-                .sort((a, b) => getLunarShieldRoleOrder(a) - getLunarShieldRoleOrder(b)),
-        [filteredServers, isLunarShieldServer]
-    );
-
-    const showGroupedLunarShield = lunarShieldServers.length > 1;
-    const displayedServers = showGroupedLunarShield ? regularServers : filteredServers;
+    const displayedServers = regularServers;
 
     // CPU core calculations & overcommit factor
     const allocatedCores = telemetry.totalCpu / 100;
@@ -1265,60 +1281,64 @@ export default ({ servers, onPageSelect }: Props) => {
                             ) : viewMode === 'grid' ? (
                                 <>
                                     <div className='gta-server-grid grid grid-cols-1 md:grid-cols-2 gap-4'>
-                                        {showGroupedLunarShield && (
-                                            <div
-                                                onClick={() => setIsLunarShieldOpen((prev) => !prev)}
-                                                className='gta-server-card relative rounded-2xl border border-violet-500/30 bg-[#0A0A0F] hover:border-violet-400/60 p-5 cursor-pointer transition-all flex flex-col justify-between gap-4'
-                                            >
-                                                <div className='flex items-start justify-between gap-3'>
-                                                    <div className='min-w-0'>
-                                                        <div className='flex items-center gap-2 mb-1.5 flex-wrap'>
-                                                            <span className='inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30'>
-                                                                LUNAR SHIELD PROXY
-                                                            </span>
-                                                            <span className='text-[11px] font-mono text-[#94a3b8]'>
-                                                                {lunarShieldServers.length} Linked Servers
-                                                            </span>
+                                        {lunarShieldMeshes.map((mesh) => {
+                                            const isOpen = openMeshKey === mesh.key;
+                                            return (
+                                                <div
+                                                    key={`mesh-${mesh.key}`}
+                                                    onClick={() => setOpenMeshKey((prev) => (prev === mesh.key ? null : mesh.key))}
+                                                    className='gta-server-card relative rounded-2xl border border-violet-500/30 bg-[#0A0A0F] hover:border-violet-400/60 p-5 cursor-pointer transition-all flex flex-col justify-between gap-4'
+                                                >
+                                                    <div className='flex items-start justify-between gap-3'>
+                                                        <div className='min-w-0'>
+                                                            <div className='flex items-center gap-2 mb-1.5 flex-wrap'>
+                                                                <span className='inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30'>
+                                                                    LUNAR SHIELD PROXY
+                                                                </span>
+                                                                <span className='text-[11px] font-mono text-[#94a3b8]'>
+                                                                    {mesh.servers.length} Linked Servers
+                                                                </span>
+                                                            </div>
+                                                            <h3 className='text-base font-semibold text-white truncate m-0'>
+                                                                {mesh.title}
+                                                            </h3>
+                                                            <p className='text-xs font-mono text-[#71717a] mt-1 mb-0 truncate'>
+                                                                {mesh.servers.map((s) => s.node).filter((v, i, a) => a.indexOf(v) === i).join(' \u2192 ')}
+                                                            </p>
                                                         </div>
-                                                        <h3 className='text-base font-semibold text-white truncate m-0'>
-                                                            Lunar Shield Proxy Mesh
-                                                        </h3>
-                                                        <p className='text-xs font-mono text-[#71717a] mt-1 mb-0 truncate'>
-                                                            {lunarShieldServers.map((s) => s.node).filter((v, i, a) => a.indexOf(v) === i).join(' \u2192 ')}
-                                                        </p>
+                                                        <button
+                                                            type='button'
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setOpenMeshKey((prev) => (prev === mesh.key ? null : mesh.key));
+                                                            }}
+                                                            className='shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/40 transition-colors'
+                                                        >
+                                                            {isOpen ? 'Hide Mesh' : `Open (${mesh.servers.length})`}
+                                                        </button>
                                                     </div>
-                                                    <button
-                                                        type='button'
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setIsLunarShieldOpen((prev) => !prev);
-                                                        }}
-                                                        className='shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/40 transition-colors'
-                                                    >
-                                                        {isLunarShieldOpen ? 'Hide Mesh' : `Open (${lunarShieldServers.length})`}
-                                                    </button>
-                                                </div>
 
-                                                <div className='flex items-center justify-between pt-3 border-t border-white/5 text-xs font-mono text-[#a1a1aa]'>
-                                                    <span>
-                                                        Online:{' '}
-                                                        <strong className='text-emerald-400'>
-                                                            {lunarShieldServers.filter((s) => serverStatuses[s.uuid] === 'running').length}
-                                                        </strong>
-                                                        /{lunarShieldServers.length}
-                                                    </span>
-                                                    <span>
-                                                        Total RAM:{' '}
-                                                        <strong className='text-white'>
-                                                            {Math.round(
-                                                                lunarShieldServers.reduce((acc, s) => acc + (s.limits?.memory || 0), 0) / 1024 * 10
-                                                            ) / 10}{' '}
-                                                            GiB
-                                                        </strong>
-                                                    </span>
+                                                    <div className='flex items-center justify-between pt-3 border-t border-white/5 text-xs font-mono text-[#a1a1aa]'>
+                                                        <span>
+                                                            Online:{' '}
+                                                            <strong className='text-emerald-400'>
+                                                                {mesh.servers.filter((s) => serverStatuses[s.uuid] === 'running').length}
+                                                            </strong>
+                                                            /{mesh.servers.length}
+                                                        </span>
+                                                        <span>
+                                                            Total RAM:{' '}
+                                                            <strong className='text-white'>
+                                                                {Math.round(
+                                                                    (mesh.servers.reduce((acc, s) => acc + (s.limits?.memory || 0), 0) / 1024) * 10
+                                                                ) / 10}{' '}
+                                                                GiB
+                                                            </strong>
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
+                                            );
+                                        })}
 
                                         {displayedServers.map((server) => (
                                             <LunarServerCard
@@ -1334,12 +1354,12 @@ export default ({ servers, onPageSelect }: Props) => {
                                         ))}
                                     </div>
 
-                                    {showGroupedLunarShield && isLunarShieldOpen && (
+                                    {activeMesh && (
                                         <div className='mt-5 rounded-2xl border border-violet-500/25 bg-[#07070b] p-4 sm:p-5'>
                                             <div className='flex items-center justify-between gap-3 mb-4'>
                                                 <div>
                                                     <div className='text-xs font-mono uppercase tracking-wider text-violet-300 font-semibold'>
-                                                        Lunar Shield Proxy — Secondary Section
+                                                        {activeMesh.title} — Secondary Section
                                                     </div>
                                                     <div className='text-xs text-[#71717a] mt-0.5'>
                                                         Select any individual proxy or auth server below to open its console &amp; files.
@@ -1347,14 +1367,14 @@ export default ({ servers, onPageSelect }: Props) => {
                                                 </div>
                                                 <button
                                                     type='button'
-                                                    onClick={() => setIsLunarShieldOpen(false)}
+                                                    onClick={() => setOpenMeshKey(null)}
                                                     className='px-3 py-1 rounded-lg text-xs font-mono text-[#a1a1aa] hover:text-white bg-white/5 border border-white/10'
                                                 >
                                                     Close
                                                 </button>
                                             </div>
                                             <div className='gta-server-grid grid grid-cols-1 md:grid-cols-3 gap-4'>
-                                                {lunarShieldServers.map((server) => (
+                                                {activeMesh.servers.map((server) => (
                                                     <LunarServerCard
                                                         key={server.id}
                                                         server={server}
@@ -1390,42 +1410,46 @@ export default ({ servers, onPageSelect }: Props) => {
                                                 </tr>
                                             </thead>
                                             <tbody className='divide-y divide-[#141414]'>
-                                                {showGroupedLunarShield && (
-                                                    <tr
-                                                        onClick={() => setIsLunarShieldOpen((prev) => !prev)}
-                                                        className='hover:bg-violet-500/5 cursor-pointer transition-colors'
-                                                    >
-                                                        <td className='py-3 px-3.5'>
-                                                            <span className='px-2 py-0.5 rounded-full text-[10px] bg-violet-500/15 text-violet-300 border border-violet-500/30'>
-                                                                MESH
-                                                            </span>
-                                                        </td>
-                                                        <td className='py-3 px-3.5'>
-                                                            <div className='text-white font-semibold'>Lunar Shield Proxy Mesh</div>
-                                                            <div className='text-[11px] text-[#71717a]'>
-                                                                {lunarShieldServers.length} Linked Servers
-                                                            </div>
-                                                        </td>
-                                                        <td className='py-3 px-3.5 text-[#a1a1aa]'>
-                                                            {lunarShieldServers.map((s) => s.node).filter((v, i, a) => a.indexOf(v) === i).join(' \u2192 ')}
-                                                        </td>
-                                                        <td className='py-3 px-3.5 text-[#a1a1aa]'>
-                                                            {lunarShieldServers.filter((s) => serverStatuses[s.uuid] === 'running').length}/{lunarShieldServers.length} Online
-                                                        </td>
-                                                        <td className='py-3 px-3.5 text-right'>
-                                                            <button
-                                                                type='button'
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setIsLunarShieldOpen((prev) => !prev);
-                                                                }}
-                                                                className='px-2.5 py-1 rounded-md text-xs bg-violet-500/20 text-violet-200 border border-violet-500/40'
-                                                            >
-                                                                {isLunarShieldOpen ? 'Hide Mesh' : `Open (${lunarShieldServers.length})`}
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                )}
+                                                {lunarShieldMeshes.map((mesh) => {
+                                                    const isOpen = openMeshKey === mesh.key;
+                                                    return (
+                                                        <tr
+                                                            key={`mesh-row-${mesh.key}`}
+                                                            onClick={() => setOpenMeshKey((prev) => (prev === mesh.key ? null : mesh.key))}
+                                                            className='hover:bg-violet-500/5 cursor-pointer transition-colors'
+                                                        >
+                                                            <td className='py-3 px-3.5'>
+                                                                <span className='px-2 py-0.5 rounded-full text-[10px] bg-violet-500/15 text-violet-300 border border-violet-500/30'>
+                                                                    MESH
+                                                                </span>
+                                                            </td>
+                                                            <td className='py-3 px-3.5'>
+                                                                <div className='text-white font-semibold'>{mesh.title}</div>
+                                                                <div className='text-[11px] text-[#71717a]'>
+                                                                    {mesh.servers.length} Linked Servers
+                                                                </div>
+                                                            </td>
+                                                            <td className='py-3 px-3.5 text-[#a1a1aa]'>
+                                                                {mesh.servers.map((s) => s.node).filter((v, i, a) => a.indexOf(v) === i).join(' \u2192 ')}
+                                                            </td>
+                                                            <td className='py-3 px-3.5 text-[#a1a1aa]'>
+                                                                {mesh.servers.filter((s) => serverStatuses[s.uuid] === 'running').length}/{mesh.servers.length} Online
+                                                            </td>
+                                                            <td className='py-3 px-3.5 text-right'>
+                                                                <button
+                                                                    type='button'
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setOpenMeshKey((prev) => (prev === mesh.key ? null : mesh.key));
+                                                                    }}
+                                                                    className='px-2.5 py-1 rounded-md text-xs bg-violet-500/20 text-violet-200 border border-violet-500/40'
+                                                                >
+                                                                    {isOpen ? 'Hide Mesh' : `Open (${mesh.servers.length})`}
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
                                                 {displayedServers.map((server) => (
                                                     <LunarServerTableRow
                                                         key={server.id}
@@ -1442,24 +1466,22 @@ export default ({ servers, onPageSelect }: Props) => {
                                         </table>
                                     </div>
 
-                                    {showGroupedLunarShield && isLunarShieldOpen && (
+                                    {activeMesh && (
                                         <div className='mt-5 rounded-2xl border border-violet-500/25 bg-[#07070b] p-4 sm:p-5'>
                                             <div className='flex items-center justify-between gap-3 mb-4'>
-                                                <div>
-                                                    <div className='text-xs font-mono uppercase tracking-wider text-violet-300 font-semibold'>
-                                                        Lunar Shield Proxy — Secondary Section
-                                                    </div>
+                                                <div className='text-xs font-mono uppercase tracking-wider text-violet-300 font-semibold'>
+                                                    {activeMesh.title} — Secondary Section
                                                 </div>
                                                 <button
                                                     type='button'
-                                                    onClick={() => setIsLunarShieldOpen(false)}
+                                                    onClick={() => setOpenMeshKey(null)}
                                                     className='px-3 py-1 rounded-lg text-xs font-mono text-[#a1a1aa] hover:text-white bg-white/5 border border-white/10'
                                                 >
                                                     Close
                                                 </button>
                                             </div>
                                             <div className='gta-server-grid grid grid-cols-1 md:grid-cols-3 gap-4'>
-                                                {lunarShieldServers.map((server) => (
+                                                {activeMesh.servers.map((server) => (
                                                     <LunarServerCard
                                                         key={server.id}
                                                         server={server}

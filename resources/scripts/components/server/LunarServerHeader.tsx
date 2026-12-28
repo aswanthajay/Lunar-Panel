@@ -1,6 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import useSWR from 'swr';
+import { useHistory } from 'react-router-dom';
 import { useUserRole } from '@/plugins/useUserRole';
 import { ServerContext } from '@/state/server';
+import getServers from '@/api/getServers';
+import {
+    getLunarShieldMeshKey,
+    getLunarShieldRoleLabel,
+    getLunarShieldRoleOrder,
+    isLunarShieldServer,
+} from '@/lib/lunarShieldMesh';
 import PowerButtons from '@/components/server/console/PowerButtons';
 import Can from '@/components/elements/Can';
 import CopyOnClick from '@/components/elements/CopyOnClick';
@@ -8,10 +17,26 @@ import ServerStatusBox, { STATUS_CONFIG } from '@/components/elements/ServerStat
 import { useIpBlur } from '@/lib/useIpBlur';
 
 export default () => {
+    const history = useHistory();
     const { isAdmin, rootAdmin } = useUserRole();
     const server = ServerContext.useStoreState((state) => state.server.data);
     const status = ServerContext.useStoreState((state) => state.status.value) || 'offline';
     const isRestarting = ServerContext.useStoreState((state) => state.status.isRestarting);
+
+    const isMeshServer = isLunarShieldServer(server);
+    const { data: fleetResult } = useSWR(
+        isMeshServer ? ['lunar-shield-mesh-peers'] : null,
+        () => getServers({ page: 1, perPage: 50 }),
+        { revalidateOnFocus: false }
+    );
+
+    const meshPeers = useMemo(() => {
+        if (!server || !isMeshServer || !fleetResult?.items) return [];
+        const myKey = getLunarShieldMeshKey(server);
+        return fleetResult.items
+            .filter((s) => isLunarShieldServer(s) && getLunarShieldMeshKey(s) === myKey)
+            .sort((a, b) => getLunarShieldRoleOrder(a) - getLunarShieldRoleOrder(b));
+    }, [server, isMeshServer, fleetResult]);
 
     const serverName    = server?.name || 'Service Instance';
     const serverShortId = server?.id || '';
@@ -177,6 +202,32 @@ export default () => {
                     )}
                 </div>
             </div>
+
+            {meshPeers.length > 1 && (
+                <div className="bg-[#07070c] border-x border-b border-[#1F1F1F] px-3 sm:px-6 py-2 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#9b93b8] mr-1">
+                        Lunar Shield Mesh:
+                    </span>
+                    {meshPeers.map((peer) => {
+                        const active = peer.id === server?.id;
+                        return (
+                            <button
+                                key={peer.id}
+                                type="button"
+                                onClick={() => !active && history.push(`/server/${peer.id}`)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                                    active
+                                        ? 'bg-violet-500/25 text-violet-100 border border-violet-400/50 font-semibold'
+                                        : 'bg-white/5 text-[#a89fc0] hover:text-white border border-white/10 hover:border-violet-400/40'
+                                }`}
+                            >
+                                <span>{getLunarShieldRoleLabel(peer)}</span>
+                                <span className="text-[10px] opacity-70">{peer.node}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
         </div>
     );
 };

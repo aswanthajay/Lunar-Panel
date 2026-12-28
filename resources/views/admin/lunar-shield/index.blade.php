@@ -20,6 +20,7 @@
 
         <div style="display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:12px; background:rgba(18,17,28,0.9); border:1px solid rgba(255,255,255,0.08);">
             <button type="button" class="ls-tab-pill active" data-ls-tab="telemetry">Live XDP Telemetry</button>
+            <button type="button" class="ls-tab-pill" data-ls-tab="provision">Provision Mesh</button>
             <button type="button" class="ls-tab-pill" data-ls-tab="automation">Deployment Automation</button>
             <button type="button" class="ls-tab-pill" data-ls-tab="inventory">Eggs &amp; Proxies ({{ $servers->count() }})</button>
         </div>
@@ -148,7 +149,74 @@
     </div>
 </div>
 
-{{-- TAB 2: DEPLOYMENT AUTOMATION --}}
+{{-- TAB 2: 1-CLICK MESH PROVISIONER --}}
+<div class="ls-tab-panel" id="ls-panel-provision">
+    <div class="ls-card" style="margin-bottom: 16px;">
+        <div class="ls-label" style="margin-bottom: 10px;">1-Click 3-Server Mesh Provisioner (SG Edge + Auth Limbo + Mumbai Proxy)</div>
+        <form id="ls-provision-form">
+            <div class="ls-form-grid">
+                <div>
+                    <label class="ls-label">Project / Mesh Name</label>
+                    <input class="ls-input" name="mesh_name" placeholder="e.g. Survival" required>
+                </div>
+                <div>
+                    <label class="ls-label">Server Owner</label>
+                    <select class="ls-input" name="owner_id" required>
+                        @foreach($users as $u)
+                            <option value="{{ $u->id }}">{{ $u->username }} ({{ $u->email }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">Singapore Node (Needs 2 Free Allocs)</label>
+                    <select class="ls-input" name="sg_node_id" required>
+                        @foreach($nodes as $n)
+                            <option value="{{ $n->id }}" {{ stripos($n->name, 'singapore') !== false ? 'selected' : '' }}>
+                                {{ $n->name }} ({{ $n->free_allocations_count }} free)
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">Mumbai Node (Needs 1 Free Alloc)</label>
+                    <select class="ls-input" name="mumbai_node_id" required>
+                        @foreach($nodes as $n)
+                            <option value="{{ $n->id }}" {{ stripos($n->name, 'mumbai') !== false ? 'selected' : '' }}>
+                                {{ $n->name }} ({{ $n->free_allocations_count }} free)
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">Auth Lobby Engine</label>
+                    <select class="ls-input" name="auth_egg_type">
+                        <option value="limbo" selected>NanoLimbo (~64MB, JPremium / LimboAuth)</option>
+                        <option value="paper">Paper + AuthBridge (AuthMeReloaded)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="ls-label">SG Edge RAM (MB)</label>
+                    <input class="ls-input" type="number" name="sg_memory" value="1024" min="256" required>
+                </div>
+                <div>
+                    <label class="ls-label">Auth Lobby RAM (MB)</label>
+                    <input class="ls-input" type="number" name="auth_memory" value="256" min="64" required>
+                </div>
+                <div>
+                    <label class="ls-label">Mumbai Proxy RAM (MB)</label>
+                    <input class="ls-input" type="number" name="mumbai_memory" value="1024" min="256" required>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <span style="font-size:12px; color:#94a3b8;">Auto-generates matching 32-byte <code>SHARED_SECRET</code>, <code>VELOCITY_SECRET</code>, and <code>[lunar-shield-mesh:*]</code> grouping tag.</span>
+                <button type="submit" class="ls-btn primary" id="ls-provision-submit">Provision 3-Server Mesh</button>
+            </div>
+        </form>
+        <div id="ls-provision-result" style="display:none; margin-top:14px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#a7f3d0; font-size:13px;"></div>
+    </div>
+</div>
+
+{{-- TAB 3: DEPLOYMENT AUTOMATION --}}
 <div class="ls-tab-panel" id="ls-panel-automation">
     <div class="ls-card" style="margin-bottom: 16px;">
         <div class="ls-label" style="margin-bottom: 10px;">SG &rarr; Mumbai Deployment Config &amp; Script Generator</div>
@@ -437,6 +505,64 @@
         const orig = this.textContent;
         this.textContent = 'Copied!';
         setTimeout(() => { this.textContent = orig; }, 1500);
+    });
+
+    // 1-Click Mesh Provisioner
+    document.getElementById('ls-provision-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById('ls-provision-submit');
+        const box = document.getElementById('ls-provision-result');
+        btn.disabled = true;
+        btn.textContent = 'Provisioning...';
+        box.style.display = 'none';
+
+        const fd = new FormData(this);
+        const payload = {
+            mesh_name: fd.get('mesh_name'),
+            owner_id: Number(fd.get('owner_id')),
+            sg_node_id: Number(fd.get('sg_node_id')),
+            mumbai_node_id: Number(fd.get('mumbai_node_id')),
+            auth_egg_type: fd.get('auth_egg_type'),
+            sg_memory: Number(fd.get('sg_memory')),
+            auth_memory: Number(fd.get('auth_memory')),
+            mumbai_memory: Number(fd.get('mumbai_memory')),
+        };
+
+        try {
+            const res = await fetch('{{ route("admin.lunar-shield.provision") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf
+                },
+                body: JSON.stringify(payload)
+            });
+            const json = await res.json();
+            box.style.display = 'block';
+            if (!res.ok || !json.ok) {
+                box.style.background = 'rgba(239,68,68,0.12)';
+                box.style.borderColor = 'rgba(239,68,68,0.4)';
+                box.style.color = '#fca5a5';
+                box.textContent = json.error || 'Provisioning failed.';
+            } else {
+                box.style.background = 'rgba(16,185,129,0.1)';
+                box.style.borderColor = 'rgba(16,185,129,0.3)';
+                box.style.color = '#a7f3d0';
+                box.innerHTML = '<strong>Provisioned ' + json.mesh_tag + ':</strong><ul style="margin:8px 0 0 18px;">' +
+                    json.servers.map(s => `<li><strong>${s.role}:</strong> <a href="/admin/servers/view/${s.id}" style="color:#fff;">${s.name}</a> (<code>${s.identifier}</code> &mdash; ${s.address})</li>`).join('') +
+                    '</ul>';
+            }
+        } catch (err) {
+            box.style.display = 'block';
+            box.style.background = 'rgba(239,68,68,0.12)';
+            box.style.borderColor = 'rgba(239,68,68,0.4)';
+            box.style.color = '#fca5a5';
+            box.textContent = err.message || 'Request failed.';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Provision 3-Server Mesh';
+        }
     });
 })();
 </script>
