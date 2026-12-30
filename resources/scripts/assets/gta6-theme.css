@@ -994,6 +994,15 @@ html[data-theme="gta6"] #main-content .xterm-screen {
   background-color: transparent !important;
 }
 
+html[data-theme="gta6"] #main-content .xterm,
+html[data-theme="gta6"] #main-content .xterm-rows,
+html[data-theme="gta6"] #main-content .xterm-rows span,
+html[data-theme="gta6"] #main-content .xterm-char-measure-element {
+  font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
 html[data-theme="gta6"] #main-content .gta-console-toolbar {
   background: transparent !important;
   border: none !important;
@@ -1074,7 +1083,7 @@ html[data-theme="gta6"] #main-content .gta-console-terminal-wrap {
   background: transparent !important;
   border: none !important;
   border-radius: 16px !important;
-  padding: 12px 14px !important;
+  padding: 14px 18px !important;
   box-shadow: none !important;
   height: clamp(320px, 46vh, 500px) !important;
   min-height: 0 !important;
@@ -1553,7 +1562,7 @@ html[data-theme="gta6"] .gta-console-return span:last-child {
 
   html[data-theme="gta6"] #main-content .gta-console-terminal-wrap {
     height: clamp(240px, 42dvh, 380px) !important;
-    padding: 10px !important;
+    padding: 12px 14px !important;
     border-radius: 12px !important;
   }
 

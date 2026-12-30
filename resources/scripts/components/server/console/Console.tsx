@@ -48,7 +48,7 @@ const terminalProps: ITerminalOptions = {
     allowTransparency: false,
     fontSize: 12.5,
     lineHeight: 1.42,
-    fontFamily: th('fontFamily.mono'),
+    fontFamily: '"JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
     rows: 24,
     theme: terminalTheme,
 };
@@ -500,6 +500,14 @@ export default () => {
         requestAnimationFrame(() => {
             fitTerminal();
         });
+        if (typeof document !== 'undefined' && document.fonts?.ready) {
+            document.fonts.ready.then(() => {
+                if (!disposedRef.current) {
+                    terminal.setOption('fontFamily', terminalProps.fontFamily!);
+                    fitTerminal();
+                }
+            });
+        }
         const settleTimer = window.setTimeout(() => {
             if (!disposedRef.current) {
                 fitTerminal();
