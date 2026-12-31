@@ -15,6 +15,7 @@ import Can from '@/components/elements/Can';
 import CopyOnClick from '@/components/elements/CopyOnClick';
 import ServerStatusBox, { STATUS_CONFIG } from '@/components/elements/ServerStatusBox';
 import { useIpBlur } from '@/lib/useIpBlur';
+import ConnectAiModal from '@/components/server/ConnectAiModal';
 
 export default () => {
     const history = useHistory();
@@ -50,6 +51,7 @@ export default () => {
     const s = STATUS_CONFIG[currentKey] || STATUS_CONFIG.offline;
 
     const [copiedAddress, setCopiedAddress] = useState(false);
+    const [isConnectAiOpen, setIsConnectAiOpen] = useState(false);
     const [ipBlurred, toggleIpBlur] = useIpBlur();
 
     const onCopyAddress = (e: React.MouseEvent) => {
@@ -186,6 +188,18 @@ export default () => {
                         <PowerButtons className="flex items-center gap-2" />
                     </Can>
 
+                    {serverShortId && (
+                        <button
+                            type="button"
+                            onClick={() => setIsConnectAiOpen(true)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] text-violet-200 hover:text-white border border-violet-500/35 hover:border-violet-400/60 bg-violet-500/15 hover:bg-violet-500/25 transition-colors cursor-pointer"
+                            style={{ fontFamily: 'var(--font-sans)', fontWeight: 500 }}
+                            title="Connect Claude, Antigravity or Gemini via MCP"
+                        >
+                            <span>Connect AI</span>
+                        </button>
+                    )}
+
                     {rootAdmin && isAdmin && serverId && (
                         <a
                             href={`/admin/servers/view/${serverId}`}
@@ -227,6 +241,14 @@ export default () => {
                         );
                     })}
                 </div>
+            )}
+            {serverShortId && (
+                <ConnectAiModal
+                    isOpen={isConnectAiOpen}
+                    onClose={() => setIsConnectAiOpen(false)}
+                    serverId={serverShortId}
+                    serverName={serverName}
+                />
             )}
         </div>
     );

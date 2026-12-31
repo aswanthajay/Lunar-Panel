@@ -88,6 +88,8 @@ Route::group([
 
     Route::post('/command', [Client\Servers\CommandController::class, 'index']);
     Route::post('/power', [Client\Servers\PowerController::class, 'index']);
+    Route::match(['GET', 'POST', 'DELETE'], '/mcp', [Client\Servers\ServerMcpController::class, 'handle'])
+        ->name('api:client:server.mcp');
 
     Route::group(['prefix' => '/databases'], function () {
         Route::get('/', [Client\Servers\DatabaseController::class, 'index']);
