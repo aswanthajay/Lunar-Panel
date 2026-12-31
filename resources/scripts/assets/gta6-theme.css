@@ -2154,3 +2154,57 @@ html[data-theme="gta6"] #main-content .gta-fleet-search {
     display: none !important;
   }
 }
+
+/* 21. All Instances & Bots — Final Polish Overrides (Matches Reference 1:1) */
+html[data-theme="gta6"] #main-content .gta-fleet-status-group {
+  background: rgba(25, 19, 37, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  box-shadow: inset 5px 5px 10px #0c0813, inset -4px -4px 9px #281f3c !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-status-btn.is-active {
+  background: #0e091b !important;
+  color: #f8f6fc !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-kpi-grid {
+  padding: 2px 10px !important;
+  border-radius: 26px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-kpi-grid > .gta-kpi-cell {
+  padding: 22px 26px !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-table-wrap thead th.sticky,
+html[data-theme="gta6"] #main-content .gta-fleet-table-wrap td.sticky {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-console-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #f1eef8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  box-shadow: 4px 4px 10px #0c0813, -2px -2px 6px rgba(40, 31, 60, 0.5) !important;
+}
+
+html[data-theme="gta6"] #main-content .gta-fleet-console-btn:hover {
+  background: rgba(139, 92, 246, 0.22) !important;
+  border-color: rgba(139, 92, 246, 0.45) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="gta6"] .gta-keycap-pill {
+  background: #191325 !important;
+  color: #e9e5f3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9999px !important;
+  box-shadow: 3px 3px 8px #0c0813, -2px -2px 6px rgba(40, 31, 60, 0.45) !important;
+}
