@@ -79,7 +79,10 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
         setTestResult(null);
         try {
             const created = await createApiKey(`AI MCP (${serverName} - ${serverId})`, '');
-            setToken(created.secretToken);
+            const fullToken = created.secretToken.startsWith('ptlc_')
+                ? created.secretToken
+                : `${created.identifier}${created.secretToken}`;
+            setToken(fullToken);
         } catch (err) {
             setError(httpErrorToHuman(err));
         } finally {
