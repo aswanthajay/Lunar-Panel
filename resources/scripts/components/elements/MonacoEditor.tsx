@@ -75,9 +75,20 @@ export default ({
     const editorRef = useRef<any>(null);
     const monacoRef = useRef<any>(null);
     const [isReady, setIsReady] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [retryCount, setRetryCount] = useState(0);
     const [wordWrap, setWordWrap] = useState<'on' | 'off'>('on');
     const [showMinimap, setShowMinimap] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 768 : true));
     const [isEmpty, setIsEmpty] = useState(!initialContent || initialContent.trim() === '');
+
+    // Keep latest content & language in refs so async loader.init() never reads a stale empty closure
+    const latestContentRef = useRef(initialContent);
+    latestContentRef.current = initialContent;
+
+    const detectedLanguage = useMemo(() => getMonacoLanguage(filename), [filename]);
+    const activeLanguage = mode || detectedLanguage;
+    const latestLanguageRef = useRef(activeLanguage);
+    latestLanguageRef.current = activeLanguage;
 
     const onContentSavedRef = useRef(onContentSaved);
     useEffect(() => {
@@ -97,9 +108,6 @@ export default ({
         }
     }, [fetchContent]);
 
-    const detectedLanguage = useMemo(() => getMonacoLanguage(filename), [filename]);
-    const activeLanguage = mode || detectedLanguage;
-
     useEffect(() => {
         if (onModeChanged && !mode) {
             onModeChanged(detectedLanguage);
@@ -109,6 +117,8 @@ export default ({
     useEffect(() => {
         let isMounted = true;
         let editorInstance: any = null;
+        let resizeObserver: ResizeObserver | null = null;
+        setLoadError(null);
 
         loader.init().then((monaco) => {
             if (!isMounted || !containerRef.current) return;
@@ -157,10 +167,11 @@ export default ({
                 },
             });
 
-            // Create Monaco Editor Instance
+            // Create Monaco Editor Instance using the LATEST content/language refs
+            const startContent = latestContentRef.current ?? '';
             editorInstance = monaco.editor.create(containerRef.current, {
-                value: initialContent,
-                language: activeLanguage,
+                value: startContent,
+                language: latestLanguageRef.current,
                 theme: 'votion-dark',
                 fontSize: 13,
                 fontFamily: '"JetBrains Mono", Menlo, Monaco, "Courier New", monospace',
@@ -202,6 +213,7 @@ export default ({
             });
 
             editorRef.current = editorInstance;
+            setIsEmpty(!startContent || startContent.trim() === '');
 
             // Track content changes for empty-state placeholder
             editorInstance.onDidChangeModelContent(() => {
@@ -217,18 +229,47 @@ export default ({
             // Register fetchContent callback for parent container
             fetchContentRef.current?.(() => Promise.resolve(editorInstance.getValue()));
 
+            // Ensure Monaco measures correctly after transitions / webfont load
+            const relayout = () => {
+                if (isMounted && editorInstance) {
+                    try {
+                        editorInstance.layout();
+                    } catch {
+                        // ignore disposed layout calls
+                    }
+                }
+            };
+            requestAnimationFrame(relayout);
+            const t1 = window.setTimeout(relayout, 120);
+            if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+                resizeObserver = new ResizeObserver(relayout);
+                resizeObserver.observe(containerRef.current);
+            }
+            if (typeof document !== 'undefined' && document.fonts?.ready) {
+                document.fonts.ready.then(relayout);
+            }
+
             setIsReady(true);
+
+            return () => window.clearTimeout(t1);
         }).catch((err) => {
             console.error('Failed to initialize Monaco Editor:', err);
+            if (isMounted) {
+                setLoadError(err?.message || 'Could not load Monaco Editor engine.');
+            }
         });
 
         return () => {
             isMounted = false;
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+            }
             if (editorInstance) {
                 editorInstance.dispose();
+                editorRef.current = null;
             }
         };
-    }, []);
+    }, [retryCount]);
 
     // Update content when initialContent changes
     useEffect(() => {
@@ -341,11 +382,24 @@ export default ({
             {/* Editor Canvas */}
             <div className="gta-editor-well relative w-full h-[50dvh] sm:h-[calc(100vh-22rem)] min-h-[280px] sm:min-h-[440px]">
                 {!isReady && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#0A0A0A] text-xs text-[#656B6B] font-mono z-10">
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-zinc-400 animate-ping" />
-                            <span>Initializing Monaco Editor engine…</span>
-                        </div>
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#0A0A0A] text-xs text-[#656B6B] font-mono z-10 px-4">
+                        {loadError ? (
+                            <div className="flex flex-col items-center gap-3 text-center">
+                                <span className="text-amber-300">Editor failed to load: {loadError}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setRetryCount((c) => c + 1)}
+                                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer"
+                                >
+                                    Retry Editor
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-zinc-400 animate-ping" />
+                                <span>Initializing Monaco Editor engine…</span>
+                            </div>
+                        )}
                     </div>
                 )}
                 {isReady && isEmpty && (
