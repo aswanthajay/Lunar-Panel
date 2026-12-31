@@ -9,13 +9,15 @@ interface Props {
     serverName: string;
 }
 
-type ClientTab = 'antigravity' | 'claude-code' | 'gemini-cli' | 'claude-desktop';
+type ClientTab = 'prompt' | 'antigravity' | 'claude-code' | 'gemini-cli' | 'claude-desktop';
 
 export default ({ isOpen, onClose, serverId, serverName }: Props) => {
     const [token, setToken] = useState('');
     const [loading, setLoading] = useState(false);
+    const [testing, setTesting] = useState(false);
+    const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<ClientTab>('antigravity');
+    const [activeTab, setActiveTab] = useState<ClientTab>('prompt');
     const [copied, setCopied] = useState(false);
 
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://terminal.lunarcloud.in';
@@ -23,13 +25,13 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
     const mcpName = `lunar-${serverId}`;
     const displayToken = token.trim() || '<YOUR_PTLC_API_KEY>';
 
-    const snippet = useMemo(() => {
-        if (activeTab === 'antigravity') {
-            return JSON.stringify(
+    const mcpJson = useMemo(
+        () =>
+            JSON.stringify(
                 {
                     mcpServers: {
                         [mcpName]: {
-                            serverUrl: mcpUrl,
+                            url: mcpUrl,
                             headers: {
                                 Authorization: `Bearer ${displayToken}`,
                             },
@@ -38,7 +40,16 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                 },
                 null,
                 2
-            );
+            ),
+        [mcpName, mcpUrl, displayToken]
+    );
+
+    const snippet = useMemo(() => {
+        if (activeTab === 'prompt') {
+            return `Add this Lunar Cloud MCP server to my global mcp_config.json (merge into mcpServers) and verify the connection & list its tools:\n\n\`\`\`json\n${mcpJson}\n\`\`\``;
+        }
+        if (activeTab === 'antigravity') {
+            return mcpJson;
         }
         if (activeTab === 'claude-code') {
             return `claude mcp add --transport http ${mcpName} "${mcpUrl}" --header "Authorization: Bearer ${displayToken}"`;
@@ -58,13 +69,14 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
             null,
             2
         );
-    }, [activeTab, mcpName, mcpUrl, displayToken]);
+    }, [activeTab, mcpJson, mcpName, mcpUrl, displayToken]);
 
     if (!isOpen) return null;
 
     const handleGenerateKey = async () => {
         setLoading(true);
         setError(null);
+        setTestResult(null);
         try {
             const created = await createApiKey(`AI MCP (${serverName} - ${serverId})`, '');
             setToken(created.secretToken);
@@ -72,6 +84,36 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
             setError(httpErrorToHuman(err));
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleTestMcp = async () => {
+        setTesting(true);
+        setTestResult(null);
+        try {
+            const headers: Record<string, string> = {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+            };
+            if (token.trim()) {
+                headers.Authorization = `Bearer ${token.trim()}`;
+            }
+            const res = await fetch(mcpUrl, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+            });
+            const data = await res.json();
+            const count = data?.result?.tools?.length;
+            if (res.ok && typeof count === 'number') {
+                setTestResult({ ok: true, msg: `Connected! ${count} MCP tools ready.` });
+            } else {
+                setTestResult({ ok: false, msg: data?.error?.message || `HTTP ${res.status}` });
+            }
+        } catch (err: any) {
+            setTestResult({ ok: false, msg: err?.message || 'Connection test failed.' });
+        } finally {
+            setTesting(false);
         }
     };
 
@@ -99,7 +141,7 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                             Connect Claude, Antigravity or Gemini
                         </h2>
                         <p className="text-xs text-[#94a3b8] mt-1 mb-0">
-                            Give your AI assistant secure MCP access to read/edit files, inspect console logs, and run commands on{' '}
+                            1. Generate a key &rarr; 2. Copy the <strong>1-Click Paste Prompt</strong> into Antigravity or Claude for{' '}
                             <code className="text-violet-300">{serverName}</code>.
                         </p>
                     </div>
@@ -118,14 +160,24 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                         <span className="text-xs font-mono font-semibold text-[#e2e8f0]">
                             1. Client API Key (<code>ptlc_...</code>)
                         </span>
-                        <button
-                            type="button"
-                            disabled={loading}
-                            onClick={handleGenerateKey}
-                            className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-violet-600/30 hover:bg-violet-600/45 text-violet-100 border border-violet-400/40 cursor-pointer disabled:opacity-50"
-                        >
-                            {loading ? 'Generating...' : 'Generate New AI Key'}
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                disabled={testing}
+                                onClick={handleTestMcp}
+                                className="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-white/5 hover:bg-white/10 text-[#cbd5e1] border border-white/15 cursor-pointer disabled:opacity-50"
+                            >
+                                {testing ? 'Testing...' : 'Test MCP'}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={handleGenerateKey}
+                                className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-violet-600/30 hover:bg-violet-600/45 text-violet-100 border border-violet-400/40 cursor-pointer disabled:opacity-50"
+                            >
+                                {loading ? 'Generating...' : 'Generate New AI Key'}
+                            </button>
+                        </div>
                     </div>
                     <input
                         type="text"
@@ -137,7 +189,12 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                     {error && <div className="text-xs text-red-400 mt-2 font-mono">{error}</div>}
                     {token && (
                         <div className="text-[11px] text-emerald-400 mt-1.5 font-mono">
-                            Key generated! Copy your config below — this secret token is only shown once.
+                            Key generated! Copy the 1-Click Paste Prompt below and paste it directly into Antigravity or Claude.
+                        </div>
+                    )}
+                    {testResult && (
+                        <div className={`text-[11px] mt-1.5 font-mono ${testResult.ok ? 'text-emerald-400' : 'text-amber-300'}`}>
+                            {testResult.msg}
                         </div>
                     )}
                 </div>
@@ -146,10 +203,11 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                 <div className="flex flex-wrap gap-1.5 mb-2.5">
                     {(
                         [
-                            ['antigravity', 'Antigravity / Cursor'],
+                            ['prompt', '1-Click Paste Prompt'],
+                            ['antigravity', 'Antigravity / Cursor JSON'],
                             ['claude-code', 'Claude Code CLI'],
                             ['gemini-cli', 'Gemini CLI'],
-                            ['claude-desktop', 'Claude Desktop'],
+                            ['claude-desktop', 'Claude Desktop (npx)'],
                         ] as [ClientTab, string][]
                     ).map(([key, label]) => (
                         <button
