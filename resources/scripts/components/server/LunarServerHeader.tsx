@@ -189,15 +189,38 @@ export default () => {
                     </Can>
 
                     {serverShortId && (
-                        <button
-                            type="button"
-                            onClick={() => setIsConnectAiOpen(true)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] text-violet-200 hover:text-white border border-violet-500/35 hover:border-violet-400/60 bg-violet-500/15 hover:bg-violet-500/25 transition-colors cursor-pointer"
-                            style={{ fontFamily: 'var(--font-sans)', fontWeight: 500 }}
-                            title="Connect Claude, Antigravity or Gemini via MCP"
-                        >
-                            <span>Connect AI</span>
-                        </button>
+                        <>
+                            <style>{`
+                                @keyframes lunarGeminiShift {
+                                    0% { background-position: 0% 50%; }
+                                    50% { background-position: 100% 50%; }
+                                    100% { background-position: 0% 50%; }
+                                }
+                                .lunar-gemini-btn {
+                                    background: linear-gradient(110deg, rgba(66,133,244,0.28), rgba(155,114,203,0.34), rgba(217,101,112,0.30), rgba(56,189,248,0.28));
+                                    background-size: 300% 300%;
+                                    animation: lunarGeminiShift 4.5s ease infinite;
+                                    border: 1px solid rgba(155,114,203,0.55);
+                                    box-shadow: 0 0 12px rgba(155,114,203,0.22);
+                                }
+                                .lunar-gemini-btn:hover {
+                                    box-shadow: 0 0 18px rgba(66,133,244,0.35), 0 0 10px rgba(217,101,112,0.28);
+                                    border-color: rgba(217,101,112,0.65);
+                                }
+                            `}</style>
+                            <button
+                                type="button"
+                                onClick={() => setIsConnectAiOpen(true)}
+                                className="lunar-gemini-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-white transition-all cursor-pointer"
+                                style={{ fontFamily: 'var(--font-sans)', fontWeight: 600 }}
+                                title="Connect Claude, Antigravity or Gemini via MCP"
+                            >
+                                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" />
+                                </svg>
+                                <span>Connect AI</span>
+                            </button>
+                        </>
                     )}
 
                     {rootAdmin && isAdmin && serverId && (
