@@ -1,6 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import createApiKey from '@/api/account/createApiKey';
 import { httpErrorToHuman } from '@/api/http';
+
+interface McpActivityEntry {
+    id: string;
+    tool: string;
+    target: string;
+    ok: boolean;
+    at: string;
+}
+
+const formatRelative = (iso: string): string => {
+    const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diff < 5) return 'just now';
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    return `${Math.floor(diff / 3600)}h ago`;
+};
 
 interface Props {
     isOpen: boolean;
@@ -19,6 +35,36 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
     const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<ClientTab>('prompt');
     const [copied, setCopied] = useState(false);
+    const [activity, setActivity] = useState<McpActivityEntry[]>([]);
+    const [showActivity, setShowActivity] = useState(false);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        let cancelled = false;
+
+        const poll = async () => {
+            try {
+                const res = await fetch(`/api/client/servers/${serverId}/mcp/activity`, {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!cancelled && Array.isArray(data?.entries)) {
+                    setActivity(data.entries);
+                }
+            } catch {
+                // Silent poll failure
+            }
+        };
+
+        poll();
+        const timer = window.setInterval(poll, 3000);
+        return () => {
+            cancelled = true;
+            window.clearInterval(timer);
+        };
+    }, [isOpen, serverId]);
 
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://terminal.lunarcloud.in';
     const mcpUrl = `${origin}/api/client/servers/${serverId}/mcp`;
@@ -241,11 +287,62 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                     </pre>
                 </div>
 
+                {/* Live MCP Activity Feed (compact, zero theme impact) */}
+                <div className="mt-3 rounded-xl border border-white/10 bg-[#0d0a16]">
+                    <button
+                        type="button"
+                        onClick={() => setShowActivity((v) => !v)}
+                        className="w-full px-3 py-2 flex items-center justify-between text-xs font-mono text-[#cbd5e1] bg-transparent border-0 cursor-pointer"
+                    >
+                        <span className="inline-flex items-center gap-2">
+                            <span
+                                className={`inline-block w-1.5 h-1.5 rounded-full ${
+                                    activity.length > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-600'
+                                }`}
+                            />
+                            <span>Live MCP Activity</span>
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white/10 text-violet-200">
+                                {activity.length}
+                            </span>
+                        </span>
+                        <span className="text-[11px] text-[#64748b]">
+                            {showActivity ? 'Hide' : activity[0] ? `${activity[0].tool} ${activity[0].target}`.trim() : 'Waiting'}
+                        </span>
+                    </button>
+                    {showActivity && (
+                        <div className="border-t border-white/5 max-h-36 overflow-y-auto px-3 py-2 space-y-1.5">
+                            {activity.length === 0 ? (
+                                <div className="text-[11px] font-mono text-[#64748b] py-1">
+                                    No AI tool calls recorded yet for this server.
+                                </div>
+                            ) : (
+                                activity.map((entry) => (
+                                    <div
+                                        key={entry.id}
+                                        className="flex items-center justify-between gap-2 text-[11px] font-mono"
+                                    >
+                                        <span className="min-w-0 truncate">
+                                            <span className={entry.ok ? 'text-emerald-400 mr-1.5' : 'text-red-400 mr-1.5'}>
+                                                {entry.ok ? '●' : '✕'}
+                                            </span>
+                                            <span className="text-violet-200">{entry.tool}</span>
+                                            {entry.target && (
+                                                <span className="text-[#94a3b8] ml-1.5">{entry.target}</span>
+                                            )}
+                                        </span>
+                                        <span className="text-[#64748b] shrink-0">{formatRelative(entry.at)}</span>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+
                 <div className="mt-3 text-[11px] font-mono text-[#64748b]">
                     MCP Tools: <code>list_files</code>, <code>read_file</code>, <code>write_file</code>,{' '}
-                    <code>create_directory</code>, <code>rename_file</code>, <code>delete_files</code>,{' '}
-                    <code>read_console_tail</code>, <code>send_console_command</code>, <code>send_power_action</code>,{' '}
-                    <code>get_server_status</code>, <code>get_startup_variables</code>.
+                    <code>edit_file</code>, <code>create_directory</code>, <code>rename_file</code>,{' '}
+                    <code>delete_files</code>, <code>read_console_tail</code>, <code>send_console_command</code>,{' '}
+                    <code>send_power_action</code>, <code>get_server_status</code>, <code>get_startup_variables</code>.
                 </div>
             </div>
         </div>

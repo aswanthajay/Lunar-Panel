@@ -5,6 +5,7 @@ namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Facades\Activity;
@@ -92,7 +93,9 @@ class ServerMcpController extends ClientApiController
             case 'tools/call':
                 $toolName = (string) ($params['name'] ?? '');
                 $args = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
-                return $this->rpcResult($id, $this->callTool($request, $server, $toolName, $args));
+                $result = $this->callTool($request, $server, $toolName, $args);
+                $this->recordActivity($server, $toolName, $args, empty($result['isError']));
+                return $this->rpcResult($id, $result);
 
             default:
                 return response()->json([
@@ -101,6 +104,18 @@ class ServerMcpController extends ClientApiController
                     'error' => ['code' => -32601, 'message' => "Method not found: {$method}"],
                 ], 200);
         }
+    }
+
+    /**
+     * Return recent MCP tool calls for the live feed inside Connect AI.
+     */
+    public function activity(Request $request, Server $server): JsonResponse
+    {
+        $entries = Cache::get($this->activityCacheKey($server), []);
+        return response()->json([
+            'ok' => true,
+            'entries' => is_array($entries) ? array_values($entries) : [],
+        ]);
     }
 
     protected function availableTools(Request $request, Server $server): array
@@ -154,6 +169,23 @@ class ServerMcpController extends ClientApiController
                     'properties' => [
                         'file' => ['type' => 'string', 'description' => 'Target file path (e.g. "/index.js")'],
                         'content' => ['type' => 'string', 'description' => 'Full UTF-8 file content to write'],
+                    ],
+                ],
+            ];
+        }
+
+        if ($user->can(Permission::ACTION_FILE_UPDATE, $server)) {
+            $tools[] = [
+                'name' => 'edit_file',
+                'description' => 'Safely patch an existing text/config file using targeted search-and-replace instead of overwriting the whole file.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['file', 'search', 'replace'],
+                    'properties' => [
+                        'file' => ['type' => 'string', 'description' => 'Target file path (e.g. "/server.properties", "/plugins/config.yml", "/server.cfg")'],
+                        'search' => ['type' => 'string', 'description' => 'Exact existing text to find (include enough surrounding lines to be unique)'],
+                        'replace' => ['type' => 'string', 'description' => 'Replacement text'],
+                        'replace_all' => ['type' => 'boolean', 'description' => 'Replace all occurrences instead of requiring a unique match (default false)'],
                     ],
                 ],
             ];
@@ -326,6 +358,40 @@ class ServerMcpController extends ClientApiController
                     return $this->toolText("Successfully wrote {$file}.");
                 }
 
+                case 'edit_file': {
+                    if (!$user->can(Permission::ACTION_FILE_UPDATE, $server)) {
+                        return $this->toolError('Permission denied: file.update required.');
+                    }
+                    $file = trim((string) ($args['file'] ?? ''));
+                    $search = (string) ($args['search'] ?? '');
+                    $replace = (string) ($args['replace'] ?? '');
+                    $replaceAll = (bool) ($args['replace_all'] ?? false);
+                    if ($file === '' || $search === '' || !array_key_exists('replace', $args)) {
+                        return $this->toolError('Parameters "file", "search", and "replace" are required.');
+                    }
+                    $content = $this->fileRepository->setServer($server)->getContent(
+                        $file,
+                        config('pterodactyl.files.max_edit_size')
+                    );
+                    $matches = substr_count($content, $search);
+                    if ($matches === 0) {
+                        return $this->toolError("Search text not found in {$file}.");
+                    }
+                    if ($matches > 1 && !$replaceAll) {
+                        return $this->toolError("Search text matched {$matches} locations in {$file}. Provide more surrounding context to make it unique, or set replace_all: true.");
+                    }
+                    if ($replaceAll) {
+                        $updated = str_replace($search, $replace, $content, $count);
+                    } else {
+                        $pos = strpos($content, $search);
+                        $updated = substr_replace($content, $replace, $pos, strlen($search));
+                        $count = 1;
+                    }
+                    $this->fileRepository->setServer($server)->putContent($file, $updated);
+                    Activity::event('server:file.write')->property('file', $file)->log();
+                    return $this->toolText("Patched {$file} ({$count} replacement" . ($count === 1 ? '' : 's') . ").");
+                }
+
                 case 'create_directory': {
                     if (!$user->can(Permission::ACTION_FILE_CREATE, $server)) {
                         return $this->toolError('Permission denied: file.create required.');
@@ -450,6 +516,52 @@ class ServerMcpController extends ClientApiController
         ];
 
         return preg_replace(array_keys($patterns), array_values($patterns), $text) ?? $text;
+    }
+
+    protected function activityCacheKey(Server $server): string
+    {
+        return 'mcp_activity:' . $server->uuid;
+    }
+
+    protected function summarizeTarget(string $tool, array $args): string
+    {
+        $raw = match ($tool) {
+            'list_files' => (string) ($args['directory'] ?? '/'),
+            'read_file', 'write_file', 'edit_file' => (string) ($args['file'] ?? ''),
+            'create_directory' => rtrim((string) ($args['root'] ?? '/'), '/') . '/' . ltrim((string) ($args['name'] ?? ''), '/'),
+            'rename_file' => (string) ($args['from'] ?? '') . ' -> ' . (string) ($args['to'] ?? ''),
+            'delete_files' => is_array($args['files'] ?? null) ? implode(', ', array_slice($args['files'], 0, 3)) : '',
+            'send_console_command' => (string) ($args['command'] ?? ''),
+            'send_power_action' => (string) ($args['signal'] ?? ''),
+            'read_console_tail' => 'last ' . max(1, min(200, (int) ($args['lines'] ?? 60))) . ' lines',
+            default => '',
+        };
+
+        $clean = $this->redactSecrets(trim($raw));
+        return mb_strlen($clean) > 80 ? mb_substr($clean, 0, 77) . '...' : $clean;
+    }
+
+    protected function recordActivity(Server $server, string $tool, array $args, bool $ok): void
+    {
+        try {
+            $key = $this->activityCacheKey($server);
+            $entries = Cache::get($key, []);
+            if (!is_array($entries)) {
+                $entries = [];
+            }
+
+            array_unshift($entries, [
+                'id' => bin2hex(random_bytes(6)),
+                'tool' => $tool,
+                'target' => $this->summarizeTarget($tool, $args),
+                'ok' => $ok,
+                'at' => now()->toIso8601String(),
+            ]);
+
+            Cache::put($key, array_slice($entries, 0, 30), now()->addHours(24));
+        } catch (\Throwable) {
+            // Non-blocking activity log
+        }
     }
 
     protected function rpcResult(mixed $id, array|object $result): JsonResponse
