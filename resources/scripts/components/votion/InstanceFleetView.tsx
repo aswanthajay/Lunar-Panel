@@ -463,50 +463,75 @@ export const InstanceFleetView: React.FC = () => {
                     </div>
 
                     <div className="gta-fleet-controls flex flex-wrap items-center gap-3.5 sm:gap-4">
-                        {/* Page Size Dropdown Control */}
-                        <div className="gta-fleet-show flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md px-2.5 py-1 gap-2 text-xs font-mono">
-                            <span className="text-[10px] uppercase tracking-wider text-[#6B7280]">Show:</span>
-                            <select
-                                value={pageSize}
-                                onChange={(e) => {
-                                    setPageSize(Number(e.target.value));
-                                    setPage(1);
-                                }}
-                                className="bg-transparent text-[#FFFFFF] text-[11px] font-mono cursor-pointer border-none outline-none pr-1"
-                            >
-                                <option value={25} className="bg-[#0A0A0A] text-[#FFFFFF]">25 rows</option>
-                                <option value={50} className="bg-[#0A0A0A] text-[#FFFFFF]">50 rows</option>
-                                <option value={100} className="bg-[#0A0A0A] text-[#FFFFFF]">100 rows</option>
-                            </select>
+                        {/* Filter Pill Switcher */}
+                        <div className="flex items-center gap-2.5">
+                            <span className="text-[10px] font-mono text-[#6B7280] uppercase tracking-wider">Status</span>
+                            <div className="gta-fleet-status-group flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-full p-1 gap-1">
+                                {(['all', 'running', 'stopped'] as const).map((t) => {
+                                    const count =
+                                        t === 'all'
+                                            ? telemetry.totalInstances
+                                            : t === 'running'
+                                            ? telemetry.runningCount
+                                            : telemetry.stoppedCount;
+                                    const isActive = filterType === t;
+                                    return (
+                                        <button
+                                            key={t}
+                                            type="button"
+                                            onClick={() => setFilterType(t)}
+                                            className={`gta-fleet-status-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] uppercase font-mono tracking-wider transition-colors cursor-pointer border-none ${
+                                                isActive
+                                                    ? 'is-active bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
+                                                    : 'bg-transparent text-[#737373] hover:text-[#FFFFFF]'
+                                            }`}
+                                        >
+                                            <span>{t}</span>
+                                            <span className={isActive ? 'text-[#34D399]' : 'opacity-70'}>{count}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
 
-                        {/* Filter Pill Switcher */}
-                        <div className="gta-fleet-status-group flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-md p-1 gap-1">
-                            <span className="text-[10px] font-mono text-[#6B7280] px-1.5 uppercase tracking-wider">Status:</span>
-                            {(['all', 'running', 'stopped'] as const).map((t) => (
-                                <button
-                                    key={t}
-                                    type="button"
-                                    onClick={() => setFilterType(t)}
-                                    className={`gta-fleet-status-btn px-3 py-1 rounded text-[11px] uppercase font-mono tracking-wider transition-colors cursor-pointer border-none ${
-                                        filterType === t
-                                            ? 'is-active bg-[#FFFFFF] text-[#000000] font-semibold shadow-sm'
-                                            : 'bg-transparent text-[#737373] hover:text-[#FFFFFF]'
-                                    }`}
+                        {/* Page Size Dropdown Control */}
+                        <div className="flex items-center gap-2">
+                            <span className="text-[10px] uppercase tracking-wider font-mono text-[#6B7280]">Show</span>
+                            <div className="gta-fleet-show flex items-center bg-[#0A0A0A] border border-[#1F1F1F] rounded-full px-3 py-1.5 gap-2 text-xs font-mono">
+                                <select
+                                    value={pageSize}
+                                    onChange={(e) => {
+                                        setPageSize(Number(e.target.value));
+                                        setPage(1);
+                                    }}
+                                    className="bg-transparent text-[#FFFFFF] text-[11px] font-mono cursor-pointer border-none outline-none pr-1"
                                 >
-                                    {t}
-                                </button>
-                            ))}
+                                    <option value={25} className="bg-[#0A0A0A] text-[#FFFFFF]">25 rows</option>
+                                    <option value={50} className="bg-[#0A0A0A] text-[#FFFFFF]">50 rows</option>
+                                    <option value={100} className="bg-[#0A0A0A] text-[#FFFFFF]">100 rows</option>
+                                </select>
+                            </div>
                         </div>
 
                         {/* Search Bar */}
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Filter servers, bots, nodes..."
-                            className="gta-fleet-search w-56 text-xs bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] focus:border-[#FFFFFF] rounded-md px-3.5 py-1.5 text-[#FFFFFF] placeholder-[#525252] font-mono outline-none transition-colors"
-                        />
+                        <div className="gta-fleet-search-wrap relative flex items-center ml-auto">
+                            <svg
+                                className="w-3.5 h-3.5 text-[#6b6285] absolute left-3.5 pointer-events-none"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={2}
+                            >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Filter servers, bots, nodes"
+                                className="gta-fleet-search w-64 text-xs bg-[#000000] border border-[#1F1F1F] hover:border-[#383838] focus:border-[#FFFFFF] rounded-full pl-9 pr-4 py-2 text-[#FFFFFF] placeholder-[#6b6285] font-mono outline-none transition-colors"
+                            />
+                        </div>
                     </div>
                 </div>
 
