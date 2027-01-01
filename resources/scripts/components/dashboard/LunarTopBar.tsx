@@ -1143,7 +1143,7 @@ const ThemeQuickSwitcher: React.FC = () => {
     }, []);
 
     const options: { id: ThemeMode; label: string; dot: string }[] = [
-        { id: 'gta6', label: 'GTA VI', dot: '#ff4fa3' },
+        { id: 'gta6', label: 'Latest Panel', dot: '#ff4fa3' },
         { id: 'dark', label: 'Dark', dot: '#262626' },
     ];
 
@@ -1163,7 +1163,7 @@ const ThemeQuickSwitcher: React.FC = () => {
             </button>
 
             {open && (
-                <div className="absolute right-0 top-10 w-40 bg-white dark:bg-[#121212] border border-[#dedfdf] dark:border-[#262626] rounded-lg shadow-xl py-1.5 z-[350] text-xs">
+                <div className="absolute right-0 top-10 w-44 bg-white dark:bg-[#121212] border border-[#dedfdf] dark:border-[#262626] rounded-lg shadow-xl py-1.5 z-[350] text-xs">
                     <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#656b6b] dark:text-[#a0a0a0]">
                         Theme
                     </div>

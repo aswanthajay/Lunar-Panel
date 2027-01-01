@@ -74,7 +74,7 @@ export default () => {
                             Interface Theme
                         </h2>
                         <p className="text-[11px] font-sans text-[#737373] mt-0.5 m-0">
-                            Switch between GTA VI Vice City Edition or Dark Obsidian
+                            Switch between Latest Panel or Dark Obsidian
                         </p>
                     </div>
                 </div>
@@ -83,7 +83,7 @@ export default () => {
                         {[
                             {
                                 id: 'gta6' as ThemeMode,
-                                title: 'GTA VI — Vice City',
+                                title: 'Latest Panel',
                                 desc: 'Midnight-indigo, atmospheric magenta glow, Oswald display & mint telemetry.',
                             },
                             {
