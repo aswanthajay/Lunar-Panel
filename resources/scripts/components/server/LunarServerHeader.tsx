@@ -211,7 +211,7 @@ export default () => {
                             <button
                                 type="button"
                                 onClick={() => setIsConnectAiOpen(true)}
-                                className="lunar-gemini-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-white transition-all cursor-pointer"
+                                className="lunar-gemini-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-white whitespace-nowrap shrink-0 transition-all cursor-pointer"
                                 style={{ fontFamily: 'var(--font-sans)', fontWeight: 600 }}
                                 title="Connect Claude, Antigravity or Gemini via MCP"
                             >
