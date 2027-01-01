@@ -14,7 +14,7 @@ import {
     clearRecentDownloads,
 } from '@/helpers';
 import { bytesToString } from '@/lib/formatters';
-import { ThemeMode, getActiveTheme, applyTheme, subscribeThemeChange } from '@/lib/theme';
+import { ThemeMode, LEGACY_DARK_ENABLED, getActiveTheme, applyTheme, subscribeThemeChange } from '@/lib/theme';
 
 interface DownloadTool {
     id: string;
@@ -1145,7 +1145,7 @@ const ThemeQuickSwitcher: React.FC = () => {
     const options: { id: ThemeMode; label: string; dot: string }[] = [
         { id: 'gta6', label: 'Latest Panel', dot: '#ff4fa3' },
         { id: 'dark-latest', label: 'Dark Latest', dot: '#71717a' },
-        { id: 'dark', label: 'Dark', dot: '#262626' },
+        ...(LEGACY_DARK_ENABLED ? [{ id: 'dark' as ThemeMode, label: 'Dark', dot: '#262626' }] : []),
     ];
 
     const current = options.find((o) => o.id === mode) || options[0];

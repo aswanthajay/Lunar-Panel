@@ -9,7 +9,7 @@ import ConfigureTwoFactorForm from '@/components/dashboard/forms/ConfigureTwoFac
 import ManagePasskeysForm from '@/components/dashboard/forms/ManagePasskeysForm';
 import MessageBox from '@/components/MessageBox';
 import { useLocation, Link } from 'react-router-dom';
-import { ThemeMode, getActiveTheme, applyTheme, subscribeThemeChange } from '@/lib/theme';
+import { ThemeMode, LEGACY_DARK_ENABLED, getActiveTheme, applyTheme, subscribeThemeChange } from '@/lib/theme';
 
 export default () => {
     const { state } = useLocation<undefined | { twoFactorRedirect?: boolean }>();
@@ -74,7 +74,9 @@ export default () => {
                             Interface Theme
                         </h2>
                         <p className="text-[11px] font-sans text-[#737373] mt-0.5 m-0">
-                            Switch between Latest Panel, Dark Latest, or Dark Obsidian
+                            {LEGACY_DARK_ENABLED
+                                ? 'Switch between Latest Panel, Dark Latest, or Dark Obsidian'
+                                : 'Switch between Latest Panel or Dark Latest'}
                         </p>
                     </div>
                 </div>
@@ -91,11 +93,15 @@ export default () => {
                                 title: 'Dark Latest',
                                 desc: 'Exact Latest Panel design in pure black, obsidian & slate grey.',
                             },
-                            {
-                                id: 'dark' as ThemeMode,
-                                title: 'Dark Obsidian',
-                                desc: 'Pure matte black Votion One™ dark workspace.',
-                            },
+                            ...(LEGACY_DARK_ENABLED
+                                ? [
+                                      {
+                                          id: 'dark' as ThemeMode,
+                                          title: 'Dark Obsidian',
+                                          desc: 'Pure matte black Votion One™ dark workspace.',
+                                      },
+                                  ]
+                                : []),
                         ].map((t) => (
                             <button
                                 key={t.id}

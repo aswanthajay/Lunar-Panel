@@ -1,13 +1,21 @@
 export type ThemeMode = 'dark' | 'gta6' | 'dark-latest';
 
+/**
+ * Set to true to re-enable the legacy "Dark Obsidian" theme for users.
+ */
+export const LEGACY_DARK_ENABLED = false;
+
 const STORAGE_KEY = 'votion_theme';
 const THEME_EVENT = 'votion:theme-change';
 
 export function getActiveTheme(): ThemeMode {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored === 'dark' || stored === 'gta6' || stored === 'dark-latest') {
+        if (stored === 'gta6' || stored === 'dark-latest') {
             return stored;
+        }
+        if (stored === 'dark') {
+            return LEGACY_DARK_ENABLED ? 'dark' : 'dark-latest';
         }
     } catch {
         // Ignore storage access errors
@@ -16,7 +24,14 @@ export function getActiveTheme(): ThemeMode {
 }
 
 export function applyTheme(mode: ThemeMode): void {
-    const resolved: ThemeMode = mode === 'dark' ? 'dark' : mode === 'dark-latest' ? 'dark-latest' : 'gta6';
+    const resolved: ThemeMode =
+        mode === 'dark'
+            ? LEGACY_DARK_ENABLED
+                ? 'dark'
+                : 'dark-latest'
+            : mode === 'dark-latest'
+            ? 'dark-latest'
+            : 'gta6';
     try {
         localStorage.setItem(STORAGE_KEY, resolved);
     } catch {

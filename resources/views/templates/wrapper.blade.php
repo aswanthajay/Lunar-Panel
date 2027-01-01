@@ -7,10 +7,8 @@
             (function() {
                 try {
                     var mode = localStorage.getItem('votion_theme');
-                    if (mode === 'dark') {
-                        document.documentElement.setAttribute('data-theme', 'dark');
-                        document.documentElement.classList.add('dark');
-                    } else if (mode === 'dark-latest') {
+                    // Legacy "dark" theme disabled (mapped to dark-latest); set LEGACY_DARK_ENABLED in theme.ts and restore branch to re-enable.
+                    if (mode === 'dark-latest' || mode === 'dark') {
                         document.documentElement.setAttribute('data-theme', 'dark-latest');
                         document.documentElement.classList.add('dark');
                     } else {
