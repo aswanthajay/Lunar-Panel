@@ -7,6 +7,12 @@ interface McpActivityEntry {
     tool: string;
     target: string;
     ok: boolean;
+    ai_client?: string;
+    ip?: string;
+    country?: string;
+    api_key_name?: string | null;
+    duration_ms?: number;
+    error?: string | null;
     at: string;
 }
 
@@ -319,18 +325,37 @@ export default ({ isOpen, onClose, serverId, serverName }: Props) => {
                                 activity.map((entry) => (
                                     <div
                                         key={entry.id}
-                                        className="flex items-center justify-between gap-2 text-[11px] font-mono"
+                                        className="text-[11px] font-mono py-1 border-b border-white/5 last:border-b-0"
                                     >
-                                        <span className="min-w-0 truncate">
-                                            <span className={entry.ok ? 'text-emerald-400 mr-1.5' : 'text-red-400 mr-1.5'}>
-                                                {entry.ok ? '●' : '✕'}
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="min-w-0 truncate">
+                                                <span className={entry.ok ? 'text-emerald-400 mr-1.5' : 'text-red-400 mr-1.5'}>
+                                                    {entry.ok ? '●' : '✕'}
+                                                </span>
+                                                <span className="text-violet-200">{entry.tool}</span>
+                                                {entry.target && (
+                                                    <span className="text-[#94a3b8] ml-1.5">{entry.target}</span>
+                                                )}
                                             </span>
-                                            <span className="text-violet-200">{entry.tool}</span>
-                                            {entry.target && (
-                                                <span className="text-[#94a3b8] ml-1.5">{entry.target}</span>
-                                            )}
-                                        </span>
-                                        <span className="text-[#64748b] shrink-0">{formatRelative(entry.at)}</span>
+                                            <span className="text-[#64748b] shrink-0">
+                                                {typeof entry.duration_ms === 'number' ? `${entry.duration_ms}ms · ` : ''}
+                                                {formatRelative(entry.at)}
+                                            </span>
+                                        </div>
+                                        {(entry.ai_client || entry.ip || entry.error) && (
+                                            <div className="pl-3.5 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-[#64748b]">
+                                                {entry.ai_client && <span className="text-violet-300/80">{entry.ai_client}</span>}
+                                                {entry.ip && (
+                                                    <span>
+                                                        {entry.ip}
+                                                        {entry.country ? ` (${entry.country})` : ''}
+                                                    </span>
+                                                )}
+                                                {entry.error && (
+                                                    <span className="text-red-400/90 truncate max-w-full">{entry.error}</span>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 ))
                             )}

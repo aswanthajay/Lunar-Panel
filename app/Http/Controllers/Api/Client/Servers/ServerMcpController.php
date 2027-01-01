@@ -70,6 +70,11 @@ class ServerMcpController extends ClientApiController
 
         switch ($method) {
             case 'initialize':
+                $this->rememberClientInfo($request, $server, $params['clientInfo'] ?? null);
+                $provenance = $this->resolveProvenance($request, $server);
+                $this->logMcpActivity($server, 'server:mcp.initialize', 'initialize', $provenance['ai_client'], $provenance, true, 0, [
+                    'protocol_version' => (string) ($params['protocolVersion'] ?? '2024-11-05'),
+                ]);
                 return $this->rpcResult($id, [
                     'protocolVersion' => '2024-11-05',
                     'capabilities' => [
@@ -79,7 +84,7 @@ class ServerMcpController extends ClientApiController
                         'name' => 'lunar-panel-' . $server->uuidShort,
                         'version' => '1.0.0',
                     ],
-                    'instructions' => "You are connected to Lunar-Panel server '{$server->name}' ({$server->uuidShort}) via MCP. Use list_files, read_file, write_file, read_console_tail, send_console_command, and send_power_action to develop and manage this server.",
+                    'instructions' => "You are connected to Lunar-Panel server '{$server->name}' ({$server->uuidShort}) via MCP. Use list_files, read_file, write_file, edit_file, read_console_tail, send_console_command, and send_power_action to develop and manage this server.",
                 ]);
 
             case 'ping':
@@ -93,8 +98,18 @@ class ServerMcpController extends ClientApiController
             case 'tools/call':
                 $toolName = (string) ($params['name'] ?? '');
                 $args = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
-                $result = $this->callTool($request, $server, $toolName, $args);
-                $this->recordActivity($server, $toolName, $args, empty($result['isError']));
+                $startedAt = microtime(true);
+                $meta = [];
+                $result = $this->callTool($request, $server, $toolName, $args, $meta);
+                $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+                $ok = empty($result['isError']);
+                $errorMsg = $ok ? null : $this->extractResultText($result);
+                $provenance = $this->resolveProvenance($request, $server);
+                $target = $this->summarizeTarget($toolName, $args);
+
+                $this->recordActivity($server, $toolName, $target, $ok, $provenance, $durationMs, $errorMsg);
+                $this->logMcpToolActivity($server, $toolName, $args, $target, $provenance, $ok, $durationMs, $meta, $errorMsg);
+
                 return $this->rpcResult($id, $result);
 
             default:
@@ -294,7 +309,7 @@ class ServerMcpController extends ClientApiController
         return $tools;
     }
 
-    protected function callTool(Request $request, Server $server, string $name, array $args): array
+    protected function callTool(Request $request, Server $server, string $name, array $args, array &$meta = []): array
     {
         $user = $request->user();
 
@@ -312,6 +327,7 @@ class ServerMcpController extends ClientApiController
                         'address' => $alloc ? (($alloc->ip_alias ?: $alloc->ip) . ':' . $alloc->port) : null,
                         'resources' => $details['utilization'] ?? [],
                     ];
+                    $meta['state'] = $out['state'];
                     return $this->toolText(json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
                 }
 
@@ -327,6 +343,8 @@ class ServerMcpController extends ClientApiController
                         'size' => $item['size'] ?? 0,
                         'modified_at' => $item['modified'] ?? null,
                     ], $items);
+                    $meta['directory'] = $dir;
+                    $meta['entry_count'] = count($mapped);
                     return $this->toolText(json_encode(['directory' => $dir, 'entries' => $mapped], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
                 }
 
@@ -342,6 +360,8 @@ class ServerMcpController extends ClientApiController
                         $file,
                         config('pterodactyl.files.max_edit_size')
                     );
+                    $meta['file'] = $file;
+                    $meta['bytes'] = strlen($content);
                     return $this->toolText($content);
                 }
 
@@ -353,8 +373,10 @@ class ServerMcpController extends ClientApiController
                     if ($file === '' || !array_key_exists('content', $args)) {
                         return $this->toolError('Parameters "file" and "content" are required.');
                     }
-                    $this->fileRepository->setServer($server)->putContent($file, (string) $args['content']);
-                    Activity::event('server:file.write')->property('file', $file)->log();
+                    $content = (string) $args['content'];
+                    $this->fileRepository->setServer($server)->putContent($file, $content);
+                    $meta['file'] = $file;
+                    $meta['bytes'] = strlen($content);
                     return $this->toolText("Successfully wrote {$file}.");
                 }
 
@@ -388,7 +410,11 @@ class ServerMcpController extends ClientApiController
                         $count = 1;
                     }
                     $this->fileRepository->setServer($server)->putContent($file, $updated);
-                    Activity::event('server:file.write')->property('file', $file)->log();
+                    $meta['file'] = $file;
+                    $meta['replacements'] = $count;
+                    $meta['replace_all'] = $replaceAll;
+                    $meta['search_chars'] = mb_strlen($search);
+                    $meta['replace_chars'] = mb_strlen($replace);
                     return $this->toolText("Patched {$file} ({$count} replacement" . ($count === 1 ? '' : 's') . ").");
                 }
 
@@ -402,7 +428,8 @@ class ServerMcpController extends ClientApiController
                         return $this->toolError('Parameter "name" is required.');
                     }
                     $this->fileRepository->setServer($server)->createDirectory($dirName, $root);
-                    Activity::event('server:file.create-directory')->property(['name' => $dirName, 'directory' => $root])->log();
+                    $meta['name'] = $dirName;
+                    $meta['directory'] = $root;
                     return $this->toolText("Created directory {$dirName} in {$root}.");
                 }
 
@@ -417,7 +444,9 @@ class ServerMcpController extends ClientApiController
                         return $this->toolError('Parameters "from" and "to" are required.');
                     }
                     $this->fileRepository->setServer($server)->renameFiles($root, [['from' => $from, 'to' => $to]]);
-                    Activity::event('server:file.rename')->property('files', [['from' => $from, 'to' => $to]])->log();
+                    $meta['directory'] = $root;
+                    $meta['from'] = $from;
+                    $meta['to'] = $to;
                     return $this->toolText("Renamed {$from} to {$to} in {$root}.");
                 }
 
@@ -431,7 +460,8 @@ class ServerMcpController extends ClientApiController
                         return $this->toolError('Parameter "files" (non-empty string array) is required.');
                     }
                     $this->fileRepository->setServer($server)->deleteFiles($root, $files);
-                    Activity::event('server:file.delete')->property(['files' => $files, 'directory' => $root])->log();
+                    $meta['directory'] = $root;
+                    $meta['files'] = $files;
                     return $this->toolText('Deleted: ' . implode(', ', $files));
                 }
 
@@ -443,6 +473,7 @@ class ServerMcpController extends ClientApiController
                     $logs = $this->serverRepository->setServer($server)->getLogs($lines);
                     $data = $logs['data'] ?? $logs;
                     $text = is_array($data) ? implode("\n", array_map('strval', $data)) : (string) $data;
+                    $meta['lines'] = $lines;
                     return $this->toolText($this->redactSecrets($text));
                 }
 
@@ -455,7 +486,7 @@ class ServerMcpController extends ClientApiController
                         return $this->toolError('Parameter "command" is required.');
                     }
                     $this->commandRepository->setServer($server)->send($command);
-                    Activity::event('server:console.command')->property('command', $command)->log();
+                    $meta['command'] = $this->redactSecrets($command);
                     return $this->toolText("Command sent: {$command}");
                 }
 
@@ -474,7 +505,7 @@ class ServerMcpController extends ClientApiController
                         return $this->toolError("Permission denied: {$permMap[$signal]} required.");
                     }
                     $this->powerRepository->setServer($server)->send($signal);
-                    Activity::event("server:power.{$signal}")->log();
+                    $meta['signal'] = $signal;
                     return $this->toolText("Power signal '{$signal}' sent.");
                 }
 
@@ -487,6 +518,7 @@ class ServerMcpController extends ClientApiController
                         'env_variable' => $v->env_variable,
                         'value' => $this->isSensitiveVar($v->env_variable) ? '[REDACTED]' : $v->server_value,
                     ])->values()->all();
+                    $meta['variable_count'] = count($vars);
                     return $this->toolText(json_encode([
                         'docker_image' => $server->image,
                         'startup_command' => $this->redactSecrets($startup),
@@ -541,8 +573,132 @@ class ServerMcpController extends ClientApiController
         return mb_strlen($clean) > 80 ? mb_substr($clean, 0, 77) . '...' : $clean;
     }
 
-    protected function recordActivity(Server $server, string $tool, array $args, bool $ok): void
+    protected function clientInfoCacheKey(Request $request, Server $server): string
     {
+        $token = $request->user()?->currentAccessToken();
+        $scope = $token?->id ? ('key:' . $token->id) : ('user:' . ($request->user()?->id ?? 'anon'));
+
+        return "mcp_client:{$server->uuid}:{$scope}";
+    }
+
+    protected function rememberClientInfo(Request $request, Server $server, mixed $clientInfo): void
+    {
+        if (!is_array($clientInfo)) {
+            return;
+        }
+
+        $name = trim((string) ($clientInfo['name'] ?? ''));
+        $version = trim((string) ($clientInfo['version'] ?? ''));
+        if ($name === '') {
+            return;
+        }
+
+        try {
+            Cache::put($this->clientInfoCacheKey($request, $server), [
+                'name' => mb_substr($this->redactSecrets($name), 0, 80),
+                'version' => mb_substr($this->redactSecrets($version), 0, 40),
+            ], now()->addHours(24));
+        } catch (\Throwable) {
+            // Non-blocking
+        }
+    }
+
+    protected function resolveClientIp(Request $request): string
+    {
+        $cfIp = trim((string) $request->header('CF-Connecting-IP', ''));
+        if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP)) {
+            return $cfIp;
+        }
+
+        $xff = trim((string) $request->header('X-Forwarded-For', ''));
+        if ($xff !== '') {
+            foreach (explode(',', $xff) as $candidate) {
+                $candidate = trim($candidate);
+                if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+                    return $candidate;
+                }
+            }
+        }
+
+        return (string) ($request->ip() ?: '');
+    }
+
+    protected function parseClientFromUserAgent(string $ua): string
+    {
+        $lower = strtolower($ua);
+        return match (true) {
+            str_contains($lower, 'antigravity') => 'Antigravity',
+            str_contains($lower, 'claude') => 'Claude',
+            str_contains($lower, 'gemini') => 'Gemini',
+            str_contains($lower, 'cursor') => 'Cursor',
+            str_contains($lower, 'windsurf') => 'Windsurf',
+            str_contains($lower, 'codex') => 'Codex',
+            str_contains($lower, 'mcp-remote') => 'mcp-remote',
+            str_contains($lower, 'curl/') => 'cURL',
+            str_contains($lower, 'python') => 'Python MCP',
+            str_contains($lower, 'node') || str_contains($lower, 'undici') => 'Node.js MCP',
+            $ua !== '' => mb_substr($ua, 0, 48),
+            default => 'MCP Client',
+        };
+    }
+
+    protected function resolveProvenance(Request $request, Server $server): array
+    {
+        $cached = Cache::get($this->clientInfoCacheKey($request, $server));
+        $ua = trim($this->redactSecrets((string) $request->userAgent()));
+        $ua = mb_substr($ua, 0, 160);
+
+        $clientName = '';
+        $clientVersion = '';
+        if (is_array($cached) && !empty($cached['name'])) {
+            $clientName = (string) $cached['name'];
+            $clientVersion = (string) ($cached['version'] ?? '');
+        } else {
+            $clientName = $this->parseClientFromUserAgent($ua);
+        }
+
+        $aiClient = trim($clientName . ($clientVersion !== '' ? ' ' . $clientVersion : ''));
+        $token = $request->user()?->currentAccessToken();
+
+        $country = strtoupper(trim((string) $request->header('CF-IPCountry', '')));
+        if ($country === 'XX' || $country === 'T1' || strlen($country) !== 2) {
+            $country = '';
+        }
+
+        $origin = trim((string) ($request->header('Origin') ?: $request->header('Referer') ?: ''));
+        if ($origin !== '') {
+            $origin = mb_substr($this->redactSecrets($origin), 0, 120);
+        }
+
+        return [
+            'ai_client' => $aiClient ?: 'MCP Client',
+            'client_name' => $clientName ?: 'MCP Client',
+            'client_version' => $clientVersion,
+            'ip' => $this->resolveClientIp($request),
+            'country' => $country,
+            'user_agent' => $ua,
+            'origin' => $origin,
+            'api_key_identifier' => $token?->identifier ? (string) $token->identifier : null,
+            'api_key_name' => $token?->memo ? mb_substr($this->redactSecrets((string) $token->memo), 0, 80) : null,
+        ];
+    }
+
+    protected function extractResultText(array $result): string
+    {
+        $text = (string) ($result['content'][0]['text'] ?? '');
+        $clean = $this->redactSecrets(trim($text));
+        return mb_strlen($clean) > 180 ? mb_substr($clean, 0, 177) . '...' : $clean;
+    }
+
+    protected function recordActivity(
+        Server $server,
+        string $tool,
+        string $target,
+        bool $ok,
+        array $provenance,
+        int $durationMs,
+        ?string $errorMsg = null
+    ): void {
         try {
             $key = $this->activityCacheKey($server);
             $entries = Cache::get($key, []);
@@ -553,14 +709,92 @@ class ServerMcpController extends ClientApiController
             array_unshift($entries, [
                 'id' => bin2hex(random_bytes(6)),
                 'tool' => $tool,
-                'target' => $this->summarizeTarget($tool, $args),
+                'target' => $target,
                 'ok' => $ok,
+                'ai_client' => $provenance['ai_client'] ?? 'MCP Client',
+                'ip' => $provenance['ip'] ?? '',
+                'country' => $provenance['country'] ?? '',
+                'api_key_name' => $provenance['api_key_name'] ?? null,
+                'duration_ms' => $durationMs,
+                'error' => $errorMsg,
                 'at' => now()->toIso8601String(),
             ]);
 
-            Cache::put($key, array_slice($entries, 0, 30), now()->addHours(24));
+            Cache::put($key, array_slice($entries, 0, 50), now()->addHours(24));
         } catch (\Throwable) {
             // Non-blocking activity log
+        }
+    }
+
+    protected function logMcpToolActivity(
+        Server $server,
+        string $tool,
+        array $args,
+        string $target,
+        array $provenance,
+        bool $ok,
+        int $durationMs,
+        array $meta,
+        ?string $errorMsg = null
+    ): void {
+        if (!$ok) {
+            $this->logMcpActivity($server, 'server:mcp.error', $tool, $target, $provenance, false, $durationMs, array_merge($meta, [
+                'error' => $errorMsg ?: 'Tool execution failed',
+            ]));
+            return;
+        }
+
+        $event = match ($tool) {
+            'get_server_status' => 'server:mcp.status',
+            'list_files' => 'server:mcp.file.list',
+            'read_file' => 'server:mcp.file.read',
+            'write_file' => 'server:mcp.file.write',
+            'edit_file' => 'server:mcp.file.edit',
+            'create_directory' => 'server:mcp.file.create-directory',
+            'rename_file' => 'server:mcp.file.rename',
+            'delete_files' => 'server:mcp.file.delete',
+            'read_console_tail' => 'server:mcp.console.read',
+            'send_console_command' => 'server:mcp.console.command',
+            'send_power_action' => 'server:mcp.power.' . strtolower(trim((string) ($args['signal'] ?? 'unknown'))),
+            'get_startup_variables' => 'server:mcp.startup.read',
+            default => 'server:mcp.error',
+        };
+
+        $this->logMcpActivity($server, $event, $tool, $target, $provenance, true, $durationMs, $meta);
+    }
+
+    protected function logMcpActivity(
+        Server $server,
+        string $event,
+        string $tool,
+        string $target,
+        array $provenance,
+        bool $ok,
+        int $durationMs,
+        array $extra = []
+    ): void {
+        try {
+            $properties = array_filter(array_merge($extra, [
+                'via' => 'ai_mcp',
+                'tool' => $tool,
+                'target' => $target,
+                'ok' => $ok,
+                'ai_client' => $provenance['ai_client'] ?? 'MCP Client',
+                'ip' => $provenance['ip'] ?? null,
+                'country' => ($provenance['country'] ?? '') !== '' ? $provenance['country'] : null,
+                'user_agent' => ($provenance['user_agent'] ?? '') !== '' ? $provenance['user_agent'] : null,
+                'origin' => ($provenance['origin'] ?? '') !== '' ? $provenance['origin'] : null,
+                'api_key_identifier' => $provenance['api_key_identifier'] ?? null,
+                'api_key_name' => $provenance['api_key_name'] ?? null,
+                'duration_ms' => $durationMs,
+            ]), fn ($v) => $v !== null && $v !== '');
+
+            Activity::event($event)
+                ->subject($server)
+                ->property($properties)
+                ->log();
+        } catch (\Throwable) {
+            // Non-blocking audit log
         }
     }
 

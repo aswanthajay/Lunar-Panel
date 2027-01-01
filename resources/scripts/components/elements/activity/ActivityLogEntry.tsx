@@ -45,6 +45,12 @@ export default ({ activity, children }: Props) => {
         : 'SY';
 
     const evLower = activity.event.toLowerCase();
+    const isMcp = evLower.startsWith('server:mcp.');
+    const rawProps = (activity.properties || {}) as Record<string, unknown>;
+    const aiClient = typeof rawProps.ai_client === 'string' ? rawProps.ai_client : null;
+    const country = typeof rawProps.country === 'string' ? rawProps.country : null;
+    const apiKeyName = typeof rawProps.api_key_name === 'string' ? rawProps.api_key_name : null;
+    const durationMs = typeof rawProps.duration_ms === 'number' ? rawProps.duration_ms : null;
     const isSuccess = evLower.includes('success') || (evLower.includes('login') && !evLower.includes('fail'));
     const isFailure = evLower.includes('fail') || evLower.includes('error') || evLower.includes('delete') || evLower.includes('denied');
 
@@ -85,6 +91,12 @@ export default ({ activity, children }: Props) => {
                         <span>{activity.event}</span>
                     </Link>
 
+                    {isMcp && (
+                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/35 uppercase tracking-wider font-semibold">
+                            AI MCP
+                        </span>
+                    )}
+
                     {activity.isApi && (
                         <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#0A0A0A] text-[#D4D4D4] border border-[#262626] uppercase tracking-wider">
                             API
@@ -107,13 +119,36 @@ export default ({ activity, children }: Props) => {
                     </Translate>
                 </div>
 
-                {/* Metadata footnote: IP address pill & relative time */}
-                <div className="flex items-center gap-2 mt-2 text-[11px] font-mono text-[#525252]">
+                {/* Metadata footnote: AI provenance, IP/country pill, duration & relative time */}
+                <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono text-[#525252]">
+                    {isMcp && aiClient && (
+                        <>
+                            <span className="bg-violet-500/10 text-violet-200 border border-violet-500/25 px-1.5 py-0.5 rounded text-[10px]">
+                                {aiClient}
+                            </span>
+                            <span>&bull;</span>
+                        </>
+                    )}
+                    {isMcp && apiKeyName && (
+                        <>
+                            <span className="bg-[#050505] text-[#A0A0A0] border border-[#1F1F1F] px-1.5 py-0.5 rounded text-[10px] truncate max-w-[200px]" title={apiKeyName}>
+                                {apiKeyName}
+                            </span>
+                            <span>&bull;</span>
+                        </>
+                    )}
                     {activity.ip && (
                         <>
-                            <span className="bg-[#050505] text-[#8A8A8A] border border-[#1F1F1F] px-1.5 py-0.5 rounded text-[10px]">
-                                {activity.ip}
+                            <span className="bg-[#050505] text-[#8A8A8A] border border-[#1F1F1F] px-1.5 py-0.5 rounded text-[10px] inline-flex items-center gap-1">
+                                <span>{activity.ip}</span>
+                                {country && <span className="text-violet-300/90 font-semibold">{country}</span>}
                             </span>
+                            <span>&bull;</span>
+                        </>
+                    )}
+                    {isMcp && durationMs !== null && (
+                        <>
+                            <span className="text-[#6B7280] text-[10px]">{durationMs}ms</span>
                             <span>&bull;</span>
                         </>
                     )}

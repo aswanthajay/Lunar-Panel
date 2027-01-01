@@ -126,5 +126,32 @@ return [
             'update' => 'Updated the subuser permissions for :email',
             'delete' => 'Removed :email as a subuser',
         ],
+        'mcp' => [
+            'initialize' => 'AI client :ai_client connected via MCP',
+            'status' => 'AI inspected live server status and resource usage',
+            'startup' => [
+                'read' => 'AI inspected startup command and variables',
+            ],
+            'file' => [
+                'list' => 'AI listed files in :directory',
+                'read' => 'AI read :file',
+                'write' => 'AI wrote :bytes bytes to :file',
+                'edit' => 'AI patched :file (:replacements replacement(s))',
+                'create-directory' => 'AI created directory :directory:name',
+                'rename' => 'AI renamed :from to :to in :directory',
+                'delete' => 'AI deleted :target in :directory',
+            ],
+            'console' => [
+                'read' => 'AI read the last :lines console lines',
+                'command' => 'AI executed ":command" in console',
+            ],
+            'power' => [
+                'start' => 'AI started the server',
+                'stop' => 'AI stopped the server',
+                'restart' => 'AI restarted the server',
+                'kill' => 'AI killed the server process',
+            ],
+            'error' => 'AI tool :tool failed: :error',
+        ],
     ],
 ];
