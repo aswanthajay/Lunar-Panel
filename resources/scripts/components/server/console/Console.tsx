@@ -14,33 +14,39 @@ import { usePersistedState } from '@/plugins/usePersistedState';
 import { SocketEvent, SocketRequest } from '@/components/server/events';
 import classNames from 'classnames';
 import { trackRecentDownload } from '@/helpers';
+import { getActiveTheme, subscribeThemeChange, ThemeMode } from '@/lib/theme';
 
 import 'xterm/css/xterm.css';
 import styles from './style.module.css';
 
-const terminalTheme = {
-    background: '#191325',
-    foreground: '#E5E7EB',
-    cursor: '#FFFFFF',
-    cursorAccent: '#191325',
-    black: '#191325',
-    red: '#EF4444',
-    green: '#10B981',
-    yellow: '#F59E0B',
-    blue: '#3B82F6',
-    magenta: '#A855F7',
-    cyan: '#06B6D4',
-    white: '#E5E7EB',
-    brightBlack: '#2B2B2B',
-    brightRed: '#F87171',
-    brightGreen: '#34D399',
-    brightYellow: '#FBBF24',
-    brightBlue: '#60A5FA',
-    brightMagenta: '#C084FC',
-    brightCyan: '#22D3EE',
-    brightWhite: '#FFFFFF',
-    selection: 'rgba(255, 255, 255, 0.2)',
+const getTerminalTheme = (mode: ThemeMode) => {
+    const bg = mode === 'gta6' ? '#191325' : mode === 'dark-latest' ? '#141417' : '#000000';
+    return {
+        background: bg,
+        foreground: '#E5E7EB',
+        cursor: '#FFFFFF',
+        cursorAccent: bg,
+        black: bg,
+        red: '#EF4444',
+        green: '#10B981',
+        yellow: '#F59E0B',
+        blue: '#3B82F6',
+        magenta: '#A855F7',
+        cyan: '#06B6D4',
+        white: '#E5E7EB',
+        brightBlack: '#2B2B2B',
+        brightRed: '#F87171',
+        brightGreen: '#34D399',
+        brightYellow: '#FBBF24',
+        brightBlue: '#60A5FA',
+        brightMagenta: '#C084FC',
+        brightCyan: '#22D3EE',
+        brightWhite: '#FFFFFF',
+        selection: 'rgba(255, 255, 255, 0.2)',
+    };
 };
+
+const terminalTheme = getTerminalTheme(getActiveTheme());
 
 const terminalProps: ITerminalOptions = {
     disableStdin: true,
@@ -92,7 +98,17 @@ export default () => {
     const disposedRef = useRef(false);
     const isResizingRef = useRef(false);
     const webglAddonRef = useRef<WebglAddon | null>(null);
-    const terminal = useMemo(() => new Terminal({ ...terminalProps }), []);
+    const terminal = useMemo(() => new Terminal({ ...terminalProps, theme: getTerminalTheme(getActiveTheme()) }), []);
+
+    useEffect(() => {
+        return subscribeThemeChange((mode) => {
+            try {
+                terminal.setOption('theme', getTerminalTheme(mode));
+            } catch {
+                // Terminal may be disposed
+            }
+        });
+    }, [terminal]);
     const fitAddon = useMemo(() => new FitAddon(), []);
     const searchAddon = useMemo(() => new SearchAddon(), []);
     const searchBar = useMemo(() => new SearchBarAddon({ searchAddon }), [searchAddon]);

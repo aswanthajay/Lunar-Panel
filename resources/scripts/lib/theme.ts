@@ -1,4 +1,4 @@
-export type ThemeMode = 'dark' | 'gta6';
+export type ThemeMode = 'dark' | 'gta6' | 'dark-latest';
 
 const STORAGE_KEY = 'votion_theme';
 const THEME_EVENT = 'votion:theme-change';
@@ -6,7 +6,7 @@ const THEME_EVENT = 'votion:theme-change';
 export function getActiveTheme(): ThemeMode {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored === 'dark' || stored === 'gta6') {
+        if (stored === 'dark' || stored === 'gta6' || stored === 'dark-latest') {
             return stored;
         }
     } catch {
@@ -16,7 +16,7 @@ export function getActiveTheme(): ThemeMode {
 }
 
 export function applyTheme(mode: ThemeMode): void {
-    const resolved: ThemeMode = mode === 'dark' ? 'dark' : 'gta6';
+    const resolved: ThemeMode = mode === 'dark' ? 'dark' : mode === 'dark-latest' ? 'dark-latest' : 'gta6';
     try {
         localStorage.setItem(STORAGE_KEY, resolved);
     } catch {

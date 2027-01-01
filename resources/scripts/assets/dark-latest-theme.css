@@ -1,0 +1,2269 @@
+/* ==========================================================================
+   DARK LATEST THEME (1:1 Latest Panel Layout — Obsidian / Black / Grey)
+   Opt-in via <html data-theme="dark-latest" class="dark">.
+   ========================================================================== */
+
+html[data-theme="dark-latest"] {
+  color-scheme: dark;
+  --font-sans: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --gta-bg: #0a0a0b;
+  --gta-sidebar: #0f0f12;
+  --gta-border: rgba(255, 255, 255, 0.07);
+  --gta-text: #f8fafc;
+  --gta-text-muted: #8a8a93;
+  --gta-pink: #a1a1aa;
+  --gta-pink-bright: #e4e4e7;
+  --gta-mint: #10e8a8;
+
+  --theme-bg: #0a0a0b;
+  --theme-surface: #0f0f12;
+  --theme-surface-raised: #18181b;
+  --theme-surface-muted: #1f1f24;
+  --theme-border: rgba(255, 255, 255, 0.08);
+  --theme-border-strong: rgba(255, 255, 255, 0.16);
+  --theme-text: #f8fafc;
+  --theme-text-muted: #8a8a93;
+  --theme-text-inverse: #0a0a0b;
+  --theme-accent: #a1a1aa;
+  --theme-danger: #fb7185;
+  --theme-success: #10e8a8;
+  --theme-warning: #fbbf24;
+}
+
+
+
+/* 1. Atmospheric Obsidian Graphite Backdrop */
+html[data-theme="dark-latest"],
+html[data-theme="dark-latest"] body,
+html[data-theme="dark-latest"] #app,
+html[data-theme="dark-latest"] .app-container {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif !important;
+  background-color: #0a0a0b !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark-latest"] .app-container {
+  background-image:
+    radial-gradient(ellipse 88% 46% at 62% -8%, rgba(120, 120, 128, 0.18) 0%, rgba(64, 64, 72, 0.12) 40%, rgba(10, 10, 11, 0) 76%) !important;
+  background-attachment: fixed;
+}
+
+html[data-theme="dark-latest"] #main-content,
+html[data-theme="dark-latest"] .app-content {
+  background: transparent !important;
+  padding-top: 18px !important;
+}
+
+/* 2. Top Header: Breadcrumb on left, Switch to Admin View + controls on right */
+html[data-theme="dark-latest"] .app-header {
+  height: 60px !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+}
+
+html[data-theme="dark-latest"] .app-header .brand-logo,
+html[data-theme="dark-latest"] .header-left .header-role-switcher {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-role-right {
+  display: inline-flex !important;
+}
+
+html[data-theme="dark-latest"] .gta-topbar-breadcrumb {
+  display: inline-flex !important;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="dark-latest"] .app-header .header-right {
+  gap: 10px !important;
+}
+
+html[data-theme="dark-latest"] .app-header .header-right > button,
+html[data-theme="dark-latest"] .app-header .header-right > div > button {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  color: #ededef !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: 6px 6px 14px #050506, -4px -4px 10px #26262b !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] .app-header .header-right > button:hover,
+html[data-theme="dark-latest"] .app-header .header-right > div > button:hover {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] .app-header .header-notification-wrap > button {
+  width: 36px !important;
+  padding: 0 !important;
+}
+
+html[data-theme="dark-latest"] .app-header .gta-upgrade-btn {
+  color: #e4e4e7 !important;
+  font-weight: 600 !important;
+}
+
+/* 3. Full-Height Midnight-Indigo Sidebar + Neon Pink [V] + Edge-to-Edge Active Gradient */
+html[data-theme="dark-latest"] .app-sidenav,
+html[data-theme="dark-latest"] aside.app-sidenav {
+  background: #0f0f12 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="dark-latest"] .gta-sidebar-brand {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 86px;
+  gap: 8px;
+  padding: 20px 18px 8px 18px;
+}
+
+html[data-theme="dark-latest"] .gta-v-badge {
+  width: auto;
+  height: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.16));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html[data-theme="dark-latest"] .gta-brand-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+html[data-theme="dark-latest"] .gta-collapse-btn {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-search-pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 9999px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+}
+
+html[data-theme="dark-latest"] .gta-search-icon {
+  display: block !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-top-sticky kbd {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Essentials header acts as clean uppercase section label */
+html[data-theme="dark-latest"] .gta-essentials-trigger {
+  background: transparent !important;
+  padding: 14px 18px 4px 18px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.38) !important;
+}
+
+html[data-theme="dark-latest"] .gta-essentials-trigger .sidenav-icon,
+html[data-theme="dark-latest"] .gta-essentials-trigger .sidenav-twiddle {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-subitems {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-left: none !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-subitems::before,
+html[data-theme="dark-latest"] .sidenav-subitems::after {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-sublink {
+  padding: 9px 18px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #a1a1aa !important;
+  border-radius: 0 !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-sublink:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-section-label {
+  border-top: none !important;
+  color: rgba(255, 255, 255, 0.38) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.14em !important;
+  margin-top: 12px !important;
+  padding-left: 18px !important;
+}
+
+
+
+html[data-theme="dark-latest"] .sidenav-link,
+html[data-theme="dark-latest"] .sidenav-sublink {
+  position: relative !important;
+  transition: color 0.18s ease, background-color 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-link > *:not(.gta-active-pill),
+html[data-theme="dark-latest"] .sidenav-sublink > *:not(.gta-active-pill) {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark-latest"] .gta-active-pill {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.72) 48%, rgba(255, 255, 255, 0.06) 100%);
+  pointer-events: none;
+}
+
+html[data-theme="dark-latest"] .sidenav-link.is-active,
+html[data-theme="dark-latest"] .sidenav-sublink.active {
+  background: transparent !important;
+  color: #0a0a0b !important;
+  font-weight: 700 !important;
+  border-left: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 9px 18px !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-link.is-active > span.absolute {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-link.is-active .sidenav-icon,
+html[data-theme="dark-latest"] .sidenav-link.is-active svg,
+html[data-theme="dark-latest"] .sidenav-sublink.active svg {
+  color: #0a0a0b !important;
+  stroke: #0a0a0b !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-link:not(.is-active):not(.gta-essentials-trigger) {
+  color: #a1a1aa !important;
+  padding: 9px 18px !important;
+  margin: 0 !important;
+}
+
+html[data-theme="dark-latest"] .sidenav-link:not(.is-active):not(.gta-essentials-trigger):hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #ffffff !important;
+}
+
+/* 4. Condensed Bold Uppercase Display Typography (Oswald) */
+html[data-theme="dark-latest"] #main-content h1,
+html[data-theme="dark-latest"] #main-content h2.font-sans,
+html[data-theme="dark-latest"] #main-content aside h3.font-sans,
+html[data-theme="dark-latest"] .gta-server-title {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content h1 {
+  font-size: 44px !important;
+  line-height: 1.05 !important;
+}
+
+html[data-theme="dark-latest"] #main-content h2.font-sans {
+  font-size: 17px !important;
+}
+
+html[data-theme="dark-latest"] #main-content aside h3.font-sans {
+  font-size: 14px !important;
+}
+
+html[data-theme="dark-latest"] .gta-server-title {
+  font-size: 22px !important;
+  line-height: 1.15 !important;
+}
+
+html[data-theme="dark-latest"] .gta-kpi-number {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 40px !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html[data-theme="dark-latest"] .gta-kpi-unit {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #8a8a93 !important;
+}
+
+html[data-theme="dark-latest"] .gta-card-metric {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 22px !important;
+  line-height: 1.1 !important;
+}
+
+/* 5. Overview 3-Column Open KPIs (Online, CPU, RAM on row 1; Storage below) */
+html[data-theme="dark-latest"] .gta-overview-kpi-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px 28px !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-kpi-grid {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-kpi-grid > *,
+html[data-theme="dark-latest"] .gta-overview-kpi-card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 4px 0 8px 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-hide-dot {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-mint-num,
+html[data-theme="dark-latest"] .gta-kpi-number.text-\[\#10B981\] {
+  color: #10e8a8 !important;
+}
+
+html[data-theme="dark-latest"] .gta-overview-kpi-card .h-1\.5 {
+  height: 2px !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* 6. Single-Column Open Server Cards (Matches Image 2 1:1) */
+html[data-theme="dark-latest"] .gta-server-grid {
+  grid-template-columns: 1fr !important;
+  gap: 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-server-card {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 22px 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-server-card:hover {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+html[data-theme="dark-latest"] .gta-endpoint-pill {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="dark-latest"] .gta-server-card .border-t {
+  border-top: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-server-card .h-1\.5 {
+  height: 2px !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Strip box from ServerStatusBox without touching Console CTA */
+html[data-theme="dark-latest"] .gta-status-badge {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-details-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #d4d4d8 !important;
+}
+
+/* 7. Grid/Table View Switcher + White Pill CTAs + Rounded Search */
+html[data-theme="dark-latest"] .gta-view-switcher {
+  background: transparent !important;
+  border: none !important;
+  gap: 6px !important;
+}
+
+html[data-theme="dark-latest"] .gta-view-btn {
+  border-radius: 9999px !important;
+  text-transform: uppercase !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  padding: 0 14px !important;
+}
+
+html[data-theme="dark-latest"] .gta-view-btn.is-active {
+  background-color: #ffffff !important;
+  color: #0a0a0b !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dark-latest"] .gta-pill-cta,
+html[data-theme="dark-latest"] [class~="dark:bg-white"][class~="dark:text-black"],
+html[data-theme="dark-latest"] button.bg-\[\#FFFFFF\].text-\[\#000000\] {
+  background-color: #ffffff !important;
+  color: #0a0a0b !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  padding: 8px 18px !important;
+}
+
+html[data-theme="dark-latest"] input[placeholder*="Filter" i],
+html[data-theme="dark-latest"] input[placeholder*="Search servers" i] {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 8. Right Aside Clean Borderless Layout + Pink Links */
+html[data-theme="dark-latest"] aside .border-b,
+html[data-theme="dark-latest"] #main-content > div > div > div.border-b {
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="dark-latest"] aside .gta-aside-ticket-pill,
+html[data-theme="dark-latest"] aside div.bg-\[\#0A0A0A\].border.rounded-lg,
+html[data-theme="dark-latest"] aside div.rounded-lg.bg-\[\#0A0A0A\].border {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+html[data-theme="dark-latest"] aside .bg-\[\#1A1A1A\].rounded {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+html[data-theme="dark-latest"] aside .gta-aside-status-box {
+  background: transparent !important;
+  border: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+html[data-theme="dark-latest"] aside button.text-\[\#3B82F6\],
+html[data-theme="dark-latest"] aside a.text-\[\#3B82F6\] {
+  color: #e4e4e7 !important;
+}
+
+/* 9. Dark Latest Neumorphic Fleet Table Card (All Instances & Bots) */
+html[data-theme="dark-latest"] .gta-fleet-table-wrap {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: 10px 10px 26px #050506, -8px -8px 20px #26262b !important;
+  border-radius: 26px !important;
+  overflow: hidden !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap thead,
+html[data-theme="dark-latest"] .gta-fleet-table-wrap thead th.sticky {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap tbody tr {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap td.sticky {
+  background: rgba(20, 20, 23, 0.95) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap td .h-1,
+html[data-theme="dark-latest"] .gta-fleet-table-wrap td .h-1\.5 {
+  height: 3px !important;
+  border-radius: 9999px !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap td .h-1 > div,
+html[data-theme="dark-latest"] .gta-fleet-table-wrap td .h-1\.5 > div {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%) !important;
+  border-radius: 9999px !important;
+}
+
+/* 10. Bottom Keyboard Shortcut Bar */
+html[data-theme="dark-latest"] .gta-keycap-bar {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 10px 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(10, 10, 11, 0.90);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a93;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark-latest"] .gta-keycap-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0a0a0b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-left: 6px;
+}
+
+html[data-theme="dark-latest"] .votion-preloader {
+  background-color: #0a0a0b !important;
+}
+
+
+
+html[data-theme="dark-latest"] aside .sidenav-sublink {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 9px 18px !important;
+  margin: 0 !important;
+}
+
+html[data-theme="dark-latest"] aside .gta-sublink-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+html[data-theme="dark-latest"] aside .sidenav-sublink.active .gta-sublink-icon {
+  opacity: 1;
+}
+
+/* 12. Active Game Servers (InstanceFleetView) 1:1 Header, Controls, Rows & Footer */
+html[data-theme="dark-latest"] .gta-fleet-header {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  border-bottom: none !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 14px !important;
+  gap: 20px !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-controls {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-status-group {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  gap: 4px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-status-btn {
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-status-btn.is-active {
+  background: #0d0d10 !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-show {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  box-shadow: 6px 6px 14px #050506, -4px -4px 10px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-search-wrap {
+  margin-left: auto !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-search {
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+  padding: 9px 18px 9px 36px !important;
+  width: 270px !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark-latest"] .gta-kpi-grid {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 26px !important;
+  box-shadow: 10px 10px 26px #050506, -8px -8px 20px #26262b !important;
+  margin-bottom: 20px !important;
+}
+
+html[data-theme="dark-latest"] .gta-kpi-cell {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-row-status [class*="rounded"][class*="border"] {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-row-address {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #e0e0e4 !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-footer {
+  background: transparent !important;
+  border-top: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* 13. Server Console & Subpages Vice City Glass Surfaces */
+html[data-theme="dark-latest"] aside .sidenav-top-sticky button[aria-label="Back to Servers"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .bg-\[\#000000\].border:not(.gta-pill-cta):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-console-cmd-bar):not(.gta-files-card):not(input):not(textarea):not(select):not(button),
+html[data-theme="dark-latest"] #main-content .bg-\[\#050505\].border:not(.gta-pill-cta):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-console-cmd-bar):not(.gta-files-card):not(input):not(textarea):not(select):not(button),
+html[data-theme="dark-latest"] #main-content .bg-\[\#0A0A0A\].border:not(.gta-pill-cta):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-console-cmd-bar):not(.gta-files-card):not(input):not(textarea):not(select):not(button) {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="dark-latest"] #main-content .bg-\[\#000000\]:not(.border):not(.gta-pill-cta):not(.gta-kpi-grid):not(.gta-fleet-table-wrap):not(.gta-overview-kpi-grid):not(.gta-server-card):not(.gta-kpi-cell):not(.gta-metrics-panel):not(.gta-metrics-net-card):not(.gta-metrics-spark-card):not(.gta-srv-bar):not(.gta-console-cmd-bar):not(input):not(textarea):not(select):not(button) {
+  background: rgba(10, 10, 11, 0.48) !important;
+}
+
+html[data-theme="dark-latest"] .gta-fleet-table-wrap thead tr,
+html[data-theme="dark-latest"] #main-content table thead,
+html[data-theme="dark-latest"] #main-content table thead tr {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark-latest"] .gta-table-sticky {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Modal overlays & panels inside #main-content must stay opaque and above the header */
+html[data-theme="dark-latest"] #main-content .fixed.inset-0 {
+  background: rgba(0, 0, 0, 0.88) !important;
+  z-index: 120 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .fixed.inset-0 > div {
+  background: #111113 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .fixed.inset-0 input,
+html[data-theme="dark-latest"] #main-content .fixed.inset-0 select,
+html[data-theme="dark-latest"] #main-content .fixed.inset-0 textarea {
+  background: #09090b !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 17. Global Subpages: Theme Cards, Pills, Inputs & Hairline Dividers (Billing, Support, Account) */
+html[data-theme="dark-latest"] #main-content .appearance-mode-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .appearance-mode-card .appearance-mode-card-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .appearance-mode-card .appearance-mode-card-description {
+  color: #8a8a93 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .appearance-mode-card.is-selected {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .appearance-mode-card.is-selected .appearance-mode-card-title {
+  color: #0a0a0b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .appearance-mode-card.is-selected .appearance-mode-card-description {
+  color: #52525b !important;
+}
+
+html[data-theme="dark-latest"] #main-content input:not([type="checkbox"]):not([type="radio"]):not(.gta-console-input),
+html[data-theme="dark-latest"] #main-content textarea:not(.inputarea),
+html[data-theme="dark-latest"] #main-content select {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark-latest"] #main-content input[placeholder*="Search" i],
+html[data-theme="dark-latest"] #main-content input[placeholder*="Filter" i] {
+  border-radius: 9999px !important;
+}
+
+html[data-theme="dark-latest"] #main-content button.rounded-md,
+html[data-theme="dark-latest"] #main-content button.rounded {
+  border-radius: 9999px !important;
+}
+
+/* 18. Monaco File Editor — Vice City Surface & Contrast */
+html[data-theme="dark-latest"] #main-content .gta-editor-tab-tray {
+  padding: 5px !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-tab {
+  min-height: 32px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-tab.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-add-tab {
+  width: 32px !important;
+  height: 32px !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-add-tab:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-save-btn {
+  min-height: 38px !important;
+  padding: 0 18px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: #f4f4f5 !important;
+  color: #141417 !important;
+  font-weight: 700 !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-save-btn.is-saved {
+  background: #10B981 !important;
+  color: #05100c !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-pill-btn {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  color: #a1a1aa !important;
+  font-weight: 600 !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-pill-btn.is-active,
+html[data-theme="dark-latest"] #main-content .gta-editor-pill-btn:hover {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  padding: 14px !important;
+  gap: 12px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-toolbar {
+  background: transparent !important;
+  border-bottom: none !important;
+  padding: 4px 6px 2px 6px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-tool-btn {
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(14, 14, 17, 0.96) !important;
+  color: #a1a1aa !important;
+  box-shadow: 4px 4px 9px #050506, -3px -3px 8px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-tool-btn.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: inset 3px 3px 7px #050506, inset -3px -3px 7px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-kbd-hint kbd {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  color: #d4d4d8 !important;
+  box-shadow: inset 2px 2px 5px #050506, inset -2px -2px 5px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-editor-well {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background: #0d0d10 !important;
+  box-shadow: inset 7px 7px 14px #030304, inset -5px -5px 12px rgba(42, 42, 48, 0.45) !important;
+  padding-top: 6px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper .monaco-editor,
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper .monaco-editor-background,
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper .monaco-editor .margin,
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper .monaco-editor .minimap,
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper .monaco-editor .decorationsOverviewRuler {
+  background-color: #0d0d10 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper .monaco-editor .view-lines {
+  color: #f4f4f5;
+}
+
+/* 14. Server Console Dark Latest Glass-Neumorphic System */
+html[data-theme="dark-latest"]:has(.gta-srv-header) .gta-keycap-bar,
+html[data-theme="dark-latest"]:has(.gta-console-shell) .gta-keycap-bar {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel,
+html[data-theme="dark-latest"] #main-content .gta-console-shell {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 30px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel {
+  padding: 4px 2px 10px 2px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel > div:first-child {
+  background: transparent !important;
+  border-bottom: none !important;
+  text-align: left !important;
+  padding: 16px 20px 6px 20px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel > div:first-child p {
+  font-size: 11.5px !important;
+  letter-spacing: 0.12em !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel > div:nth-child(2) {
+  padding: 10px 20px 8px 20px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel span.text-base {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.01em !important;
+  color: #ededef !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-net-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  padding: 20px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metrics-spark-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  min-height: 52px !important;
+  padding: 0 24px !important;
+  color: #f5b73d !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metric-bar-track {
+  height: 14px !important;
+  border-radius: 9999px !important;
+  padding: 3px !important;
+  margin-top: 8px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  box-shadow: inset 3px 3px 6px #050506, inset -3px -3px 6px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-metric-bar-track > div {
+  border-radius: 9999px !important;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.38) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-shell {
+  padding: 22px !important;
+  gap: 16px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .xterm,
+html[data-theme="dark-latest"] #main-content .xterm-viewport,
+html[data-theme="dark-latest"] #main-content .xterm-screen {
+  background-color: transparent !important;
+}
+
+html[data-theme="dark-latest"] #main-content .xterm,
+html[data-theme="dark-latest"] #main-content .xterm-rows,
+html[data-theme="dark-latest"] #main-content .xterm-rows span,
+html[data-theme="dark-latest"] #main-content .xterm-char-measure-element {
+  font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-toolbar {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 12px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-filter-tray,
+html[data-theme="dark-latest"] #main-content .gta-console-tab-tray {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 5px !important;
+  gap: 4px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-search-input {
+  min-height: 44px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  color: #ededef !important;
+  padding: 0 22px !important;
+  font-size: 13px !important;
+  box-shadow: inset 7px 7px 14px #050506, inset -6px -6px 13px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-search-input:focus {
+  box-shadow: inset 7px 7px 14px #050506, inset -6px -6px 13px #26262b, 0 0 0 1px rgba(212, 212, 216, 0.32) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-filter-pill {
+  min-height: 34px !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  padding: 0 16px !important;
+  color: #a1a1aa !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-filter-pill.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-webgl-badge,
+html[data-theme="dark-latest"] #main-content .gta-console-util-btn {
+  min-height: 36px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0 16px !important;
+  color: #ededef !important;
+  font-weight: 600 !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-webgl-badge.is-active,
+html[data-theme="dark-latest"] #main-content .gta-console-util-btn.is-active {
+  background: rgba(20, 20, 23, 0.94) !important;
+  color: #ededef !important;
+  box-shadow: inset 4px 4px 9px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-terminal-well {
+  margin-top: 16px !important;
+  border-radius: 22px !important;
+  padding: 6px !important;
+  background: #141417 !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 6px 6px 14px #050506, inset -5px -5px 12px rgba(42, 42, 48, 0.55) !important;
+  overflow: hidden !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-terminal-wrap {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 16px !important;
+  padding: 14px 18px !important;
+  box-shadow: none !important;
+  height: clamp(320px, 46vh, 500px) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-terminal-wrap > div {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+/* 15. Admin Infrastructure Map Overview (Region Pills & Open NOC Telemetry Sidebar) */
+html[data-theme="dark-latest"] .gta-map-regions {
+  background: transparent !important;
+  border: none !important;
+  gap: 6px !important;
+  padding: 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-region-btn {
+  border-radius: 9999px !important;
+  padding: 5px 12px !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-region-btn.is-active {
+  background: #ffffff !important;
+  color: #0a0a0b !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-region-btn.is-active span:last-child {
+  background: rgba(10, 10, 11, 0.14) !important;
+  color: #0a0a0b !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-search {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-noc-aside > div {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 8px 0 14px 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-noc-aside > div:last-child {
+  border-bottom: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-noc-aside .bg-\[\#111111\],
+html[data-theme="dark-latest"] .gta-map-noc-aside .bg-\[\#0A0A0A\] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-noc-aside .border-b {
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="dark-latest"] .gta-map-noc-aside button.text-\[\#8A8A8A\] {
+  color: #e4e4e7 !important;
+}
+
+/* 16. Server Console Hero Header, Pill Tabs & Return Pill (1:1 Vice City Server View) */
+html[data-theme="dark-latest"] .gta-srv-accent,
+html[data-theme="dark-latest"] .gta-srv-divider {
+  display: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-bar {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 26px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+  backdrop-filter: blur(12px) !important;
+  padding: 20px 26px !important;
+  align-items: center !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-left {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-title {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-size: 38px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.015em !important;
+  line-height: 1.02 !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-status-pill {
+  min-height: 30px !important;
+  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-id {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  box-shadow: inset 6px 6px 12px #030304, inset -5px -5px 10px #2c2c32 !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-addr-well {
+  min-height: 38px !important;
+  padding: 4px 4px 4px 16px !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-copy-pill {
+  min-height: 30px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-node-pill {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  box-shadow: inset 4px 4px 8px #050506, inset -4px -4px 8px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-power {
+  padding: 6px !important;
+  gap: 8px !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  box-shadow: inset 6px 6px 12px #050506, inset -5px -5px 11px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-power > div {
+  gap: 8px !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-power button,
+html[data-theme="dark-latest"] .gta-srv-admin,
+html[data-theme="dark-latest"] #main-content .gta-srv-power button,
+html[data-theme="dark-latest"] #main-content .gta-srv-admin {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0 18px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  color: #ededef !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-power button:disabled,
+html[data-theme="dark-latest"] #main-content .gta-srv-power button:disabled {
+  background: rgba(28, 28, 32, 0.90) !important;
+  color: #6b6b73 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] .gta-srv-power button:last-of-type,
+html[data-theme="dark-latest"] #main-content .gta-srv-power button:last-of-type {
+  color: #ff8f8f !important;
+}
+
+html[data-theme="dark-latest"] .gta-console-tabs {
+  border-bottom: none !important;
+  gap: 6px !important;
+}
+
+@media (min-width: 1024px) {
+  html[data-theme="dark-latest"] .gta-console-tabs {
+    flex-wrap: nowrap !important;
+  }
+}
+
+html[data-theme="dark-latest"] .gta-console-tab {
+  min-height: 36px !important;
+  border-bottom: none !important;
+  border-radius: 9999px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  margin-bottom: 0 !important;
+  color: #a1a1aa !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="dark-latest"] .gta-console-tab.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] .gta-console-tabs > div:last-child {
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+
+html[data-theme="dark-latest"] .gta-console-tabs > div:last-child > *,
+html[data-theme="dark-latest"] .gta-console-tabs > div:last-child > div,
+html[data-theme="dark-latest"] .gta-console-tabs > div:last-child > button,
+html[data-theme="dark-latest"] .gta-console-tabs > div:last-child > a {
+  min-height: 34px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0 12px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  box-shadow: inset 4px 4px 8px #050506, inset -4px -4px 8px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-cmd-row {
+  margin-top: 16px !important;
+  gap: 14px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-cmd-bar {
+  min-height: 52px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  padding: 0 24px !important;
+  margin-top: 0 !important;
+  box-shadow: inset 7px 7px 14px #050506, inset -6px -6px 13px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-cmd-bar:focus-within {
+  box-shadow: inset 7px 7px 14px #050506, inset -6px -6px 13px #26262b, 0 0 0 1px rgba(212, 212, 216, 0.32) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-console-return {
+  min-height: 52px !important;
+  background: #ededef !important;
+  color: #141417 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0 28px !important;
+  font-weight: 700 !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] .gta-console-return span:last-child {
+  color: #141417 !important;
+}
+
+/* 18. Responsive Mobile & Tablet Layouts (Desktop >= 1024px untouched) */
+@media (max-width: 1023px) {
+  html[data-theme="dark-latest"] #main-content {
+    padding: 18px 18px 28px 18px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-map-noc-aside {
+    height: auto !important;
+    max-height: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-theme="dark-latest"],
+  html[data-theme="dark-latest"] body,
+  html[data-theme="dark-latest"] #app,
+  html[data-theme="dark-latest"] .app-container {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  html[data-theme="dark-latest"] .app-header {
+    height: 52px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
+    color: #f4f4f5 !important;
+  }
+
+  html[data-theme="dark-latest"] .app-header .brand-logo {
+    display: inline-flex !important;
+  }
+
+  html[data-theme="dark-latest"] .app-header .brand-logo img {
+    height: 20px !important;
+    width: auto !important;
+  }
+
+  html[data-theme="dark-latest"] .mobile-menu-trigger {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    display: inline-flex !important;
+    color: #f4f4f5 !important;
+  }
+
+  html[data-theme="dark-latest"] .app-header .header-user-menu-wrap > button {
+    color: #f4f4f5 !important;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html[data-theme="dark-latest"] .gta-topbar-breadcrumb {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-role-right,
+  html[data-theme="dark-latest"] .gta-keycap-bar {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content {
+    padding: 14px 12px 24px 12px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content h1 {
+    font-size: clamp(26px, 7.2vw, 34px) !important;
+    line-height: 1.08 !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-kpi-number {
+    font-size: clamp(26px, 7vw, 32px) !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-overview-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 16px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-header {
+    gap: 14px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-controls {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-status-group {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-status-btn {
+    padding: 7px 14px !important;
+    min-height: 36px;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-search {
+    width: 100% !important;
+    order: 4 !important;
+    margin-left: 0 !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    border-radius: 22px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-title {
+    font-size: clamp(22px, 6vw, 28px) !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-addr-well {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 3px 3px 3px 12px !important;
+    gap: 6px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-copy-pill {
+    padding: 0 10px !important;
+    min-height: 28px !important;
+    font-size: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-power {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    padding: 4px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-power button,
+  html[data-theme="dark-latest"] .gta-pill-cta {
+    flex: 1 1 0% !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-srv-admin {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper {
+    padding: 10px !important;
+    border-radius: 20px !important;
+    gap: 8px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-editor-well {
+    border-radius: 14px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-files-card {
+    padding: 10px !important;
+    border-radius: 20px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-files-well {
+    padding: 4px 6px !important;
+    border-radius: 16px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-files-code-btn,
+  html[data-theme="dark-latest"] #main-content .gta-files-breadcrumbs {
+    max-width: 100% !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-files-breadcrumbs a {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-files-code-btn {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-console-shell {
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-console-terminal-well {
+    margin-top: 8px !important;
+    padding: 5px !important;
+    border-radius: 16px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-console-terminal-wrap {
+    height: clamp(240px, 42dvh, 380px) !important;
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-console-tabs {
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-console-cmd-row {
+    gap: 8px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-console-cmd-bar {
+    padding: 8px 14px !important;
+    gap: 8px;
+  }
+
+  html[data-theme="dark-latest"] .gta-console-return {
+    padding: 8px 14px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-console-input {
+    font-size: 16px !important;
+    min-width: 0;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-table-wrap,
+  html[data-theme="dark-latest"] #main-content .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  html[data-theme="dark-latest"] .gta-fleet-table-wrap th.sticky,
+  html[data-theme="dark-latest"] .gta-fleet-table-wrap td.sticky {
+    position: static !important;
+  }
+
+  /* Minimal Mobile Mode: strip heavy visual effects, glows, and secondary clutter */
+  html[data-theme="dark-latest"] body {
+    background: #0a0a0b !important;
+    background-attachment: scroll !important;
+  }
+
+  html[data-theme="dark-latest"] *,
+  html[data-theme="dark-latest"] *::before,
+  html[data-theme="dark-latest"] *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Strip secondary desktop-oriented clutter on mobile for fast on-the-go access */
+  html[data-theme="dark-latest"] .app-header .header-notification-wrap,
+  html[data-theme="dark-latest"] .app-header .header-task-menu-wrap,
+  html[data-theme="dark-latest"] .app-header .header-downloads-wrap,
+  html[data-theme="dark-latest"] .gta-srv-node-pill,
+  html[data-theme="dark-latest"] .gta-console-toolbar,
+  html[data-theme="dark-latest"] .gta-console-filter-row,
+  html[data-theme="dark-latest"] .gta-console-actions-row,
+  html[data-theme="dark-latest"] .gta-recent-strip,
+  html[data-theme="dark-latest"] #main-content .gta-files-view-tray,
+  html[data-theme="dark-latest"] .gta-analytics-live,
+  html[data-theme="dark-latest"] .gta-analytics-btn,
+  html[data-theme="dark-latest"] .gta-analytics-expand,
+  html[data-theme="dark-latest"] .gta-editor-kbd-hint {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] .app-header .header-right > button,
+  html[data-theme="dark-latest"] .app-header .header-right > div > button {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    box-shadow: none !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-console-shell,
+  html[data-theme="dark-latest"] #main-content .gta-files-card,
+  html[data-theme="dark-latest"] #main-content .gta-db-bento-card,
+  html[data-theme="dark-latest"] #main-content .gta-db-card,
+  html[data-theme="dark-latest"] #main-content .gta-analytics-card,
+  html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-v-badge,
+  html[data-theme="dark-latest"] .gta-pill-cta {
+    filter: none !important;
+    box-shadow: none !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-kpi-sub,
+  html[data-theme="dark-latest"] .gta-page-subtitle,
+  html[data-theme="dark-latest"] #main-content p.text-xs.text-\[\#656b6b\],
+  html[data-theme="dark-latest"] #main-content p.text-xs.text-\[\#a0a0a0\],
+  html[data-theme="dark-latest"] #main-content p.text-\[13px\] {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-overview-kpi-grid {
+    gap: 10px 12px !important;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-kpi-number {
+    font-size: 22px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-pill-cta {
+    padding: 6px 14px !important;
+    min-height: 34px !important;
+    font-size: 12px !important;
+  }
+
+  html[data-theme="dark-latest"] .gta-monaco-wrapper .monaco-editor .minimap {
+    display: none !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .appearance-mode-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .fixed.inset-0 {
+    align-items: flex-start !important;
+    padding: 12px !important;
+    overflow-y: auto !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .fixed.inset-0 > div {
+    margin-top: 8px !important;
+    margin-bottom: 16px !important;
+    padding: 16px !important;
+  }
+}
+
+/* 19. File Manager Dark Latest Neumorphic (#141417) System */
+html[data-theme="dark-latest"] #main-content .gta-files-breadcrumbs {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-recent-strip {
+  min-height: 42px !important;
+  padding: 5px 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.94) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-recent-chip {
+  min-height: 30px !important;
+  padding: 4px 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: #1f1f24 !important;
+  color: #ededef !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-recent-chip:hover {
+  background: #27272c !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-recent-clear {
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  color: #a1a1aa !important;
+  box-shadow: 4px 4px 9px #050506, -3px -3px 8px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-recent-clear:hover {
+  color: #ffffff !important;
+}
+
+/* 21. Databases Dark Latest Neumorphic (#141417) System */
+html[data-theme="dark-latest"] #main-content .gta-db-bento-card,
+html[data-theme="dark-latest"] #main-content .gta-db-card {
+  background: rgba(18, 18, 21, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 24px !important;
+  padding: 18px 20px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-quota-num,
+html[data-theme="dark-latest"] #main-content .gta-db-engine-title,
+html[data-theme="dark-latest"] #main-content .gta-db-name {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  letter-spacing: 0.015em !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-ready-pill,
+html[data-theme="dark-latest"] #main-content .gta-db-showing-pill {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: inset 3px 3px 6px #050506, inset -3px -3px 6px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-pma-pill {
+  background: rgba(20, 20, 23, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-limit-pill {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-search {
+  min-height: 40px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(14, 14, 17, 0.96) !important;
+  color: #f4f4f5 !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-icon-box {
+  background: #1f1f24 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-icon-btn {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: inset 2px 2px 5px #050506, inset -2px -2px 5px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-badge {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #d4d4d8 !important;
+  box-shadow: inset 3px 3px 6px #050506, inset -3px -3px 6px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-actions button:not(.gta-db-delete-btn):not(.gta-db-sql-btn) {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  color: #ededef !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-actions button:not(.gta-db-delete-btn):not(.gta-db-sql-btn):hover {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-sql-btn {
+  min-height: 34px !important;
+  padding: 0 15px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: #f4f4f5 !important;
+  color: #141417 !important;
+  font-weight: 700 !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-sql-btn:hover {
+  background: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-delete-btn {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(127, 29, 29, 0.28) !important;
+  color: #fda4af !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-db-well-group {
+  background: rgba(13, 13, 16, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 16px !important;
+  padding: 14px 18px !important;
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* 22. Analytics Dark Latest Neumorphic (#141417) 1:1 System */
+html[data-theme="dark-latest"] #main-content .gta-analytics-toolbar {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 9999px !important;
+  padding: 10px 18px !important;
+  box-shadow: 8px 8px 20px #050506, -6px -6px 16px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-title {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-live {
+  background: rgba(13, 13, 16, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: inset 3px 3px 6px #050506, inset -3px -3px 6px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-btn {
+  min-height: 32px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  color: #ededef !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-tray {
+  background: rgba(13, 13, 16, 0.96) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-tray-btn {
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: 9999px !important;
+  color: #8f8f98 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-tray-btn.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 4px 4px 9px #050506, -3px -3px 8px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 26px !important;
+  padding: 20px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-kpi {
+  font-family: 'Oswald', 'Inter', sans-serif !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.05 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-expand {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  box-shadow: 4px 4px 9px #050506, -3px -3px 8px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-stat-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(13, 13, 16, 0.94);
+  box-shadow: inset 4px 4px 8px #050506, inset -3px -3px 7px rgba(42, 42, 48, 0.45);
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-stat-pill span {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #71717a;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-stat-pill strong {
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #ededef;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-analytics-chart-well {
+  padding: 12px 10px 8px 10px;
+  border-radius: 18px;
+  background: #0c0c0e;
+  box-shadow: inset 5px 5px 12px #040405, inset -4px -4px 10px rgba(42, 42, 48, 0.4);
+}
+
+@media (max-width: 767px) {
+  html[data-theme="dark-latest"] #main-content .gta-analytics-toolbar {
+    border-radius: 20px !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-analytics-card {
+    border-radius: 20px !important;
+    padding: 14px !important;
+  }
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-view-tray {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  gap: 3px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-view-btn {
+  min-height: 32px !important;
+  padding: 0 13px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #a1a1aa !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-view-btn.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-code-btn,
+html[data-theme="dark-latest"] #main-content .gta-files-actions button {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  color: #ededef !important;
+  font-weight: 600 !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-code-btn {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-actions .gta-files-new-btn {
+  background: #f4f4f5 !important;
+  color: #141417 !important;
+  font-weight: 700 !important;
+  box-shadow: 6px 6px 14px #050506, -5px -5px 12px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  padding: 16px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-well {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  border-radius: 22px !important;
+  padding: 6px 10px !important;
+  box-shadow: inset 7px 7px 14px #050506, inset -6px -6px 13px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-table-head,
+html[data-theme="dark-latest"] #main-content .gta-files-well > .border-b {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-compact-list > div {
+  border-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-compact-list > a:hover,
+html[data-theme="dark-latest"] #main-content .gta-files-compact-list > div:not(.gta-files-table-head):hover {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-well input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  box-shadow: inset 2px 2px 5px #040405, inset -2px -2px 4px #2b2b31 !important;
+  cursor: pointer !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-files-well input[type="checkbox"]:checked {
+  background: #f4f4f5 !important;
+  box-shadow: 0 0 8px rgba(244, 244, 245, 0.30) !important;
+}
+
+/* 20. Dashboard Fleet Resource & Expiry Sorter Matrix */
+html[data-theme="dark-latest"] #main-content .gta-fleet-matrix-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  padding: 22px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-matrix-well {
+  background: rgba(14, 14, 17, 0.96) !important;
+  border: none !important;
+  border-radius: 22px !important;
+  padding: 8px 10px !important;
+  box-shadow: inset 7px 7px 14px #050506, inset -6px -6px 13px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-pill-tray {
+  background: rgba(20, 20, 23, 0.95) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-seg-btn.is-active,
+html[data-theme="dark-latest"] #main-content .gta-fleet-pill.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-pill {
+  background: rgba(20, 20, 23, 0.92) !important;
+  border: none !important;
+  box-shadow: 4px 4px 10px #050506, -3px -3px 8px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-search {
+  min-height: 36px !important;
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: none !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+@media (max-width: 479px) {
+  html[data-theme="dark-latest"] .gta-topbar-breadcrumb {
+    display: none !important;
+  }
+}
+
+/* 21. All Instances & Bots — Final Polish Overrides (Matches Reference 1:1) */
+html[data-theme="dark-latest"] #main-content .gta-fleet-status-group {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-status-btn.is-active {
+  background: #0d0d10 !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-kpi-grid {
+  padding: 2px 10px !important;
+  border-radius: 26px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-kpi-grid > .gta-kpi-cell {
+  padding: 22px 26px !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-table-wrap thead th.sticky,
+html[data-theme="dark-latest"] #main-content .gta-fleet-table-wrap td.sticky {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-console-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #ededef !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  box-shadow: 4px 4px 10px #050506, -2px -2px 6px rgba(42, 42, 48, 0.5) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-fleet-console-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] .gta-keycap-pill {
+  background: #141417 !important;
+  color: #e4e4e7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9999px !important;
+  box-shadow: 3px 3px 8px #050506, -2px -2px 6px rgba(42, 42, 48, 0.45) !important;
+}
+
+/* ==========================================================================
+   Dark Latest: Utility Neutralizers & Monochrome Surface Polish
+   ========================================================================== */
+html[data-theme="dark-latest"] .text-\[\#a89fc0\],
+html[data-theme="dark-latest"] .text-\[\#9b93b8\] {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="dark-latest"] .text-\[\#938aad\],
+html[data-theme="dark-latest"] .text-\[\#7f7699\] {
+  color: #71717a !important;
+}
+
+html[data-theme="dark-latest"] .bg-\[\#0b0714\] {
+  background-color: #0a0a0b !important;
+}
+
+html[data-theme="dark-latest"] .gta-v-badge {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.14)) !important;
+}
+
+html[data-theme="dark-latest"] .gta-console-search-input::placeholder,
+html[data-theme="dark-latest"] .gta-console-input::placeholder,
+html[data-theme="dark-latest"] .gta-fleet-search::placeholder,
+html[data-theme="dark-latest"] .gta-db-search::placeholder {
+  color: #71717a !important;
+}
+
+/* Crisp graphite scrollbar */
+html[data-theme="dark-latest"] ::-webkit-scrollbar-thumb {
+  background: #27272a !important;
+  border-radius: 9999px;
+}
+
+html[data-theme="dark-latest"] ::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46 !important;
+}
+
+html[data-theme="dark-latest"] ::-webkit-scrollbar-track {
+  background: #0a0a0b !important;
+}
+
+/* Ultra-crisp active sidebar pill */
+html[data-theme="dark-latest"] .gta-active-pill {
+  background: linear-gradient(90deg, #f4f4f5 0%, rgba(244, 244, 245, 0.78) 48%, rgba(244, 244, 245, 0.05) 100%) !important;
+}
+
+/* Subtle hairline edge on primary surfaces for clean separation on matte black */
+html[data-theme="dark-latest"] #main-content .gta-console-shell,
+html[data-theme="dark-latest"] #main-content .gta-metrics-panel,
+html[data-theme="dark-latest"] #main-content .gta-metrics-net-card,
+html[data-theme="dark-latest"] #main-content .gta-files-card,
+html[data-theme="dark-latest"] #main-content .gta-monaco-wrapper,
+html[data-theme="dark-latest"] #main-content .gta-fleet-matrix-card,
+html[data-theme="dark-latest"] .gta-srv-bar,
+html[data-theme="dark-latest"] .gta-fleet-table-wrap,
+html[data-theme="dark-latest"] #main-content .gta-kpi-grid {
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Subtle monochrome hover on header Upgrade / links */
+html[data-theme="dark-latest"] .app-header .gta-upgrade-btn:hover {
+  color: #ffffff !important;
+}
+
+/* Clean neutral selection highlight */
+html[data-theme="dark-latest"] ::selection {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}

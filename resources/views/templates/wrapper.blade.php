@@ -10,6 +10,9 @@
                     if (mode === 'dark') {
                         document.documentElement.setAttribute('data-theme', 'dark');
                         document.documentElement.classList.add('dark');
+                    } else if (mode === 'dark-latest') {
+                        document.documentElement.setAttribute('data-theme', 'dark-latest');
+                        document.documentElement.classList.add('dark');
                     } else {
                         document.documentElement.setAttribute('data-theme', 'gta6');
                         document.documentElement.classList.add('dark');
@@ -55,6 +58,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Oswald:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="/assets/votion.css?v={{ file_exists(public_path('assets/votion.css')) ? filemtime(public_path('assets/votion.css')) : time() }}">
         <link rel="stylesheet" href="/assets/gta6-theme.css?v={{ file_exists(public_path('assets/gta6-theme.css')) ? filemtime(public_path('assets/gta6-theme.css')) : time() }}">
+        <link rel="stylesheet" href="/assets/dark-latest-theme.css?v={{ file_exists(public_path('assets/dark-latest-theme.css')) ? filemtime(public_path('assets/dark-latest-theme.css')) : time() }}">
 
         <style>
             /* Global Preloader — Vice City dark by default, Pure Black in Dark Mode */
@@ -76,6 +80,9 @@
             }
             html[data-theme="gta6"] .votion-preloader {
                 background-color: #0b0714;
+            }
+            html[data-theme="dark-latest"] .votion-preloader {
+                background-color: #0a0a0b;
             }
             .votion-preloader-logo {
                 width: min(260px, 70vw);

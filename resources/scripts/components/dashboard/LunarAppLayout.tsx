@@ -14,9 +14,12 @@ export default ({ children }: Props) => {
     const [isCmdOpen, setIsCmdOpen] = useState(false);
     const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
     const [selectedServerScope, setSelectedServerScope] = useState<string | null>(null);
-    const [isGta6, setIsGta6] = useState(() => getActiveTheme() === 'gta6');
+    const [activeTheme, setActiveTheme] = useState(() => getActiveTheme());
 
-    useEffect(() => subscribeThemeChange((mode) => setIsGta6(mode === 'gta6')), []);
+    useEffect(() => subscribeThemeChange((mode) => setActiveTheme(mode)), []);
+
+    const isLatestLayout = activeTheme === 'gta6' || activeTheme === 'dark-latest';
+    const isDarkLatest = activeTheme === 'dark-latest';
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -33,9 +36,9 @@ export default ({ children }: Props) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
-    if (isGta6) {
+    if (isLatestLayout) {
         return (
-            <div className="app-container h-screen h-[100dvh] w-full max-w-full flex flex-row overflow-hidden font-sans bg-[#0b0714] text-[#f8fafc] select-none transition-colors duration-150">
+            <div className={`app-container h-screen h-[100dvh] w-full max-w-full flex flex-row overflow-hidden font-sans ${isDarkLatest ? 'bg-[#0a0a0b] text-[#f4f4f5]' : 'bg-[#0b0714] text-[#f8fafc]'} select-none transition-colors duration-150`}>
                 {isMobileNavOpen && (
                     <div
                         className="fixed inset-0 bg-black/60 z-[200] md:hidden backdrop-blur-sm transition-opacity"

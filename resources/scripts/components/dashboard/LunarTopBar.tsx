@@ -1144,6 +1144,7 @@ const ThemeQuickSwitcher: React.FC = () => {
 
     const options: { id: ThemeMode; label: string; dot: string }[] = [
         { id: 'gta6', label: 'Latest Panel', dot: '#ff4fa3' },
+        { id: 'dark-latest', label: 'Dark Latest', dot: '#71717a' },
         { id: 'dark', label: 'Dark', dot: '#262626' },
     ];
 
