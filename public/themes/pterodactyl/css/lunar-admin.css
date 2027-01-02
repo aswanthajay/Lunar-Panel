@@ -1990,3 +1990,319 @@ input[type="radio"] {
         width: 100%;
     }
 }
+
+/* --------------------------------------------------------------------------
+   18. SMOOTH MOTION, SPRING PHYSICS & SLIDING TAB PILL SYSTEM (v3.1.0)
+   -------------------------------------------------------------------------- */
+:root {
+    --adm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --adm-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+    --adm-fast: 150ms;
+    --adm-med: 260ms;
+    --adm-slow: 360ms;
+}
+
+/* Route Navigation Progress Bar */
+#admRouteProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, var(--adm-mint), #ffffff);
+    box-shadow: 0 0 10px rgba(16, 232, 168, 0.65);
+    transition: width 0.35s var(--adm-ease), opacity 0.22s ease;
+}
+html[data-theme="gta6"] #admRouteProgress {
+    background: linear-gradient(90deg, #ec4899, #a855f7, var(--adm-mint));
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.75);
+}
+#admRouteProgress.is-active {
+    opacity: 1;
+}
+
+/* Subtle, fast entrance animations */
+@keyframes admFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@keyframes admPopIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+@keyframes admBarGrow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.content-header > * {
+    animation: admFadeUp 0.28s var(--adm-ease) both;
+}
+.adm-kpi-strip {
+    animation: admFadeUp 0.32s var(--adm-ease) both;
+}
+.adm-quick-grid {
+    animation: admFadeUp 0.34s var(--adm-ease) 0.04s both;
+}
+.content > .box,
+.content > .row > div > .box,
+.content > .nav-tabs-custom,
+.content > .row > div > .nav-tabs-custom {
+    animation: admFadeUp 0.32s var(--adm-ease) 0.05s both;
+}
+
+/* Keep progress bars silky & animate on load */
+.adm-bar-fill,
+.progress-bar {
+    transform-origin: left center;
+    animation: admBarGrow 0.55s var(--adm-ease) 0.08s both;
+    transition: width 0.4s var(--adm-ease) !important;
+}
+
+/* Smooth sliding pill indicator inside .nav-tabs-custom */
+.nav-tabs-custom > .nav-tabs {
+    position: relative !important;
+    overflow: hidden;
+    gap: 2px !important;
+}
+.nav-tabs-custom > .nav-tabs > li {
+    position: relative;
+    z-index: 2;
+}
+.nav-tabs-custom > .nav-tabs > li > a {
+    position: relative;
+    z-index: 2;
+    transition: color 0.24s var(--adm-ease), background-color 0.2s var(--adm-ease), transform 0.16s var(--adm-ease) !important;
+}
+.nav-tabs-custom > .nav-tabs > li > a:hover {
+    transform: translateY(-0.5px);
+}
+.nav-tabs-custom > .nav-tabs > li > a:active {
+    transform: scale(0.96);
+}
+/* When JS sliding pill is attached, let the gliding span own the white pill fill */
+.nav-tabs-custom > .nav-tabs.has-adm-slider > li.active > a,
+.nav-tabs-custom > .nav-tabs.has-adm-slider > li.active:hover > a,
+.nav-tabs-custom > .nav-tabs.has-adm-slider > li.active > a:focus {
+    background: transparent !important;
+    color: #0a0a0b !important;
+    box-shadow: none !important;
+}
+.adm-tab-slider {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    background: #ffffff;
+    border-radius: 9999px;
+    z-index: 1;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.14), 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.34s var(--adm-ease), width 0.34s var(--adm-ease), height 0.34s var(--adm-ease), top 0.34s var(--adm-ease), opacity 0.2s ease;
+    will-change: transform, width;
+}
+
+/* Smooth tactile button physics across all controls */
+.btn,
+.votion-topbar-action,
+.votion-theme-toggle,
+.votion-user-capsule,
+.votion-icon-btn,
+.votion-toggle-btn,
+.adm-back-client-btn,
+.pagination > li > a,
+.ls-btn,
+.ls-tab-pill,
+.ls-subtab,
+.sidebar-menu > li.header .header-add-action {
+    transition:
+        transform 0.18s var(--adm-ease),
+        background-color 0.2s var(--adm-ease),
+        border-color 0.2s var(--adm-ease),
+        color 0.2s var(--adm-ease),
+        box-shadow 0.22s var(--adm-ease),
+        opacity 0.18s ease !important;
+    will-change: transform;
+}
+
+.btn:hover:not(:disabled):not(.disabled),
+.votion-topbar-action:hover,
+.votion-theme-toggle:hover,
+.votion-user-capsule:hover,
+.votion-icon-btn:hover,
+.votion-toggle-btn:hover,
+.adm-back-client-btn:hover,
+.pagination > li > a:hover,
+.ls-btn:hover,
+.sidebar-menu > li.header .header-add-action:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary:hover:not(:disabled):not(.disabled) {
+    box-shadow: 0 6px 18px rgba(255, 255, 255, 0.16) !important;
+}
+.btn-success:hover:not(:disabled):not(.disabled) {
+    box-shadow: 0 6px 18px rgba(16, 232, 168, 0.2) !important;
+}
+.btn-danger:hover:not(:disabled):not(.disabled) {
+    box-shadow: 0 6px 18px rgba(244, 63, 94, 0.24) !important;
+}
+.btn-warning:hover:not(:disabled):not(.disabled) {
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.2) !important;
+}
+.btn-info:hover:not(:disabled):not(.disabled) {
+    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.22) !important;
+}
+
+.btn:active:not(:disabled):not(.disabled),
+.votion-topbar-action:active,
+.votion-theme-toggle:active,
+.votion-user-capsule:active,
+.votion-icon-btn:active,
+.votion-toggle-btn:active,
+.adm-back-client-btn:active,
+.pagination > li > a:active,
+.ls-btn:active,
+.ls-tab-pill:active,
+.ls-subtab:active,
+.adm-quick-tile:active {
+    transform: translateY(0) scale(0.96) !important;
+    transition-duration: 0.08s !important;
+}
+
+/* Prevent vertical jump inside attached input-group buttons */
+.input-group-btn > .btn:hover {
+    transform: none !important;
+}
+
+/* Smooth theme dot morph */
+.votion-theme-dot {
+    transition: background-color 0.28s var(--adm-ease), box-shadow 0.28s var(--adm-ease), transform 0.28s var(--adm-spring);
+}
+.votion-theme-toggle:hover .votion-theme-dot {
+    transform: scale(1.22);
+}
+
+/* Smooth sidebar glide & icon feedback */
+.sidebar-menu > li > a {
+    transition:
+        background 0.22s var(--adm-ease),
+        background-color 0.22s var(--adm-ease),
+        color 0.2s var(--adm-ease),
+        transform 0.2s var(--adm-ease),
+        box-shadow 0.24s var(--adm-ease) !important;
+}
+.sidebar-menu > li > a .v-nav-icon {
+    transition: transform 0.22s var(--adm-spring), opacity 0.2s ease !important;
+}
+.sidebar-menu > li:not(.active):hover > a {
+    transform: translateX(3px);
+}
+.sidebar-menu > li:hover > a .v-nav-icon {
+    transform: scale(1.08);
+}
+.sidebar-menu > li:active > a {
+    transform: scale(0.98);
+    transition-duration: 0.08s !important;
+}
+
+/* Smooth card & quick-tile hover lift */
+.box {
+    transition: border-color 0.24s var(--adm-ease), box-shadow 0.28s var(--adm-ease) !important;
+}
+.box:hover {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.adm-quick-tile {
+    transition:
+        transform 0.22s var(--adm-ease),
+        background-color 0.2s var(--adm-ease),
+        border-color 0.22s var(--adm-ease),
+        box-shadow 0.24s var(--adm-ease) !important;
+}
+.adm-quick-tile:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42) !important;
+}
+.adm-quick-tile .adm-quick-icon {
+    transition: transform 0.24s var(--adm-spring), color 0.2s ease, border-color 0.2s ease !important;
+}
+.adm-quick-tile:hover .adm-quick-icon {
+    transform: scale(1.08);
+    color: var(--adm-text);
+    border-color: var(--adm-border-strong);
+}
+
+/* Smooth table row hover */
+.table > tbody > tr > td {
+    transition: background-color 0.16s var(--adm-ease), color 0.16s var(--adm-ease) !important;
+}
+
+/* Smooth inputs & search bar focus */
+.form-control,
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple,
+.sidebar-search-inner {
+    transition: border-color 0.2s var(--adm-ease), box-shadow 0.22s var(--adm-ease), background-color 0.2s var(--adm-ease) !important;
+}
+
+/* Smooth overlays: modals, dropdowns, alerts, SweetAlert, Select2 */
+.modal.fade .modal-dialog {
+    transform: translateY(14px) scale(0.97) !important;
+    transition: transform 0.26s var(--adm-ease), opacity 0.22s ease !important;
+    opacity: 0;
+}
+.modal.in .modal-dialog {
+    transform: translateY(0) scale(1) !important;
+    opacity: 1;
+}
+.dropdown-menu,
+.select2-dropdown {
+    animation: admPopIn 0.18s var(--adm-ease) both;
+}
+.alert {
+    animation: admFadeUp 0.24s var(--adm-ease) both;
+}
+.sweet-alert {
+    animation: admPopIn 0.24s var(--adm-spring) both !important;
+}
+
+/* Smooth theme switch across surfaces */
+body,
+.main-sidebar,
+.main-header,
+.box,
+.adm-kpi-strip,
+.adm-quick-tile {
+    transition: background-color 0.28s var(--adm-ease), border-color 0.28s var(--adm-ease);
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

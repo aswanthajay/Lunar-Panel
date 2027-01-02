@@ -45,7 +45,7 @@
             {!! Theme::css('vendor/sweetalert/sweetalert.min.css?t={cache-version}') !!}
             {!! Theme::css('vendor/animate/animate.min.css?t={cache-version}') !!}
             {!! Theme::css('css/pterodactyl.css?t={cache-version}') !!}
-            {!! Theme::css('css/lunar-admin.css?v=3.0.0') !!}
+            {!! Theme::css('css/lunar-admin.css?v=3.1.0') !!}
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
 
@@ -56,6 +56,7 @@
         @show
     </head>
     <body class="hold-transition skin-blue fixed sidebar-mini">
+        <div id="admRouteProgress" aria-hidden="true"></div>
         <div class="wrapper">
             <header class="main-header">
                 <div class="lunar-topbar-left">
@@ -637,6 +638,166 @@
                             }
                         });
                     }
+
+                    // ---------------------------------------------------------
+                    // SMOOTH SLIDING TAB PILL INDICATOR (persists across pages!)
+                    // ---------------------------------------------------------
+                    function positionTabSlider($ul, $targetLi, animate) {
+                        var $slider = $ul.children('.adm-tab-slider');
+                        if (!$slider.length || !$targetLi || !$targetLi.length) return;
+                        var ulRect = $ul[0].getBoundingClientRect();
+                        var liRect = $targetLi[0].getBoundingClientRect();
+                        var x = liRect.left - ulRect.left + $ul.scrollLeft();
+                        var y = liRect.top - ulRect.top;
+                        if (!animate) {
+                            $slider.css('transition', 'none');
+                        }
+                        $slider.css({
+                            transform: 'translate3d(' + x + 'px, 0, 0)',
+                            top: y + 'px',
+                            width: liRect.width + 'px',
+                            height: liRect.height + 'px',
+                            opacity: 1
+                        });
+                        if (!animate) {
+                            void $slider[0].offsetWidth;
+                            $slider.css('transition', '');
+                        }
+                    }
+
+                    function getTabGroupKey(href) {
+                        var path = href || window.location.pathname;
+                        try { path = new URL(href, window.location.origin).pathname; } catch (e) {}
+                        var parts = path.split('/').filter(Boolean);
+                        if (parts[0] === 'admin' && parts[2] === 'view' && parts[3]) {
+                            return parts.slice(0, 4).join('/');
+                        }
+                        return parts.slice(0, 2).join('/');
+                    }
+
+                    function initSlidingTabs() {
+                        $('.nav-tabs-custom > .nav-tabs').each(function () {
+                            var $ul = $(this);
+                            if ($ul.hasClass('has-adm-slider')) return;
+                            var $active = $ul.children('li.active').first();
+                            if (!$active.length) return;
+
+                            var $slider = $('<span class="adm-tab-slider" aria-hidden="true"></span>');
+                            $ul.prepend($slider).addClass('has-adm-slider');
+
+                            var groupKey = getTabGroupKey(window.location.pathname);
+                            var prevRaw = null;
+                            try { prevRaw = sessionStorage.getItem('adm_tab_prev'); } catch (e) {}
+                            var animatedFromPrev = false;
+
+                            if (prevRaw) {
+                                try {
+                                    var prev = JSON.parse(prevRaw);
+                                    if (prev && prev.group === groupKey && typeof prev.left === 'number' && prev.width > 0) {
+                                        $slider.css({
+                                            transition: 'none',
+                                            transform: 'translate3d(' + prev.left + 'px, 0, 0)',
+                                            top: (prev.top || 4) + 'px',
+                                            width: prev.width + 'px',
+                                            height: (prev.height || $active.outerHeight()) + 'px',
+                                            opacity: 1
+                                        });
+                                        void $slider[0].offsetWidth;
+                                        $slider.css('transition', '');
+                                        requestAnimationFrame(function () {
+                                            positionTabSlider($ul, $active, true);
+                                        });
+                                        animatedFromPrev = true;
+                                    }
+                                    sessionStorage.removeItem('adm_tab_prev');
+                                } catch (e) {}
+                            }
+
+                            if (!animatedFromPrev) {
+                                positionTabSlider($ul, $active, false);
+                            }
+
+                            // Animate instantly when clicked (before browser swaps page OR switches BS tab)
+                            $ul.children('li').children('a').on('click', function () {
+                                var $link = $(this);
+                                if ($link.attr('target') === '_blank') return;
+                                var $li = $link.parent();
+                                var ulRect = $ul[0].getBoundingClientRect();
+                                var activeRect = $ul.children('li.active').first()[0];
+                                var href = $link.attr('href') || '';
+
+                                // Always save previous rect so next page glides smoothly if it's a route nav
+                                if (activeRect && href && href.charAt(0) !== '#') {
+                                    var aRect = activeRect.getBoundingClientRect();
+                                    try {
+                                        sessionStorage.setItem('adm_tab_prev', JSON.stringify({
+                                            group: getTabGroupKey(href),
+                                            left: aRect.left - ulRect.left + $ul.scrollLeft(),
+                                            top: aRect.top - ulRect.top,
+                                            width: aRect.width,
+                                            height: aRect.height
+                                        }));
+                                    } catch (e) {}
+                                    positionTabSlider($ul, $li, true);
+                                    $ul.children('li').removeClass('active');
+                                    $li.addClass('active');
+                                } else {
+                                    positionTabSlider($ul, $li, true);
+                                }
+                            });
+
+                            // Keep synced on Bootstrap in-page tab switches
+                            $ul.find('a[data-toggle="tab"]').on('shown.bs.tab', function () {
+                                positionTabSlider($ul, $(this).parent(), true);
+                            });
+                        });
+                    }
+
+                    initSlidingTabs();
+
+                    // Re-align sliding pill smoothly on window resize or font load
+                    var tabResizeTimer;
+                    $(window).on('resize', function () {
+                        clearTimeout(tabResizeTimer);
+                        tabResizeTimer = setTimeout(function () {
+                            $('.nav-tabs-custom > .nav-tabs.has-adm-slider').each(function () {
+                                positionTabSlider($(this), $(this).children('li.active').first(), false);
+                            });
+                        }, 60);
+                    });
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(function () {
+                            $('.nav-tabs-custom > .nav-tabs.has-adm-slider').each(function () {
+                                positionTabSlider($(this), $(this).children('li.active').first(), false);
+                            });
+                        });
+                    }
+
+                    // ---------------------------------------------------------
+                    // TOP SLIM ROUTE LOADING PROGRESS BAR
+                    // ---------------------------------------------------------
+                    var $bar = $('#admRouteProgress');
+                    var barTimer;
+                    function startRouteBar() {
+                        clearTimeout(barTimer);
+                        $bar.stop(true).css({ width: '0%', opacity: 1 }).addClass('is-active');
+                        setTimeout(function () { $bar.css('width', '68%'); }, 15);
+                        barTimer = setTimeout(function () { $bar.css('width', '88%'); }, 600);
+                    }
+                    $(document).on('click', 'a[href]', function (e) {
+                        if (e.isDefaultPrevented() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.which === 2) return;
+                        var href = $(this).attr('href') || '';
+                        var target = $(this).attr('target');
+                        if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0 || target === '_blank' || $(this).attr('id') === 'logoutButton' || $(this).attr('data-toggle')) return;
+                        startRouteBar();
+                    });
+                    $(document).on('submit', 'form', function (e) {
+                        if (!e.isDefaultPrevented()) startRouteBar();
+                    });
+                    $(window).on('pageshow', function () {
+                        clearTimeout(barTimer);
+                        $bar.css({ width: '100%', opacity: 0 }).removeClass('is-active');
+                    });
                 });
             </script>
         @show
