@@ -297,16 +297,6 @@
                                 <span>Subdomains</span>
                             </a>
                         </li>
-                        <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.ksm') ? 'active' : '' }}">
-                            <a href="{{ route('admin.ksm') }}">
-                                <svg class="v-nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="5" y="5" width="14" height="14" rx="2"></rect>
-                                    <rect x="9" y="9" width="6" height="6"></rect>
-                                    <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"></path>
-                                </svg>
-                                <span>Kernel Memory (KSM)</span>
-                            </a>
-                        </li>
                         <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.gdrive') ? 'active' : '' }}">
                             <a href="{{ route('admin.gdrive') }}">
                                 <svg class="v-nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

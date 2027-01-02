@@ -225,10 +225,6 @@ class AdminRole extends Model
                     'label' => 'Authentik Single Sign-On',
                     'description' => 'Configure enterprise Authentik SSO authentication.',
                 ],
-                'ksm.manage' => [
-                    'label' => 'Kernel Samepage Merging',
-                    'description' => 'Monitor and tune host memory deduplication profiles.',
-                ],
                 'subdomains.manage' => [
                     'label' => 'Subdomains & Cloudflare',
                     'description' => 'Manage automated Cloudflare DNS subdomain bindings.',
@@ -301,7 +297,7 @@ class AdminRole extends Model
             'infrastructure-manager' => [
                 'name' => 'Infrastructure Manager',
                 'slug' => 'infrastructure-manager',
-                'description' => 'Hardware & network engineer. Full management over Nodes, Locations, IP Allocations, Mounts, KSM, and Database Hosts.',
+                'description' => 'Hardware & network engineer. Full management over Nodes, Locations, IP Allocations, Mounts, and Database Hosts.',
                 'color' => '#F59E0B',
                 'permissions' => [
                     'admin.overview',
@@ -310,7 +306,6 @@ class AdminRole extends Model
                     'databases.*',
                     'mounts.*',
                     'nests.*',
-                    'ksm.*',
                     'gdrive.*',
                 ],
                 'is_system' => true,

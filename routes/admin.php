@@ -261,22 +261,6 @@ Route::group(['prefix' => 'nests', 'middleware' => ['admin.permission:nests.view
 
 /*
 |--------------------------------------------------------------------------
-| Kernel Samepage Merging (KSM) Controller Routes
-|--------------------------------------------------------------------------
-|
-| Endpoint: /admin/ksm
-|
-*/
-Route::group(['prefix' => 'ksm', 'middleware' => ['admin.permission:ksm.manage']], function () {
-    Route::get('/', [Admin\KsmController::class, 'index'])->name('admin.ksm');
-    Route::get('/metrics', [Admin\KsmController::class, 'metrics'])->name('admin.ksm.metrics');
-    Route::post('/update', [Admin\KsmController::class, 'update'])->name('admin.ksm.update');
-    Route::post('/profile', [Admin\KsmController::class, 'setProfile'])->name('admin.ksm.profile');
-    Route::post('/test', [Admin\KsmController::class, 'runTest'])->name('admin.ksm.test');
-});
-
-/*
-|--------------------------------------------------------------------------
 | Node IP & Allocation Manager Routes
 |--------------------------------------------------------------------------
 |

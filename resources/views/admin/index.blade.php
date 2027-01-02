@@ -356,10 +356,6 @@
                         </span>
                     </div>
                     <div class="adm-env-row">
-                        <span class="adm-env-k">Kernel Memory (KSM)</span>
-                        <span class="adm-env-v"><a href="{{ route('admin.ksm') }}" class="label label-success">Configure &rarr;</a></span>
-                    </div>
-                    <div class="adm-env-row">
                         <span class="adm-env-k">Server Timezone</span>
                         <span class="adm-env-v">{{ config('app.timezone') }}</span>
                     </div>
