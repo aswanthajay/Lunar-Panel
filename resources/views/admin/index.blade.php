@@ -371,6 +371,7 @@
                         <a href="{{ route('admin.locations') }}" class="btn btn-default btn-xs">Locations</a>
                         <a href="{{ route('admin.api.index') }}" class="btn btn-default btn-xs">API Keys</a>
                         <a href="{{ route('admin.roles') }}" class="btn btn-default btn-xs">Staff Roles</a>
+                        <a href="{{ route('admin.cleanup') }}" class="btn btn-default btn-xs">Cleanup &amp; Orphans</a>
                     </div>
                 </div>
             </div>

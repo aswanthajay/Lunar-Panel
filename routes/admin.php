@@ -261,6 +261,22 @@ Route::group(['prefix' => 'nests', 'middleware' => ['admin.permission:nests.view
 
 /*
 |--------------------------------------------------------------------------
+| Transferred Backups & Orphan Containers Cleanup Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /admin/cleanup
+|
+*/
+Route::group(['prefix' => 'cleanup', 'middleware' => ['admin.permission:servers.delete']], function () {
+    Route::get('/', [Admin\CleanupController::class, 'index'])->name('admin.cleanup');
+    Route::post('/transfers/delete', [Admin\CleanupController::class, 'deleteTransfers'])->name('admin.cleanup.transfers.delete');
+    Route::post('/transfers/archive-stale', [Admin\CleanupController::class, 'archiveStaleTransfers'])->name('admin.cleanup.transfers.archive-stale');
+    Route::post('/scan', [Admin\CleanupController::class, 'scanNodes'])->name('admin.cleanup.scan');
+    Route::post('/orphans/delete', [Admin\CleanupController::class, 'deleteOrphans'])->name('admin.cleanup.orphans.delete');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Node IP & Allocation Manager Routes
 |--------------------------------------------------------------------------
 |
