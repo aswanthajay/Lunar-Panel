@@ -1300,6 +1300,9 @@ html[data-theme="gta6"] #main-content .gta-srv-power > div button:last-of-type {
 
 html[data-theme="gta6"] .gta-srv-power .lunar-gemini-btn,
 html[data-theme="gta6"] #main-content .gta-srv-power .lunar-gemini-btn {
+  --gemini-bg: #191325;
+  --gemini-bg-hover: #211932;
+  --gemini-shadow: 5px 5px 11px #0c0813, -4px -4px 10px #281f3c;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1309,7 +1312,7 @@ html[data-theme="gta6"] #main-content .gta-srv-power .lunar-gemini-btn {
   font-size: 13px !important;
   font-weight: 600 !important;
   white-space: nowrap !important;
-  color: #ffffff !important;
+  color: #f1eef8 !important;
 }
 
 html[data-theme="gta6"] .gta-console-tabs {

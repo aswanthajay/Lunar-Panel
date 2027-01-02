@@ -191,32 +191,53 @@ export default () => {
                     {serverShortId && (
                         <>
                             <style>{`
-                                @keyframes lunarGeminiShift {
-                                    0% { background-position: 0% 50%; }
-                                    50% { background-position: 100% 50%; }
-                                    100% { background-position: 0% 50%; }
+                                @keyframes lunarGeminiBorder {
+                                    0% { background-position: 0 0, 0% 50%; }
+                                    50% { background-position: 0 0, 100% 50%; }
+                                    100% { background-position: 0 0, 0% 50%; }
                                 }
                                 .lunar-gemini-btn {
-                                    background: linear-gradient(110deg, rgba(66,133,244,0.28), rgba(155,114,203,0.34), rgba(217,101,112,0.30), rgba(56,189,248,0.28));
-                                    background-size: 300% 300%;
-                                    animation: lunarGeminiShift 4.5s ease infinite;
-                                    border: 1px solid rgba(155,114,203,0.55);
-                                    box-shadow: 0 0 12px rgba(155,114,203,0.22);
+                                    --gemini-bg: #141417;
+                                    --gemini-bg-hover: #1c1c20;
+                                    --gemini-shadow: 5px 5px 11px #050506, -4px -4px 10px #26262b;
+                                    background:
+                                        linear-gradient(var(--gemini-bg), var(--gemini-bg)) padding-box,
+                                        linear-gradient(110deg, rgba(66,133,244,0.75), rgba(155,114,203,0.85), rgba(217,101,112,0.75), rgba(56,189,248,0.75), rgba(66,133,244,0.75)) border-box;
+                                    background-size: 100% 100%, 300% 300%;
+                                    background-origin: padding-box, border-box;
+                                    background-clip: padding-box, border-box;
+                                    animation: lunarGeminiBorder 5s linear infinite;
+                                    border: 1px solid transparent;
+                                    box-shadow: var(--gemini-shadow);
+                                    color: #f4f4f5;
                                 }
                                 .lunar-gemini-btn:hover {
-                                    box-shadow: 0 0 18px rgba(66,133,244,0.35), 0 0 10px rgba(217,101,112,0.28);
-                                    border-color: rgba(217,101,112,0.65);
+                                    background:
+                                        linear-gradient(var(--gemini-bg-hover), var(--gemini-bg-hover)) padding-box,
+                                        linear-gradient(110deg, #4285f4, #9b72cb, #d96570, #38bdf8, #4285f4) border-box;
+                                    background-size: 100% 100%, 300% 300%;
+                                    background-origin: padding-box, border-box;
+                                    background-clip: padding-box, border-box;
+                                    box-shadow: var(--gemini-shadow), 0 0 12px rgba(155,114,203,0.22);
+                                    color: #ffffff;
                                 }
                             `}</style>
                             <button
                                 type="button"
                                 onClick={() => setIsConnectAiOpen(true)}
-                                className="lunar-gemini-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-white whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                                className="lunar-gemini-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] text-[#f4f4f5] whitespace-nowrap shrink-0 transition-all cursor-pointer"
                                 style={{ fontFamily: 'var(--font-sans)', fontWeight: 600 }}
                                 title="Connect Claude, Antigravity or Gemini via MCP"
                             >
-                                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" />
+                                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="lunarGeminiSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stopColor="#60a5fa" />
+                                            <stop offset="50%" stopColor="#a78bfa" />
+                                            <stop offset="100%" stopColor="#f472b6" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path fill="url(#lunarGeminiSparkGrad)" d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" />
                                 </svg>
                                 <span>Connect AI</span>
                             </button>
