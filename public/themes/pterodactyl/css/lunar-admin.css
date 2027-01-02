@@ -422,63 +422,50 @@ html[data-theme="gta6"] .votion-theme-dot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 6px 16px 6px;
-    margin-bottom: 8px;
+    gap: 8px;
+    padding: 8px 6px 16px 6px;
+    margin-bottom: 10px;
     border-bottom: 1px solid var(--adm-divider);
 }
 
 .adm-brand-link {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
     text-decoration: none !important;
     min-width: 0;
+    transition: opacity 0.18s ease;
+}
+.adm-brand-link:hover {
+    opacity: 0.9;
 }
 
-.adm-brand-logo-img {
-    width: 30px;
+.adm-brand-logo-full {
     height: 30px;
+    width: auto;
+    max-width: 152px;
     object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.16));
-    flex-shrink: 0;
+    display: block;
+    mix-blend-mode: screen;
 }
-
-.adm-brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-    min-width: 0;
-}
-.adm-brand-title {
-    font-family: var(--font-display);
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--adm-text);
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-.adm-brand-sub {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--adm-text-muted);
-    margin-top: 2px;
+.adm-brand-logo-mark {
+    display: none;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    border-radius: 6px;
 }
 
 .adm-scope-badge {
     font-family: var(--font-mono);
     font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: var(--adm-accent-soft);
-    border: 1px solid var(--adm-accent-border);
-    color: var(--adm-text);
+    padding: 3px 8px;
+    border-radius: 9999px;
+    background: var(--adm-well);
+    border: 1px solid var(--adm-border);
+    color: var(--adm-text-muted);
     flex-shrink: 0;
 }
 
@@ -699,7 +686,7 @@ html[data-theme="gta6"] .votion-theme-dot {
 body.sidebar-collapse .main-sidebar {
     width: 56px !important;
 }
-body.sidebar-collapse .adm-brand-text,
+body.sidebar-collapse .adm-brand-logo-full,
 body.sidebar-collapse .adm-scope-badge,
 body.sidebar-collapse .sidebar-search-wrap,
 body.sidebar-collapse .adm-back-client-btn span,
@@ -707,6 +694,9 @@ body.sidebar-collapse .sidebar-menu > li.header,
 body.sidebar-collapse .sidebar-menu > li > a > span,
 body.sidebar-collapse .sidebar-footer-widget {
     display: none !important;
+}
+body.sidebar-collapse .adm-brand-logo-mark {
+    display: block !important;
 }
 body.sidebar-collapse .main-sidebar .sidebar {
     padding: 14px 8px !important;

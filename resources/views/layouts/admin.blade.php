@@ -45,7 +45,7 @@
             {!! Theme::css('vendor/sweetalert/sweetalert.min.css?t={cache-version}') !!}
             {!! Theme::css('vendor/animate/animate.min.css?t={cache-version}') !!}
             {!! Theme::css('css/pterodactyl.css?t={cache-version}') !!}
-            {!! Theme::css('css/lunar-admin.css?v=3.1.0') !!}
+            {!! Theme::css('css/lunar-admin.css?v=3.1.1') !!}
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
 
@@ -126,11 +126,8 @@
                     {{-- Brand Header (matches client SPA 1:1) --}}
                     <div class="adm-sidebar-brand">
                         <a href="{{ route('admin.index') }}" class="adm-brand-link" title="{{ config('app.name', 'Votion Cloud') }} Admin">
-                            <img src="/votion-cloud-logo.png" alt="Logo" class="adm-brand-logo-img" onerror="this.style.display='none';">
-                            <span class="adm-brand-text">
-                                <span class="adm-brand-title">Votion Cloud</span>
-                                <span class="adm-brand-sub">{{ config('app.name', 'Lunar Panel') }}</span>
-                            </span>
+                            <img src="/votion-cloud-logo.png" alt="Votion Cloud" class="adm-brand-logo-full">
+                            <img src="/favicons/favicon-32x32.png?v=2" alt="V" class="adm-brand-logo-mark">
                         </a>
                         <span class="adm-scope-badge">Admin</span>
                     </div>
