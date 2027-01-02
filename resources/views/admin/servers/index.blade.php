@@ -63,8 +63,8 @@
             @endphp
             {{-- Node Filter Bar --}}
             @if(isset($nodes) && $nodes->count() > 0)
-            <div style="padding: 8px 16px; background: #08080A; border-bottom: 1px solid #1C1C20; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span style="font-size: 10px; font-weight: 600; color: #71717A; text-transform: uppercase; font-family: var(--font-mono); margin-right: 4px;">Node:</span>
+            <div class="adm-filter-strip">
+                <span style="font-size: 10px; font-weight: 700; color: var(--adm-text-dim); text-transform: uppercase; font-family: var(--font-mono); margin-right: 4px; letter-spacing: 0.08em;">Node:</span>
                 <a href="{{ route('admin.servers', request()->except('node_id', 'page')) }}"
                    class="btn btn-xs {{ empty($currentNodeId) ? 'btn-primary' : 'btn-default' }}"
                    style="border-radius: 6px; padding: 2px 9px; font-size: 11px;">
@@ -82,9 +82,9 @@
             @endif
 
             {{-- Resource & Expiry Sort Bar --}}
-            <div style="padding: 8px 16px; background: #09090B; border-bottom: 1px solid #1C1C20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div class="adm-filter-strip" style="justify-content: space-between; gap: 8px;">
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                    <span style="font-size: 10px; font-weight: 600; color: #71717A; text-transform: uppercase; font-family: var(--font-mono); margin-right: 4px;">Sort By:</span>
+                    <span style="font-size: 10px; font-weight: 700; color: var(--adm-text-dim); text-transform: uppercase; font-family: var(--font-mono); margin-right: 4px; letter-spacing: 0.08em;">Sort By:</span>
                     <a href="{{ $sortUrl('disk', 'desc') }}" class="btn btn-xs {{ $sortBy === 'disk' ? 'btn-primary' : 'btn-default' }}" style="border-radius: 6px; padding: 2px 9px; font-size: 11px;">
                         <i class="fa fa-hdd-o" style="margin-right: 4px;"></i>Storage <i class="fa {{ $sortIcon('disk') }}" style="margin-left: 3px;"></i>
                     </a>
@@ -119,9 +119,9 @@
                 </div>
             </div>
 
-            <div style="padding: 10px 16px; background: #0A0A0C; border-bottom: 1px solid #1C1C20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div class="adm-filter-strip" style="justify-content: space-between; gap: 8px;">
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                    <span style="font-size: 10px; font-weight: 600; color: #71717A; text-transform: uppercase; font-family: var(--font-mono); margin-right: 4px;">Fleet Expiry Filter:</span>
+                    <span style="font-size: 10px; font-weight: 700; color: var(--adm-text-dim); text-transform: uppercase; font-family: var(--font-mono); margin-right: 4px; letter-spacing: 0.08em;">Fleet Expiry Filter:</span>
                     <a href="{{ route('admin.servers', array_merge(request()->except('expiry_status', 'page'), [])) }}" 
                        class="btn btn-xs {{ empty($currentExpiryStatus) ? 'btn-primary' : 'btn-default' }}" 
                        style="border-radius: 6px; padding: 2px 9px; font-size: 11px;">

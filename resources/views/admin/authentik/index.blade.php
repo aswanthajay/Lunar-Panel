@@ -162,9 +162,9 @@
                     <div class="form-group">
                         <label style="color: #E5E5E5; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;">Redirect / Callback URI</label>
                         <div class="input-group">
-                            <input type="text" id="redirectUriInput" class="form-control" value="{{ $redirectUri }}" readonly style="background: #111111; border-color: #2D2D2D; color: #00e699; font-family: monospace;">
+                            <input type="text" id="redirectUriInput" class="form-control" value="{{ $redirectUri }}" readonly style="color: var(--adm-mint); font-family: var(--font-mono);">
                             <span class="input-group-btn">
-                                <button class="btn btn-default" type="button" id="btnCopyRedirect" style="background: #222222; border-color: #2D2D2D; color: #E5E5E5;">
+                                <button class="btn btn-default" type="button" id="btnCopyRedirect">
                                     <i class="fa fa-copy"></i> Copy
                                 </button>
                             </span>

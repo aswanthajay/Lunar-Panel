@@ -1,11 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="dark-latest">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <title>{{ config('app.name', 'Lunar') }} Admin - @yield('title')</title>
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
         <meta name="_token" content="{{ csrf_token() }}">
+
+        {{-- Pre-paint theme sync with client SPA (maps legacy 'dark' to 'dark-latest') --}}
+        <script>
+            (function () {
+                try {
+                    var saved = localStorage.getItem('votion_theme');
+                    var theme = (saved === 'gta6') ? 'gta6' : 'dark-latest';
+                    document.documentElement.setAttribute('data-theme', theme);
+                    document.documentElement.classList.add('dark');
+                } catch (e) {
+                    document.documentElement.setAttribute('data-theme', 'dark-latest');
+                }
+            })();
+        </script>
 
         <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png?v=2">
         <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg?v=2">
@@ -15,11 +29,11 @@
         <link rel="mask-icon" href="/favicons/safari-pinned-tab.svg?v=2" color="#000000">
         <link rel="shortcut icon" href="/favicons/favicon.ico?v=2">
         <meta name="msapplication-config" content="/favicons/browserconfig.xml">
-        <meta name="theme-color" content="#09090b">
+        <meta name="theme-color" content="#0a0a0b">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         @include('layouts.scripts')
 
@@ -31,7 +45,7 @@
             {!! Theme::css('vendor/sweetalert/sweetalert.min.css?t={cache-version}') !!}
             {!! Theme::css('vendor/animate/animate.min.css?t={cache-version}') !!}
             {!! Theme::css('css/pterodactyl.css?t={cache-version}') !!}
-            {!! Theme::css('css/lunar-admin.css?v=2.7.2') !!}
+            {!! Theme::css('css/lunar-admin.css?v=3.0.0') !!}
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
 
@@ -47,55 +61,57 @@
                 <div class="lunar-topbar-left">
                     <a href="#" class="votion-toggle-btn sidebar-toggle" data-toggle="push-menu" role="button" title="Toggle Sidebar">
                         <span class="sr-only">Toggle navigation</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
                             <line x1="3" y1="18" x2="21" y2="18"></line>
                         </svg>
                     </a>
 
-                    <a href="{{ route('admin.index') }}" class="votion-brand-link" title="{{ config('app.name', 'Lunar Panel') }} Control Panel">
-                        <span class="theme-brand-logo">
-                            <span class="comet-trace-beam"></span>
-                            <span class="theme-brand-logo-inner">votion</span>
-                        </span>
-                        <span class="votion-brand-slash">/</span>
-                        <span class="votion-brand-product">{{ config('app.name', 'Lunar Panel') }}</span>
-                    </a>
-
-                    <span class="votion-brand-scope">Admin CP</span>
+                    <nav class="adm-topbar-crumb" aria-label="Breadcrumb">
+                        <a href="{{ route('admin.index') }}">{{ config('app.name', 'Lunar Cloud') }}</a>
+                        <span class="adm-crumb-sep">/</span>
+                        <a href="{{ route('admin.index') }}">Admin</a>
+                        <span class="adm-crumb-sep">/</span>
+                        <span class="adm-crumb-active">@yield('title')</span>
+                    </nav>
                 </div>
 
                 <div class="lunar-topbar-right">
-                    <div class="votion-telemetry-chip hidden-xs hidden-sm" data-toggle="tooltip" data-placement="bottom" title="Cluster Fleet Telemetry Clock">
+                    <div class="votion-telemetry-chip hidden-xs hidden-sm" data-toggle="tooltip" data-placement="bottom" title="Server UTC Clock">
                         <span class="votion-pulse-dot"></span>
-                        <span id="votionLiveClock" class="votion-clock-text">--:--:-- UTC</span>
+                        <span id="votionLiveClock">--:--:-- UTC</span>
                     </div>
 
-                    <a href="{{ route('index') }}" class="votion-topbar-action" data-toggle="tooltip" data-placement="bottom" title="Switch to Client Area">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <a href="{{ route('index') }}" class="votion-topbar-action" data-toggle="tooltip" data-placement="bottom" title="Switch to Client View">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 3l4 4-4 4"></path>
                             <path d="M3 7h18"></path>
                             <path d="M7 21l-4-4 4-4"></path>
                             <path d="M21 17H3"></path>
                         </svg>
-                        <span class="hidden-xs">Client Area</span>
+                        <span class="hidden-xs">Client View</span>
                     </a>
 
+                    <button type="button" id="admThemeToggle" class="votion-theme-toggle" title="Switch Theme (Dark Latest / Latest Panel)">
+                        <span class="votion-theme-dot"></span>
+                        <span id="admThemeLabel" class="hidden-xs">Dark Latest</span>
+                    </button>
+
                     <a href="{{ route('account') }}" class="votion-user-capsule" data-toggle="tooltip" data-placement="bottom" title="Account Settings">
-                        <div class="votion-avatar-ring">
+                        <span class="votion-avatar-ring">
                             {{ strtoupper(substr(Auth::user()->username ?? 'AD', 0, 2)) }}
-                        </div>
-                        <span class="votion-username-text hidden-xs">{{ Auth::user()?->name_first ?? 'Admin' }} {{ Auth::user()?->name_last ?? 'User' }}</span>
+                        </span>
+                        <span class="hidden-xs">{{ Auth::user()?->name_first ?? 'Admin' }} {{ Auth::user()?->name_last ?? '' }}</span>
                         @if(Auth::user()?->root_admin)
-                            <span class="label label-danger hidden-xs" style="font-size: 9px; margin-left: 5px; border-radius: 3px;">ROOT</span>
+                            <span class="votion-role-pill hidden-xs">Root</span>
                         @elseif(Auth::user()?->staff?->role)
-                            <span class="label hidden-xs" style="background: {{ Auth::user()->staff->role->color ?? '#6366F1' }}33; color: {{ Auth::user()->staff->role->color ?? '#A5B4FC' }}; border: 1px solid {{ Auth::user()->staff->role->color ?? '#6366F1' }}66; font-size: 9px; margin-left: 5px; border-radius: 3px;">{{ strtoupper(Auth::user()->staff->role->name) }}</span>
+                            <span class="votion-role-pill hidden-xs" style="background: {{ Auth::user()->staff->role->color ?? '#6366F1' }}26; color: {{ Auth::user()->staff->role->color ?? '#C4B5FD' }}; border-color: {{ Auth::user()->staff->role->color ?? '#6366F1' }}55;">{{ strtoupper(Auth::user()->staff->role->name) }}</span>
                         @endif
                     </a>
 
                     <a href="{{ route('auth.logout') }}" id="logoutButton" class="votion-icon-btn votion-logout-trigger" data-toggle="tooltip" data-placement="bottom" title="Sign Out">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                             <polyline points="16 17 21 12 16 7"></polyline>
                             <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -103,40 +119,28 @@
                     </a>
                 </div>
             </header>
+
             <aside class="main-sidebar">
                 <section class="sidebar">
-                    {{-- macOS Window Header (Design Inspiration) --}}
-                    <div class="sidebar-macos-header">
-                        <div class="macos-traffic-lights">
-                            <span class="mac-dot mac-dot-red" title="Close" onclick="window.location.href='{{ route('index') }}'"></span>
-                            <span class="mac-dot mac-dot-yellow" title="Minimize"></span>
-                            <span class="mac-dot mac-dot-green" title="Maximize"></span>
-                        </div>
-                        <button type="button" class="macos-pane-toggle sidebar-toggle" data-toggle="push-menu" role="button" title="Toggle Sidebar">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="9" y1="3" x2="9" y2="21"></line>
-                            </svg>
-                        </button>
+                    {{-- Brand Header (matches client SPA 1:1) --}}
+                    <div class="adm-sidebar-brand">
+                        <a href="{{ route('admin.index') }}" class="adm-brand-link" title="{{ config('app.name', 'Votion Cloud') }} Admin">
+                            <img src="/votion-cloud-logo.png" alt="Logo" class="adm-brand-logo-img" onerror="this.style.display='none';">
+                            <span class="adm-brand-text">
+                                <span class="adm-brand-title">Votion Cloud</span>
+                                <span class="adm-brand-sub">{{ config('app.name', 'Lunar Panel') }}</span>
+                            </span>
+                        </a>
+                        <span class="adm-scope-badge">Admin</span>
                     </div>
 
-                    {{-- Workspace Card (Acme style) --}}
-                    <div class="sidebar-workspace-card">
-                        <div class="sidebar-workspace-left">
-                            <div class="sidebar-workspace-icon">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/>
-                                </svg>
-                            </div>
-                            <div class="sidebar-workspace-info">
-                                <span class="sidebar-workspace-name">{{ config('app.name', 'Lunar Cloud') }}</span>
-                                <span class="sidebar-workspace-sub">Fleet Control</span>
-                            </div>
-                        </div>
-                        <svg class="sidebar-workspace-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="6 9 12 15 18 9"></polyline>
+                    <a href="{{ route('index') }}" class="adm-back-client-btn" title="Return to Client Panel">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
-                    </div>
+                        <span>Back to Client Panel</span>
+                    </a>
 
                     <div class="sidebar-search-wrap">
                         <div class="sidebar-search-inner">
@@ -144,7 +148,7 @@
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" id="adminSidebarSearch" placeholder="Search spaces or folders..." autocomplete="off">
+                            <input type="text" id="adminSidebarSearch" placeholder="Jump to section..." autocomplete="off">
                             <button type="button" id="adminSidebarSearchClear" class="sidebar-search-clear" style="display: none;" title="Clear search (Esc)">
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -154,15 +158,18 @@
                             <span class="sidebar-search-badge hidden-xs">Ctrl+K</span>
                         </div>
                     </div>
+
                     <ul class="sidebar-menu">
                         <li class="header">
-                            <span class="header-label">Spaces <svg class="header-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+                            <span>Control</span>
                         </li>
                         <li class="{{ (Route::currentRouteName() === 'admin.index') ? 'active' : '' }}">
                             <a href="{{ route('admin.index') }}">
                                 <svg class="v-nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                    <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                                    <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                                    <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                                    <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
                                 </svg>
                                 <span>Overview</span>
                             </a>
@@ -182,10 +189,6 @@
                                     <line x1="17" y1="16" x2="23" y2="16"></line>
                                 </svg>
                                 <span>Settings</span>
-                                <svg class="sidebar-item-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
                             </a>
                         </li>
                         @endif
@@ -202,8 +205,10 @@
                         @endif
 
                         <li class="header">
-                            <span class="header-label">Infrastructure <svg class="header-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
-                            <a href="{{ route('admin.servers.new') }}" class="header-add-action" title="Provision Server">+</a>
+                            <span>Infrastructure</span>
+                            @if(Auth::user()->root_admin || Auth::user()->hasAdminPermission('servers.*'))
+                                <a href="{{ route('admin.servers.new') }}" class="header-add-action" title="Provision Server">+</a>
+                            @endif
                         </li>
                         @if(Auth::user()->root_admin || Auth::user()->hasAdminPermission('servers.*'))
                         <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.servers') ? 'active' : '' }}">
@@ -242,7 +247,7 @@
                                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                                     <path d="M17 17l4-4-4-4"></path>
                                 </svg>
-                                <span>IP & Allocations</span>
+                                <span>IP &amp; Allocations</span>
                             </a>
                         </li>
                         @endif
@@ -313,8 +318,10 @@
                         @endif
 
                         <li class="header">
-                            <span class="header-label">Access & Roles <svg class="header-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
-                            <a href="{{ route('admin.users.new') }}" class="header-add-action" title="Create User">+</a>
+                            <span>Access &amp; Services</span>
+                            @if(Auth::user()->root_admin || Auth::user()->hasAdminPermission('users.*'))
+                                <a href="{{ route('admin.users.new') }}" class="header-add-action" title="Create User">+</a>
+                            @endif
                         </li>
                         @if(Auth::user()->root_admin || Auth::user()->hasAdminPermission('users.*'))
                         <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.users') ? 'active' : '' }}">
@@ -349,10 +356,6 @@
                                     <path d="M12 14v3"></path>
                                 </svg>
                                 <span>Authentik SSO</span>
-                                <svg class="sidebar-item-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
                             </a>
                         </li>
                         <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.oauth.apps') ? 'active' : '' }}">
@@ -362,10 +365,6 @@
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                                 </svg>
                                 <span>OAuth Applications</span>
-                                <svg class="sidebar-item-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
                             </a>
                         </li>
                         <li class="{{ starts_with(Route::currentRouteName() ?? '', 'admin.oauth.providers') ? 'active' : '' }}">
@@ -378,10 +377,6 @@
                                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                                 </svg>
                                 <span>OAuth Providers</span>
-                                <svg class="sidebar-item-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
                             </a>
                         </li>
                         @endif
@@ -393,7 +388,7 @@
                                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                                     <line x1="12" y1="22.08" x2="12" y2="12"></line>
                                 </svg>
-                                <span>Nests & Eggs</span>
+                                <span>Nests &amp; Eggs</span>
                             </a>
                         </li>
                         @endif
@@ -417,34 +412,22 @@
                                     <path d="M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.743 5.743L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.586a1 1 0 0 1 .293-.707l5.964-5.964A6 6 0 1 1 21 9z"></path>
                                 </svg>
                                 <span>License &amp; Activation</span>
-                                <svg class="sidebar-item-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
                             </a>
                         </li>
                         @endif
                         <li id="adminSidebarEmpty" class="sidebar-empty-state" style="display: none;">
-                            <span>No matching navigation</span>
+                            <span>No matching section</span>
                         </li>
                     </ul>
                 </section>
                 <div class="sidebar-footer-widget">
-                    <a href="{{ route('index') }}" class="sidebar-client-btn" title="Exit Administration & Return to Client Panel">
-                        <div class="sidebar-client-btn-left">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M19 12H5M12 19l-7-7 7-7"/>
-                            </svg>
-                            <span>Client Panel</span>
-                        </div>
-                        <span class="sidebar-client-tag">Exit</span>
-                    </a>
                     <div class="sidebar-status-meta">
                         <span class="sidebar-status-pulse"></span>
-                        <span>Votion Core · Operational</span>
+                        <span>Votion Core &middot; v{{ config('app.version') }}</span>
                     </div>
                 </div>
             </aside>
+
             <div class="content-wrapper">
                 <section class="content-header">
                     @yield('content-header')
@@ -454,10 +437,10 @@
                         <div class="col-xs-12">
                             @if (isset($errors) && count($errors) > 0)
                                 <div class="alert alert-danger">
-                                    <i class="fa fa-exclamation-triangle"></i>
+                                    <i class="fa fa-exclamation-triangle" style="margin-top: 2px;"></i>
                                     <div>
                                         <strong>There was an error validating the data provided:</strong>
-                                        <ul style="margin-top: 4px; padding-left: 18px;">
+                                        <ul style="margin: 4px 0 0 0; padding-left: 18px;">
                                             @foreach ($errors->all() as $error)
                                                 <li>{{ $error }}</li>
                                             @endforeach
@@ -469,7 +452,7 @@
                                 @foreach ($messages as $message)
                                     <div class="alert alert-{{ $type }} alert-dismissable" role="alert">
                                         <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                                        <i class="fa fa-info-circle"></i>
+                                        <i class="fa fa-info-circle" style="margin-top: 2px;"></i>
                                         <div>{{ $message }}</div>
                                     </div>
                                 @endforeach
@@ -479,19 +462,21 @@
                     @yield('content')
                 </section>
             </div>
+
             <footer class="main-footer">
-                <div class="pull-right small text-muted">
+                <div class="pull-right hidden-xs">
                     <span><i class="fa fa-fw fa-clock-o"></i> {{ round(microtime(true) - (defined('LARAVEL_START') ? LARAVEL_START : microtime(true)), 3) }}s</span>
-                    <span style="margin: 0 8px; opacity: 0.4;">&bull;</span>
+                    <span style="margin: 0 8px; opacity: 0.35;">&bull;</span>
                     <span><i class="fa fa-fw fa-code"></i> PHP {{ phpversion() }}</span>
-                    <span style="margin: 0 8px; opacity: 0.4;">&bull;</span>
+                    <span style="margin: 0 8px; opacity: 0.35;">&bull;</span>
                     <span><i class="fa fa-fw {{ $appIsGit ? 'fa-git' : 'fa-code-fork' }}"></i> {{ $appVersion }}</span>
                 </div>
                 <div>
-                    <strong>{{ config('app.name', 'Lunar Panel') }}</strong> &bull; Administrative Control Center
+                    <strong>{{ config('app.name', 'Lunar Panel') }}</strong> &middot; Admin Control Center
                 </div>
             </footer>
         </div>
+
         @section('footer-scripts')
             <script src="/js/keyboard.polyfill.js" type="application/javascript"></script>
             <script>keyboardeventKeyPolyfill.polyfill();</script>
@@ -506,39 +491,48 @@
             {!! Theme::js('js/admin/functions.js?t={cache-version}') !!}
             <script src="/js/autocomplete.js" type="application/javascript"></script>
 
-            @if(Auth::user()?->root_admin)
-                <script>
-                    $('#logoutButton').on('click', function (event) {
-                        event.preventDefault();
-
-                        var that = this;
-                        swal({
-                            title: 'Do you want to log out?',
-                            type: 'warning',
-                            showCancelButton: true,
-                            confirmButtonColor: '#d9534f',
-                            cancelButtonColor: '#d33',
-                            confirmButtonText: 'Log out'
-                        }, function () {
-                             $.ajax({
-                                type: 'POST',
-                                url: '{{ route('auth.logout') }}',
-                                data: {
-                                    _token: '{{ csrf_token() }}'
-                                },complete: function () {
-                                    window.location.href = '{{route('auth.login')}}';
-                                }
+            <script>
+                $('#logoutButton').on('click', function (event) {
+                    event.preventDefault();
+                    swal({
+                        title: 'Sign out of Admin?',
+                        type: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#e11d48',
+                        confirmButtonText: 'Sign out'
+                    }, function () {
+                        $.ajax({
+                            type: 'POST',
+                            url: '{{ route('auth.logout') }}',
+                            data: { _token: '{{ csrf_token() }}' },
+                            complete: function () {
+                                window.location.href = '{{ route('auth.login') }}';
+                            }
                         });
                     });
                 });
-                </script>
-            @endif
+            </script>
 
             <script>
                 $(function () {
                     $('[data-toggle="tooltip"]').tooltip();
 
-                    // Cleanly decouple sidebar from legacy AdminLTE slimScroll so native flex layout operates flawlessly
+                    // Live Theme Toggle synced with client SPA localStorage ('votion_theme')
+                    function applyAdminTheme(theme) {
+                        var t = (theme === 'gta6') ? 'gta6' : 'dark-latest';
+                        document.documentElement.setAttribute('data-theme', t);
+                        document.documentElement.classList.add('dark');
+                        try { localStorage.setItem('votion_theme', t); } catch (e) {}
+                        $('#admThemeLabel').text(t === 'gta6' ? 'Latest Panel' : 'Dark Latest');
+                    }
+                    var currentTheme = document.documentElement.getAttribute('data-theme') || 'dark-latest';
+                    $('#admThemeLabel').text(currentTheme === 'gta6' ? 'Latest Panel' : 'Dark Latest');
+                    $('#admThemeToggle').on('click', function () {
+                        var cur = document.documentElement.getAttribute('data-theme');
+                        applyAdminTheme(cur === 'gta6' ? 'dark-latest' : 'gta6');
+                    });
+
+                    // Decouple sidebar from legacy AdminLTE slimScroll
                     if (window.jQuery) {
                         if ($.fn.layout && $.fn.layout.Constuctor) {
                             $.fn.layout.Constuctor.prototype.fixSidebar = function () {
@@ -556,24 +550,30 @@
                                 $('.sidebar').unwrap();
                             }
                         }
-                        // Remove any stray carets or pull-right containers injected into the sidebar
                         $('.sidebar-menu').find('.caret, .pull-right-container, .fa-angle-left, .fa-angle-down').remove();
                     }
 
-                    // Votion UTC Live Digital Clock
+                    // Mobile drawer: close when tapping content area
+                    $('.content-wrapper').on('click', function () {
+                        if ($(window).width() <= 767 && $('body').hasClass('sidebar-open')) {
+                            $('body').removeClass('sidebar-open');
+                        }
+                    });
+
+                    // Live UTC Clock
                     function updateVotionClock() {
                         var el = document.getElementById('votionLiveClock');
                         if (!el) return;
                         var now = new Date();
-                        var h = String(now.getUTCHours()).padStart(2, '0');
-                        var m = String(now.getUTCMinutes()).padStart(2, '0');
-                        var s = String(now.getUTCSeconds()).padStart(2, '0');
-                        el.textContent = h + ':' + m + ':' + s + ' UTC';
+                        el.textContent =
+                            String(now.getUTCHours()).padStart(2, '0') + ':' +
+                            String(now.getUTCMinutes()).padStart(2, '0') + ':' +
+                            String(now.getUTCSeconds()).padStart(2, '0') + ' UTC';
                     }
                     setInterval(updateVotionClock, 1000);
                     updateVotionClock();
 
-                    // Votion Instant Sidebar Search Filter
+                    // Sidebar Search Filter (Ctrl+K or /)
                     function filterAdminSidebar(query) {
                         query = (query || '').toLowerCase().trim();
                         var $items = $('.sidebar-menu > li:not(.header):not(#adminSidebarEmpty)');
@@ -599,23 +599,17 @@
 
                         var visibleCount = 0;
                         $items.each(function () {
-                            var text = $(this).find('span').text().toLowerCase();
-                            var match = text.indexOf(query) !== -1;
+                            var match = $(this).find('span').text().toLowerCase().indexOf(query) !== -1;
                             $(this).toggle(match);
                             if (match) visibleCount++;
                         });
 
                         $headers.each(function () {
-                            var $nextItems = $(this).nextUntil('.header', 'li:not(.header):not(#adminSidebarEmpty)');
-                            var hasVisible = $nextItems.filter(':visible').length > 0;
+                            var hasVisible = $(this).nextUntil('.header', 'li:not(.header):not(#adminSidebarEmpty)').filter(':visible').length > 0;
                             $(this).toggle(hasVisible);
                         });
 
-                        if (visibleCount === 0) {
-                            $empty.show();
-                        } else {
-                            $empty.hide();
-                        }
+                        $empty.toggle(visibleCount === 0);
                     }
 
                     $('#adminSidebarSearch').on('input', function () {
@@ -627,7 +621,6 @@
                         filterAdminSidebar('');
                     });
 
-                    // Shortcut / or Ctrl+K / Cmd+K to search, Esc to reset
                     $(document).on('keydown', function (e) {
                         if (e.key === 'Escape' && $('#adminSidebarSearch').is(':focus')) {
                             $('#adminSidebarSearch').val('');
@@ -641,7 +634,6 @@
                         }
                     });
 
-                    // Collapsed Sidebar Tooltips
                     if ($.fn.tooltip) {
                         $('.sidebar-menu > li > a').tooltip({
                             placement: 'right',

@@ -109,15 +109,15 @@
 
     <!-- Main Content Area: Update License Form & Technical Details -->
     <div class="col-md-8 col-xs-12">
-        <div class="box box-solid" style="background: #0A0A0A; border: 1px solid #1F1F1F; border-radius: 8px; margin-bottom: 24px;">
-            <div class="box-header with-border" style="border-bottom-color: #1F1F1F; padding: 16px 20px;">
-                <h3 class="box-title" style="color: #FFFFFF; font-weight: 600; font-size: 16px;">
-                    <i class="fa fa-shield" style="color: #10B981; margin-right: 8px;"></i> License Key Management
+        <div class="box box-solid">
+            <div class="box-header with-border">
+                <h3 class="box-title">
+                    <i class="fa fa-shield" style="color: var(--adm-mint); margin-right: 8px;"></i> License Key Management
                 </h3>
             </div>
-            <div class="box-body" style="padding: 20px;">
+            <div class="box-body">
                 {{-- Active Key Masked Display (Keeps key secure on screen) --}}
-                <div style="background: #111113; border: 1px solid #242428; border-radius: 6px; padding: 16px; margin-bottom: 24px;">
+                <div style="background: var(--adm-well); border: 1px solid var(--adm-border); border-radius: 14px; padding: 16px; margin-bottom: 24px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                         <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #8C8C8C;">
                             Current Active License Key

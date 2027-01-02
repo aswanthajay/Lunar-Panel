@@ -314,7 +314,7 @@
                             <p style="color: #A3A3A3; font-size: 12px; line-height: 1.5; min-height: 36px; margin-bottom: 12px;">
                                 {{ $role->description ?? 'No description provided.' }}
                             </p>
-                            <div style="background: #111111; border: 1px solid #1A1A1A; border-radius: 6px; padding: 10px; margin-bottom: 14px;">
+                            <div style="background: var(--adm-well); border: 1px solid var(--adm-border); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
                                 <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
                                     <span style="color: #737373; text-transform: uppercase;">Permission Grants</span>
                                     <span style="color: #FFFFFF; font-weight: 700; font-family: monospace;">
