@@ -33,6 +33,10 @@ const VersionManagerContainer = lazy(() => import(/* webpackPrefetch: true */ '@
 const PropertiesManagerContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/minecraft/PropertiesManagerContainer'));
 const SparkProfilerContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/minecraft/SparkProfilerContainer'));
 const SAMPCompilerContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/samp/SAMPCompilerContainer'));
+const FiveMArtifactsContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/fivem/FiveMArtifactsContainer'));
+const FiveMResourcesContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/fivem/FiveMResourcesContainer'));
+const FiveMCfgEditorContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/fivem/FiveMCfgEditorContainer'));
+const FiveMSetupHubContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/fivem/FiveMSetupHubContainer'));
 const VotionCodeContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/votion-code/VotionCodeContainer'));
 const SftpTransferContainer = lazy(() => import(/* webpackPrefetch: true */ '@/components/server/transfer/SftpTransferContainer'));
 
@@ -260,6 +264,30 @@ export default {
             permission: 'control.console',
             name: undefined,
             component: SparkProfilerContainer,
+        },
+        {
+            path: '/fivem/setup',
+            permission: 'file.*',
+            name: undefined,
+            component: FiveMSetupHubContainer,
+        },
+        {
+            path: '/fivem/artifacts',
+            permission: 'file.*',
+            name: undefined,
+            component: FiveMArtifactsContainer,
+        },
+        {
+            path: '/fivem/resources',
+            permission: 'file.*',
+            name: undefined,
+            component: FiveMResourcesContainer,
+        },
+        {
+            path: '/fivem/cfg',
+            permission: 'file.*',
+            name: undefined,
+            component: FiveMCfgEditorContainer,
         },
         {
             path: '/samp/compiler',

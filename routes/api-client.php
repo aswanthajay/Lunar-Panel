@@ -266,6 +266,25 @@ Route::group([
     Route::group(['prefix' => '/fivem'], function () {
         Route::get('/players', [Client\Servers\FiveM\FiveMPlayerController::class, 'index']);
         Route::post('/players/action', [Client\Servers\FiveM\FiveMPlayerController::class, 'action']);
+
+        // Artifacts Manager
+        Route::get('/artifacts', [Client\Servers\FiveM\FiveMArtifactsController::class, 'index']);
+        Route::post('/artifacts/update', [Client\Servers\FiveM\FiveMArtifactsController::class, 'update']);
+
+        // Resources Manager & Starter Resource Creator
+        Route::get('/resources', [Client\Servers\FiveM\FiveMResourcesController::class, 'index']);
+        Route::post('/resources/toggle', [Client\Servers\FiveM\FiveMResourcesController::class, 'toggle']);
+        Route::post('/resources/action', [Client\Servers\FiveM\FiveMResourcesController::class, 'action']);
+        Route::post('/resources/manifest', [Client\Servers\FiveM\FiveMResourcesController::class, 'manifest']);
+        Route::post('/resources/create', [Client\Servers\FiveM\FiveMResourcesController::class, 'create']);
+
+        // Visual & Raw server.cfg Editor
+        Route::get('/cfg', [Client\Servers\FiveM\FiveMResourcesController::class, 'getCfg']);
+        Route::post('/cfg', [Client\Servers\FiveM\FiveMResourcesController::class, 'saveCfg']);
+        Route::post('/cfg/raw', [Client\Servers\FiveM\FiveMResourcesController::class, 'saveCfgRaw']);
+
+        // Beginner Setup Hub & Health Checker
+        Route::get('/setup', [Client\Servers\FiveM\FiveMResourcesController::class, 'setup']);
     });
 });
 
