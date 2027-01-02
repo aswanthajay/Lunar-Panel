@@ -105,14 +105,14 @@ class CleanupController extends Controller
         foreach ($transfers as $t) {
             // If dismiss-only, simply mark archived without touching Wings.
             if ($skipRemote) {
-                $t->update(['archived' => true]);
+                $this->markTransferArchived($t->id);
                 $archivedStale++;
                 continue;
             }
 
             // If server or old node no longer exists in DB, mark stale entry archived.
             if (is_null($t->server) || is_null($t->oldNode)) {
-                $t->update(['archived' => true]);
+                $this->markTransferArchived($t->id);
                 $archivedStale++;
                 continue;
             }
@@ -135,7 +135,7 @@ class CleanupController extends Controller
 
             try {
                 $this->makeWingsClient($t->oldNode)->delete('/api/servers/' . $t->server->uuid);
-                $t->update(['archived' => true]);
+                $this->markTransferArchived($t->id);
                 $deleted++;
 
                 Log::warning('Admin cleanup deleted preserved old-node transfer copy.', [
@@ -150,7 +150,7 @@ class CleanupController extends Controller
             } catch (ClientException $e) {
                 if ($e->getResponse()->getStatusCode() === 404) {
                     // Remote copy is already gone — safe to mark cleaned.
-                    $t->update(['archived' => true]);
+                    $this->markTransferArchived($t->id);
                     $alreadyGone++;
                 } else {
                     $failed[] = "#{$t->id} ({$t->oldNode->name}: HTTP {$e->getResponse()->getStatusCode()})";
@@ -193,7 +193,7 @@ class CleanupController extends Controller
         foreach ($transfers as $t) {
             $isStale = is_null($t->server) || is_null($t->oldNode);
             if ($isStale) {
-                $t->update(['archived' => true]);
+                $this->markTransferArchived($t->id);
                 $count++;
             }
         }
@@ -453,6 +453,15 @@ class CleanupController extends Controller
             'skipped' => $skipped,
             'errors' => $errors,
         ]);
+    }
+
+    /**
+     * Marks a transfer record archived via query builder so stale rows whose
+     * server has already been deleted do not fail Pterodactyl's exists:servers,id rule.
+     */
+    private function markTransferArchived(int $transferId): void
+    {
+        ServerTransfer::query()->where('id', $transferId)->update(['archived' => true]);
     }
 
     private function makeWingsClient(Node $node, float $timeout = 10, float $connectTimeout = 4): Client
