@@ -93,6 +93,39 @@ function renderMinecraftMotd(text: string): React.ReactNode {
     );
 }
 
+// Sleek pill toggle switch matching Latest / Dark Latest design
+function PillToggle({
+    checked,
+    onChange,
+    danger = false,
+}: {
+    checked: boolean;
+    onChange: (next: boolean) => void;
+    danger?: boolean;
+}) {
+    return (
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            onClick={() => onChange(!checked)}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-200 focus:outline-none ${
+                checked
+                    ? danger
+                        ? 'bg-red-500/80 border-red-400/50'
+                        : 'bg-[#10e8a8] border-[#10e8a8]/60'
+                    : 'bg-white/[0.06] border-white/[0.12]'
+            }`}
+        >
+            <span
+                className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 mt-[3px] ${
+                    checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
+                }`}
+            />
+        </button>
+    );
+}
+
 export default function PropertiesManagerContainer() {
     const server = ServerContext.useStoreState((state) => state.server.data);
     const uuid = server?.id || '';
@@ -268,37 +301,37 @@ export default function PropertiesManagerContainer() {
         <ServerContentBlock title="Server Properties">
             <div className="space-y-6 pb-28">
                 {/* Header Strip */}
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#1F1F1F] pb-5">
+                <div className="gta-mc-card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="text-xl sm:text-2xl font-sans font-semibold tracking-tight text-[#FFFFFF] m-0">
+                        <div className="flex items-center flex-wrap gap-3">
+                            <h1 className="text-2xl sm:text-3xl font-sans font-semibold tracking-tight text-[#FFFFFF] m-0">
                                 Server Properties
                             </h1>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-950/60 text-emerald-400 border border-emerald-500/30">
+                            <span className="gta-mc-well px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider text-[#10e8a8]">
                                 /server.properties
                             </span>
                             {!fileExists && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-amber-950/60 text-amber-400 border border-amber-500/30">
+                                <span className="gta-mc-well px-3 py-1 rounded-full text-[10px] font-mono uppercase text-amber-400">
                                     Templated · First Boot
                                 </span>
                             )}
                         </div>
-                        <p className="text-xs text-[#A0A0A0] mt-1.5 max-w-3xl leading-relaxed m-0">
+                        <p className="text-xs text-[#a1a1aa] mt-1.5 max-w-3xl leading-relaxed m-0">
                             Configure player limits, cracked mode authentication, whitelist restrictions, MOTD, world generation, and game physics directly from a high-performance visual dashboard.
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center flex-wrap gap-2.5 shrink-0">
                         <button
                             type="button"
                             onClick={() => loadProperties()}
-                            className="px-3 py-1.5 rounded text-xs font-medium text-[#A0A0A0] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#1A1A1A] border border-[#1F1F1F] transition-colors"
+                            className="gta-mc-pill-btn text-xs cursor-pointer inline-flex items-center gap-1.5"
                         >
                             ↻ Reload File
                         </button>
                         <Link
                             to={`/server/${uuid}/files`}
-                            className="px-3 py-1.5 rounded text-xs font-medium text-[#A0A0A0] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#1A1A1A] border border-[#1F1F1F] no-underline transition-colors"
+                            className="gta-mc-pill-btn text-xs no-underline inline-flex items-center gap-1.5"
                         >
                             Open in File Manager →
                         </Link>
@@ -330,80 +363,73 @@ export default function PropertiesManagerContainer() {
                 ──────────────────────────────────────────────────────────────── */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {/* Hero Card 1: Online Mode / Cracked Mode */}
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#2B2B2B] rounded-lg p-5 flex flex-col justify-between transition-colors">
+                    <div className="gta-mc-card p-6 flex flex-col justify-between">
                         <div>
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="text-[11px] font-mono uppercase tracking-wider text-[#A0A0A0]">
+                            <div className="flex items-center justify-between gap-2 mb-3.5">
+                                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
                                     Authentication Mode
                                 </span>
                                 {isOnlineMode ? (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-emerald-950/80 text-emerald-400 border border-emerald-500/40">
+                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase bg-[#10e8a8]/15 text-[#10e8a8]">
                                         Official Accounts
                                     </span>
                                 ) : (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-amber-950/80 text-amber-300 border border-amber-500/40">
-                                        Cracked Mode Enabled
+                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase bg-amber-500/15 text-amber-300">
+                                        Cracked Enabled
                                     </span>
                                 )}
                             </div>
                             <h3 className="text-base font-sans font-semibold text-[#FFFFFF] m-0 mb-1.5">
                                 {isOnlineMode ? 'Online Mode (Official Only)' : 'Cracked / Offline Mode'}
                             </h3>
-                            <p className="text-xs text-[#8A8A8A] leading-relaxed m-0">
+                            <p className="text-xs text-[#8a8a93] leading-relaxed m-0">
                                 {isOnlineMode
                                     ? 'Enforces official Mojang & Microsoft authentication. Offline and third-party launchers cannot connect.'
                                     : 'Allows players using free, offline, or alternative launchers (e.g. TLauncher, Prism cracked) to join without a Mojang account.'}
                             </p>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-[#1F1F1F] flex items-center justify-between">
-                            <span className="text-xs text-[#A0A0A0]">Allow Cracked Clients:</span>
-                            <button
-                                type="button"
-                                onClick={() => updateField('online-mode', isOnlineMode ? 'false' : 'true')}
-                                className={`px-3 py-1.5 rounded text-xs font-semibold tracking-tight transition-colors border ${
-                                    !isOnlineMode
-                                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
-                                        : 'bg-[#141414] text-[#A0A0A0] border-[#222222] hover:text-[#FFFFFF] hover:bg-[#1A1A1A]'
-                                }`}
-                            >
-                                {!isOnlineMode ? '✓ Cracked Mode ON' : 'Enable Cracked Mode'}
-                            </button>
+                        <div className="pt-4 mt-5 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                            <span className="text-xs text-[#a1a1aa]">Allow Cracked Clients</span>
+                            <PillToggle
+                                checked={!isOnlineMode}
+                                onChange={(next) => updateField('online-mode', next ? 'false' : 'true')}
+                            />
                         </div>
                     </div>
 
                     {/* Hero Card 2: Max Players Slots */}
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#2B2B2B] rounded-lg p-5 flex flex-col justify-between transition-colors">
+                    <div className="gta-mc-card p-6 flex flex-col justify-between">
                         <div>
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="text-[11px] font-mono uppercase tracking-wider text-[#A0A0A0]">
+                            <div className="flex items-center justify-between gap-2 mb-3.5">
+                                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
                                     Player Capacity
                                 </span>
-                                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#141414] text-[#CCCCCC] border border-[#222222]">
+                                <span className="gta-mc-well px-2.5 py-0.5 rounded-full text-[10px] font-mono text-[#d4d4d8]">
                                     max-players
                                 </span>
                             </div>
                             <h3 className="text-base font-sans font-semibold text-[#FFFFFF] m-0 mb-1.5">
                                 Maximum Player Slots
                             </h3>
-                            <p className="text-xs text-[#8A8A8A] leading-relaxed m-0">
+                            <p className="text-xs text-[#8a8a93] leading-relaxed m-0">
                                 Maximum concurrent players permitted on the server simultaneously.
                             </p>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-[#1F1F1F]">
+                        <div className="pt-4 mt-5 border-t border-white/[0.06]">
                             <div className="flex items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() => updateField('max-players', String(Math.max(1, maxPlayers - 5)))}
-                                    className="w-8 h-8 rounded bg-[#111111] hover:bg-[#1A1A1A] border border-[#222222] text-xs font-mono text-[#CCCCCC] transition-colors"
+                                    className="gta-mc-pill-btn !min-h-[34px] !px-2.5 w-9 text-xs font-mono cursor-pointer shrink-0"
                                 >
                                     -5
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => updateField('max-players', String(Math.max(1, maxPlayers - 1)))}
-                                    className="w-8 h-8 rounded bg-[#111111] hover:bg-[#1A1A1A] border border-[#222222] text-xs font-mono text-[#CCCCCC] transition-colors"
+                                    className="gta-mc-pill-btn !min-h-[34px] !px-2.5 w-9 text-xs font-mono cursor-pointer shrink-0"
                                 >
                                     -1
                                 </button>
@@ -413,19 +439,19 @@ export default function PropertiesManagerContainer() {
                                     max="10000"
                                     value={props['max-players'] ?? '20'}
                                     onChange={(e) => updateField('max-players', e.target.value)}
-                                    className="flex-1 bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-2.5 py-1.5 text-center text-sm font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input flex-1 min-w-0 py-1.5 text-center text-sm font-mono font-semibold outline-none"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => updateField('max-players', String(maxPlayers + 1))}
-                                    className="w-8 h-8 rounded bg-[#111111] hover:bg-[#1A1A1A] border border-[#222222] text-xs font-mono text-[#CCCCCC] transition-colors"
+                                    className="gta-mc-pill-btn !min-h-[34px] !px-2.5 w-9 text-xs font-mono cursor-pointer shrink-0"
                                 >
                                     +1
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => updateField('max-players', String(maxPlayers + 5))}
-                                    className="w-8 h-8 rounded bg-[#111111] hover:bg-[#1A1A1A] border border-[#222222] text-xs font-mono text-[#CCCCCC] transition-colors"
+                                    className="gta-mc-pill-btn !min-h-[34px] !px-2.5 w-9 text-xs font-mono cursor-pointer shrink-0"
                                 >
                                     +5
                                 </button>
@@ -434,17 +460,17 @@ export default function PropertiesManagerContainer() {
                     </div>
 
                     {/* Hero Card 3: Whitelist Mode */}
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#2B2B2B] rounded-lg p-5 flex flex-col justify-between transition-colors">
+                    <div className="gta-mc-card p-6 flex flex-col justify-between">
                         <div>
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="text-[11px] font-mono uppercase tracking-wider text-[#A0A0A0]">
+                            <div className="flex items-center justify-between gap-2 mb-3.5">
+                                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
                                     Access Control
                                 </span>
                                 <span
-                                    className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase border ${
+                                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase ${
                                         isWhitelist
-                                            ? 'bg-blue-950/80 text-blue-300 border-blue-500/40'
-                                            : 'bg-[#141414] text-[#888888] border-[#222222]'
+                                            ? 'bg-sky-500/15 text-sky-300'
+                                            : 'bg-white/[0.06] text-[#a1a1aa]'
                                     }`}
                                 >
                                     {isWhitelist ? 'Whitelist Active' : 'Public Access'}
@@ -453,25 +479,23 @@ export default function PropertiesManagerContainer() {
                             <h3 className="text-base font-sans font-semibold text-[#FFFFFF] m-0 mb-1.5">
                                 Server Whitelist
                             </h3>
-                            <p className="text-xs text-[#8A8A8A] leading-relaxed m-0">
+                            <p className="text-xs text-[#8a8a93] leading-relaxed m-0">
                                 Restrict server access strictly to pre-approved players on the whitelist.
                             </p>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-[#1F1F1F] flex items-center justify-between">
-                            <label className="flex items-center gap-2 cursor-pointer text-xs text-[#CCCCCC]">
-                                <input
-                                    type="checkbox"
+                        <div className="pt-4 mt-5 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                                <PillToggle
                                     checked={isWhitelist}
-                                    onChange={(e) => updateField('white-list', e.target.checked ? 'true' : 'false')}
-                                    className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0"
+                                    onChange={(next) => updateField('white-list', next ? 'true' : 'false')}
                                 />
-                                Enable Whitelist
-                            </label>
+                                <span className="text-xs text-[#d4d4d8]">Enable</span>
+                            </div>
 
                             <Link
                                 to={`/server/${uuid}/players`}
-                                className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 no-underline"
+                                className="text-[11px] font-semibold text-[#10e8a8] hover:underline no-underline"
                             >
                                 Edit Whitelist →
                             </Link>
@@ -480,15 +504,15 @@ export default function PropertiesManagerContainer() {
                 </div>
 
                 {/* Hero Feature: Interactive MOTD & Live Minecraft Server Browser Preview */}
-                <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-5">
+                <div className="gta-mc-card p-6">
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
                         {/* MOTD Input */}
                         <div className="flex-1 space-y-3">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
                                 <label className="text-sm font-sans font-semibold text-[#FFFFFF]">
                                     Server Message of the Day (MOTD)
                                 </label>
-                                <span className="text-[11px] text-[#A0A0A0] font-mono">
+                                <span className="text-[11px] text-[#71717a] font-mono">
                                     Supports § and & color codes
                                 </span>
                             </div>
@@ -497,11 +521,11 @@ export default function PropertiesManagerContainer() {
                                 value={props['motd'] ?? ''}
                                 onChange={(e) => updateField('motd', e.target.value)}
                                 placeholder="A Minecraft Server - Powered by Lunar Panel"
-                                className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded p-3 text-xs font-mono text-[#FFFFFF] outline-none leading-relaxed resize-none"
+                                className="gta-mc-textarea w-full p-3.5 text-xs font-mono outline-none leading-relaxed resize-none"
                             />
                             {/* Color code palette buttons */}
                             <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-mono text-[#777777] mr-1">Insert Color:</span>
+                                <span className="text-[10px] font-mono text-[#71717a] mr-1">Insert Color:</span>
                                 {[
                                     { code: '§a', color: '#55FF55', label: 'Green' },
                                     { code: '§b', color: '#55FFFF', label: 'Aqua' },
@@ -519,7 +543,7 @@ export default function PropertiesManagerContainer() {
                                         type="button"
                                         onClick={() => updateField('motd', (props['motd'] || '') + item.code)}
                                         style={{ color: item.color }}
-                                        className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#111111] hover:bg-[#1A1A1A] border border-[#222222] transition-colors"
+                                        className="gta-mc-chip text-[10px] font-mono font-semibold cursor-pointer transition-transform active:scale-95"
                                         title={`Insert ${item.label} (${item.code})`}
                                     >
                                         {item.code}
@@ -529,15 +553,15 @@ export default function PropertiesManagerContainer() {
                         </div>
 
                         {/* Live Multiplayer Server List Card Mockup */}
-                        <div className="w-full lg:w-[380px] bg-[#000000] border border-[#2B2B2B] rounded-lg p-4 shadow-xl">
-                            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#777777] mb-2.5 pb-1.5 border-b border-[#1A1A1A]">
+                        <div className="gta-mc-well w-full lg:w-[390px] p-4 shrink-0">
+                            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.1em] text-[#71717a] mb-3 pb-2 border-b border-white/[0.06]">
                                 <span>Multiplayer Server List Preview</span>
-                                <span className="text-emerald-400">● 1.20+ Ready</span>
+                                <span className="text-[#10e8a8] font-semibold">● 1.20+ Ready</span>
                             </div>
 
                             <div className="flex items-center gap-3">
                                 {/* Server Icon / Grass block */}
-                                <div className="w-12 h-12 rounded bg-[#141414] border border-[#2A2A2A] flex items-center justify-center shrink-0 overflow-hidden">
+                                <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
                                     <svg viewBox="0 0 64 64" className="w-8 h-8" fill="none">
                                         <rect x="8" y="8" width="48" height="48" rx="4" fill="#2E7D32" />
                                         <path d="M8 24h48v32H8z" fill="#5D4037" />
@@ -552,16 +576,16 @@ export default function PropertiesManagerContainer() {
                                             {server?.name || 'Minecraft Server'}
                                         </span>
                                         <div className="flex items-center gap-1.5">
-                                            <span className="text-[10px] font-mono text-[#A0A0A0]">
+                                            <span className="text-[10px] font-mono text-[#a1a1aa]">
                                                 0/{maxPlayers}
                                             </span>
                                             {/* Latency Bars */}
                                             <div className="flex items-end gap-0.5 h-3">
-                                                <span className="w-0.5 h-1 bg-emerald-400 rounded-sm" />
-                                                <span className="w-0.5 h-1.5 bg-emerald-400 rounded-sm" />
-                                                <span className="w-0.5 h-2 bg-emerald-400 rounded-sm" />
-                                                <span className="w-0.5 h-2.5 bg-emerald-400 rounded-sm" />
-                                                <span className="w-0.5 h-3 bg-emerald-400 rounded-sm" />
+                                                <span className="w-0.5 h-1 bg-[#10e8a8] rounded-sm" />
+                                                <span className="w-0.5 h-1.5 bg-[#10e8a8] rounded-sm" />
+                                                <span className="w-0.5 h-2 bg-[#10e8a8] rounded-sm" />
+                                                <span className="w-0.5 h-2.5 bg-[#10e8a8] rounded-sm" />
+                                                <span className="w-0.5 h-3 bg-[#10e8a8] rounded-sm" />
                                             </div>
                                         </div>
                                     </div>
@@ -577,25 +601,23 @@ export default function PropertiesManagerContainer() {
                 </div>
 
                 {/* ────────────────────────────────────────────────────────────────
-                    NAVIGATION TABS
+                    NAVIGATION TABS (Recessed Pill Tray)
                 ──────────────────────────────────────────────────────────────── */}
-                <div className="flex items-center gap-2 border-b border-[#1F1F1F] overflow-x-auto pb-px">
+                <div className="gta-mc-tray inline-flex items-center overflow-x-auto max-w-full">
                     {[
                         { id: 'quick', label: 'Quick Setup' },
                         { id: 'gameplay', label: 'Gameplay & Physics' },
                         { id: 'world', label: 'World & Spawning' },
                         { id: 'security', label: 'Security & Network' },
                         { id: 'resource_pack', label: 'Resource Pack & RCON' },
-                        { id: 'raw', label: 'Raw Editor (.properties)' },
+                        { id: 'raw', label: 'Raw Editor' },
                     ].map((tab) => (
                         <button
                             key={tab.id}
                             type="button"
                             onClick={() => setActiveTab(tab.id as any)}
-                            className={`px-4 py-2.5 text-xs font-sans font-medium whitespace-nowrap transition-colors border-b-2 ${
-                                activeTab === tab.id
-                                    ? 'border-emerald-500 text-[#FFFFFF]'
-                                    : 'border-transparent text-[#A0A0A0] hover:text-[#FFFFFF]'
+                            className={`gta-mc-tab text-xs font-sans whitespace-nowrap cursor-pointer ${
+                                activeTab === tab.id ? 'is-active' : ''
                             }`}
                         >
                             {tab.label}
@@ -609,20 +631,18 @@ export default function PropertiesManagerContainer() {
                 {activeTab === 'quick' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Gamemode Selector */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 space-y-3">
-                            <label className="text-xs font-sans font-semibold text-[#FFFFFF] block">
+                        <div className="gta-mc-card p-5 space-y-3">
+                            <label className="text-[11px] font-sans font-semibold uppercase tracking-[0.1em] text-[#a1a1aa] block">
                                 Default Gamemode
                             </label>
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-2 gap-2.5">
                                 {['survival', 'creative', 'adventure', 'spectator'].map((mode) => (
                                     <button
                                         key={mode}
                                         type="button"
                                         onClick={() => updateField('gamemode', mode)}
-                                        className={`px-3 py-2 rounded text-xs capitalize font-medium text-left border transition-all ${
-                                            (props['gamemode'] || 'survival') === mode
-                                                ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300'
-                                                : 'bg-[#000000] border-[#222222] text-[#A0A0A0] hover:text-[#FFFFFF]'
+                                        className={`gta-mc-seg-btn px-4 py-2.5 text-xs capitalize font-semibold text-left cursor-pointer ${
+                                            (props['gamemode'] || 'survival') === mode ? 'is-active' : ''
                                         }`}
                                     >
                                         {(props['gamemode'] || 'survival') === mode ? '✓ ' : ''}
@@ -633,20 +653,18 @@ export default function PropertiesManagerContainer() {
                         </div>
 
                         {/* Difficulty Selector */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 space-y-3">
-                            <label className="text-xs font-sans font-semibold text-[#FFFFFF] block">
+                        <div className="gta-mc-card p-5 space-y-3">
+                            <label className="text-[11px] font-sans font-semibold uppercase tracking-[0.1em] text-[#a1a1aa] block">
                                 Server Difficulty
                             </label>
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-2 gap-2.5">
                                 {['peaceful', 'easy', 'normal', 'hard'].map((diff) => (
                                     <button
                                         key={diff}
                                         type="button"
                                         onClick={() => updateField('difficulty', diff)}
-                                        className={`px-3 py-2 rounded text-xs capitalize font-medium text-left border transition-all ${
-                                            (props['difficulty'] || 'easy') === diff
-                                                ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300'
-                                                : 'bg-[#000000] border-[#222222] text-[#A0A0A0] hover:text-[#FFFFFF]'
+                                        className={`gta-mc-seg-btn px-4 py-2.5 text-xs capitalize font-semibold text-left cursor-pointer ${
+                                            (props['difficulty'] || 'easy') === diff ? 'is-active' : ''
                                         }`}
                                     >
                                         {(props['difficulty'] || 'easy') === diff ? '✓ ' : ''}
@@ -657,74 +675,67 @@ export default function PropertiesManagerContainer() {
                         </div>
 
                         {/* PvP Toggle */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
+                        <div className="gta-mc-card p-5 flex items-center justify-between gap-4">
                             <div>
-                                <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">
+                                <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                     Player vs Player (PvP)
                                 </h4>
-                                <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">
+                                <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                     Allow combat and weapon damage between players.
                                 </p>
                             </div>
-                            <input
-                                type="checkbox"
+                            <PillToggle
                                 checked={(props['pvp'] ?? 'true') === 'true'}
-                                onChange={(e) => updateField('pvp', e.target.checked ? 'true' : 'false')}
-                                className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4"
+                                onChange={(next) => updateField('pvp', next ? 'true' : 'false')}
                             />
                         </div>
 
                         {/* Hardcore Toggle */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
+                        <div className="gta-mc-card p-5 flex items-center justify-between gap-4">
                             <div>
-                                <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">
+                                <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                     Hardcore Permadeath
                                 </h4>
-                                <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">
+                                <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                     Players die permanently and cannot respawn.
                                 </p>
                             </div>
-                            <input
-                                type="checkbox"
+                            <PillToggle
+                                danger
                                 checked={(props['hardcore'] ?? 'false') === 'true'}
-                                onChange={(e) => updateField('hardcore', e.target.checked ? 'true' : 'false')}
-                                className="rounded border-[#2B2B2B] bg-[#000000] text-red-500 focus:ring-0 w-4 h-4"
+                                onChange={(next) => updateField('hardcore', next ? 'true' : 'false')}
                             />
                         </div>
 
                         {/* Flight in Survival */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
+                        <div className="gta-mc-card p-5 flex items-center justify-between gap-4">
                             <div>
-                                <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">
+                                <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                     Allow Survival Flight
                                 </h4>
-                                <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">
+                                <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                     Prevents players from being kicked for flying with mods, jetpacks, or elytra.
                                 </p>
                             </div>
-                            <input
-                                type="checkbox"
+                            <PillToggle
                                 checked={(props['allow-flight'] ?? 'false') === 'true'}
-                                onChange={(e) => updateField('allow-flight', e.target.checked ? 'true' : 'false')}
-                                className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4"
+                                onChange={(next) => updateField('allow-flight', next ? 'true' : 'false')}
                             />
                         </div>
 
                         {/* Force Gamemode */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
+                        <div className="gta-mc-card p-5 flex items-center justify-between gap-4">
                             <div>
-                                <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">
+                                <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                     Force Gamemode on Join
                                 </h4>
-                                <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">
+                                <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                     Reset players to the default gamemode on every connect.
                                 </p>
                             </div>
-                            <input
-                                type="checkbox"
+                            <PillToggle
                                 checked={(props['force-gamemode'] ?? 'false') === 'true'}
-                                onChange={(e) => updateField('force-gamemode', e.target.checked ? 'true' : 'false')}
-                                className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4"
+                                onChange={(next) => updateField('force-gamemode', next ? 'true' : 'false')}
                             />
                         </div>
                     </div>
@@ -737,14 +748,14 @@ export default function PropertiesManagerContainer() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Gamemode */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     Default Game Mode (gamemode)
                                 </label>
                                 <select
                                     value={props['gamemode'] || 'survival'}
                                     onChange={(e) => updateField('gamemode', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2.5 text-xs outline-none cursor-pointer"
                                 >
                                     <option value="survival">Survival</option>
                                     <option value="creative">Creative</option>
@@ -754,14 +765,14 @@ export default function PropertiesManagerContainer() {
                             </div>
 
                             {/* Difficulty */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     Game Difficulty (difficulty)
                                 </label>
                                 <select
                                     value={props['difficulty'] || 'easy'}
                                     onChange={(e) => updateField('difficulty', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2.5 text-xs outline-none cursor-pointer"
                                 >
                                     <option value="peaceful">Peaceful</option>
                                     <option value="easy">Easy</option>
@@ -774,22 +785,21 @@ export default function PropertiesManagerContainer() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {[
                                 { key: 'pvp', label: 'PvP Combat', desc: 'Allow player vs player attack damage' },
-                                { key: 'hardcore', label: 'Hardcore Mode', desc: 'Permadeath spectator ban on death' },
+                                { key: 'hardcore', label: 'Hardcore Mode', desc: 'Permadeath spectator ban on death', danger: true },
                                 { key: 'allow-flight', label: 'Allow Flight', desc: 'Disable vanilla fly hacking kick' },
                                 { key: 'force-gamemode', label: 'Force Gamemode', desc: 'Reset gamemode on player reconnect' },
                                 { key: 'enable-command-block', label: 'Command Blocks', desc: 'Allow command blocks execution' },
                                 { key: 'sync-chunk-writes', label: 'Sync Chunk Writes', desc: 'Synchronous world chunk saving' },
                             ].map((item) => (
-                                <div key={item.key} className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
+                                <div key={item.key} className="gta-mc-card p-5 flex items-center justify-between gap-3">
                                     <div>
-                                        <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">{item.label}</h4>
-                                        <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">{item.desc}</p>
+                                        <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">{item.label}</h4>
+                                        <p className="text-xs text-[#8a8a93] m-0 mt-0.5">{item.desc}</p>
                                     </div>
-                                    <input
-                                        type="checkbox"
+                                    <PillToggle
+                                        danger={item.danger}
                                         checked={(props[item.key] ?? 'false') === 'true'}
-                                        onChange={(e) => updateField(item.key, e.target.checked ? 'true' : 'false')}
-                                        className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4"
+                                        onChange={(next) => updateField(item.key, next ? 'true' : 'false')}
                                     />
                                 </div>
                             ))}
@@ -804,22 +814,22 @@ export default function PropertiesManagerContainer() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* World Name */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     World Folder Name (level-name)
                                 </label>
                                 <input
                                     type="text"
                                     value={props['level-name'] ?? 'world'}
                                     onChange={(e) => updateField('level-name', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Directory containing the active world files.</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Directory containing the active world files.</p>
                             </div>
 
                             {/* World Seed */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     World Seed (level-seed)
                                 </label>
                                 <input
@@ -827,20 +837,20 @@ export default function PropertiesManagerContainer() {
                                     value={props['level-seed'] ?? ''}
                                     onChange={(e) => updateField('level-seed', e.target.value)}
                                     placeholder="Leave blank for random seed"
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Applies only to newly generated worlds.</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Applies only to newly generated worlds.</p>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {/* View Distance */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-1">
+                            <div className="gta-mc-card p-5">
+                                <div className="flex items-center justify-between mb-2">
                                     <label className="text-xs font-sans font-semibold text-[#FFFFFF]">
                                         View Distance
                                     </label>
-                                    <span className="text-xs font-mono text-emerald-400">
+                                    <span className="text-xs font-mono font-semibold text-[#10e8a8]">
                                         {props['view-distance'] || '10'} chunks
                                     </span>
                                 </div>
@@ -850,18 +860,18 @@ export default function PropertiesManagerContainer() {
                                     max="32"
                                     value={props['view-distance'] || '10'}
                                     onChange={(e) => updateField('view-distance', e.target.value)}
-                                    className="w-full accent-emerald-500 cursor-pointer"
+                                    className="w-full accent-[#10e8a8] cursor-pointer"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Chunk rendering radius sent to players.</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Chunk rendering radius sent to players.</p>
                             </div>
 
                             {/* Simulation Distance */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-1">
+                            <div className="gta-mc-card p-5">
+                                <div className="flex items-center justify-between mb-2">
                                     <label className="text-xs font-sans font-semibold text-[#FFFFFF]">
                                         Simulation Distance
                                     </label>
-                                    <span className="text-xs font-mono text-emerald-400">
+                                    <span className="text-xs font-mono font-semibold text-[#10e8a8]">
                                         {props['simulation-distance'] || '10'} chunks
                                     </span>
                                 </div>
@@ -871,18 +881,18 @@ export default function PropertiesManagerContainer() {
                                     max="32"
                                     value={props['simulation-distance'] || '10'}
                                     onChange={(e) => updateField('simulation-distance', e.target.value)}
-                                    className="w-full accent-emerald-500 cursor-pointer"
+                                    className="w-full accent-[#10e8a8] cursor-pointer"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Entity and crop ticking radius.</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Entity and crop ticking radius.</p>
                             </div>
 
                             {/* Spawn Protection */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-1">
+                            <div className="gta-mc-card p-5">
+                                <div className="flex items-center justify-between mb-2">
                                     <label className="text-xs font-sans font-semibold text-[#FFFFFF]">
                                         Spawn Protection
                                     </label>
-                                    <span className="text-xs font-mono text-emerald-400">
+                                    <span className="text-xs font-mono font-semibold text-[#10e8a8]">
                                         {props['spawn-protection'] || '16'} blocks
                                     </span>
                                 </div>
@@ -892,9 +902,9 @@ export default function PropertiesManagerContainer() {
                                     max="1000"
                                     value={props['spawn-protection'] || '16'}
                                     onChange={(e) => updateField('spawn-protection', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-2.5 py-1 text-xs font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-1.5 text-xs font-mono outline-none"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Non-OP block place/break restriction radius.</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Non-OP block place/break restriction radius.</p>
                             </div>
                         </div>
 
@@ -907,16 +917,14 @@ export default function PropertiesManagerContainer() {
                                 { key: 'spawn-animals', label: 'Spawn Animals', desc: 'Cows, sheep, pigs, chickens' },
                                 { key: 'spawn-npcs', label: 'Spawn Villagers', desc: 'Villagers in villages' },
                             ].map((item) => (
-                                <div key={item.key} className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
+                                <div key={item.key} className="gta-mc-card p-5 flex items-center justify-between gap-3">
                                     <div>
-                                        <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">{item.label}</h4>
-                                        <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">{item.desc}</p>
+                                        <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">{item.label}</h4>
+                                        <p className="text-xs text-[#8a8a93] m-0 mt-0.5">{item.desc}</p>
                                     </div>
-                                    <input
-                                        type="checkbox"
+                                    <PillToggle
                                         checked={(props[item.key] ?? 'true') === 'true'}
-                                        onChange={(e) => updateField(item.key, e.target.checked ? 'true' : 'false')}
-                                        className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4"
+                                        onChange={(next) => updateField(item.key, next ? 'true' : 'false')}
                                     />
                                 </div>
                             ))}
@@ -952,16 +960,14 @@ export default function PropertiesManagerContainer() {
                                     desc: 'Allows command blocks to execute console level commands.',
                                 },
                             ].map((item) => (
-                                <div key={item.key} className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4 flex items-center justify-between">
-                                    <div className="pr-4">
-                                        <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">{item.label}</h4>
-                                        <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5 leading-relaxed">{item.desc}</p>
+                                <div key={item.key} className="gta-mc-card p-5 flex items-center justify-between gap-4">
+                                    <div className="pr-2">
+                                        <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">{item.label}</h4>
+                                        <p className="text-xs text-[#8a8a93] m-0 mt-0.5 leading-relaxed">{item.desc}</p>
                                     </div>
-                                    <input
-                                        type="checkbox"
+                                    <PillToggle
                                         checked={(props[item.key] ?? (item.key === 'enforce-secure-profile' ? 'true' : 'false')) === 'true'}
-                                        onChange={(e) => updateField(item.key, e.target.checked ? 'true' : 'false')}
-                                        className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4 shrink-0"
+                                        onChange={(next) => updateField(item.key, next ? 'true' : 'false')}
                                     />
                                 </div>
                             ))}
@@ -969,36 +975,36 @@ export default function PropertiesManagerContainer() {
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {/* Compression Threshold */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     Compression Threshold
                                 </label>
                                 <input
                                     type="number"
                                     value={props['network-compression-threshold'] ?? '256'}
                                     onChange={(e) => updateField('network-compression-threshold', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Bytes before packets are compressed (256 standard, -1 disables).</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Bytes before packets are compressed (256 standard, -1 disables).</p>
                             </div>
 
                             {/* Max Tick Time */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     Max Tick Time (Watchdog ms)
                                 </label>
                                 <input
                                     type="number"
                                     value={props['max-tick-time'] ?? '60000'}
                                     onChange={(e) => updateField('max-tick-time', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Milliseconds before server watchdog kills hung server (-1 disables).</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Milliseconds before server watchdog kills hung server (-1 disables).</p>
                             </div>
 
                             {/* Idle Kick Timeout */}
-                            <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-4">
-                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-1">
+                            <div className="gta-mc-card p-5">
+                                <label className="text-xs font-sans font-semibold text-[#FFFFFF] block mb-2">
                                     AFK Idle Timeout (Minutes)
                                 </label>
                                 <input
@@ -1006,9 +1012,9 @@ export default function PropertiesManagerContainer() {
                                     min="0"
                                     value={props['player-idle-timeout'] ?? '0'}
                                     onChange={(e) => updateField('player-idle-timeout', e.target.value)}
-                                    className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                    className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                 />
-                                <p className="text-[11px] text-[#8A8A8A] mt-1">Minutes of inactivity before kicking AFK players (0 disables).</p>
+                                <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Minutes of inactivity before kicking AFK players (0 disables).</p>
                             </div>
                         </div>
                     </div>
@@ -1018,15 +1024,15 @@ export default function PropertiesManagerContainer() {
                     TAB CONTENT: Resource Pack & RCON
                 ──────────────────────────────────────────────────────────────── */}
                 {activeTab === 'resource_pack' && (
-                    <div className="space-y-6">
+                    <div className="space-y-5">
                         {/* Resource Pack Section */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-5 space-y-4">
+                        <div className="gta-mc-card p-6 space-y-4">
                             <h3 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                 Server Resource Pack (Automatic Client Download)
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-medium text-[#CCCCCC] block mb-1">
+                                    <label className="text-xs font-medium text-[#d4d4d8] block mb-1.5">
                                         Resource Pack Direct URL (HTTPS)
                                     </label>
                                     <input
@@ -1034,12 +1040,12 @@ export default function PropertiesManagerContainer() {
                                         value={props['resource-pack'] ?? ''}
                                         onChange={(e) => updateField('resource-pack', e.target.value)}
                                         placeholder="https://example.com/pack.zip"
-                                        className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                        className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-medium text-[#CCCCCC] block mb-1">
+                                    <label className="text-xs font-medium text-[#d4d4d8] block mb-1.5">
                                         SHA-1 Hash (Recommended for caching)
                                     </label>
                                     <input
@@ -1048,75 +1054,68 @@ export default function PropertiesManagerContainer() {
                                         value={props['resource-pack-sha1'] ?? ''}
                                         onChange={(e) => updateField('resource-pack-sha1', e.target.value)}
                                         placeholder="e.g. 40-character hexadecimal checksum"
-                                        className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                        className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                     />
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between pt-2">
+                            <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] gap-4">
                                 <div>
-                                    <h4 className="text-xs font-sans font-semibold text-[#FFFFFF] m-0">
+                                    <h4 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                         Require Resource Pack
                                     </h4>
-                                    <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">
+                                    <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                         Disconnect players who decline or cancel the pack download.
                                     </p>
                                 </div>
-                                <input
-                                    type="checkbox"
+                                <PillToggle
                                     checked={(props['require-resource-pack'] ?? 'false') === 'true'}
-                                    onChange={(e) => updateField('require-resource-pack', e.target.checked ? 'true' : 'false')}
-                                    className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0 w-4 h-4"
+                                    onChange={(next) => updateField('require-resource-pack', next ? 'true' : 'false')}
                                 />
                             </div>
                         </div>
 
                         {/* RCON Remote Console Section */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-5 space-y-4">
-                            <div className="flex items-center justify-between">
+                        <div className="gta-mc-card p-6 space-y-4">
+                            <div className="flex items-center justify-between gap-4">
                                 <div>
                                     <h3 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                         Remote Console (RCON)
                                     </h3>
-                                    <p className="text-[11px] text-[#8A8A8A] m-0 mt-0.5">
+                                    <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                         Enable TCP remote console connections for Discord bots and web management tools.
                                     </p>
                                 </div>
-                                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#CCCCCC]">
-                                    <input
-                                        type="checkbox"
-                                        checked={(props['enable-rcon'] ?? 'false') === 'true'}
-                                        onChange={(e) => updateField('enable-rcon', e.target.checked ? 'true' : 'false')}
-                                        className="rounded border-[#2B2B2B] bg-[#000000] text-emerald-500 focus:ring-0"
-                                    />
-                                    Enable RCON
-                                </label>
+                                <PillToggle
+                                    checked={(props['enable-rcon'] ?? 'false') === 'true'}
+                                    onChange={(next) => updateField('enable-rcon', next ? 'true' : 'false')}
+                                />
                             </div>
 
                             {(props['enable-rcon'] ?? 'false') === 'true' && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#1F1F1F]">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/[0.06]">
                                     <div>
-                                        <label className="text-xs font-medium text-[#CCCCCC] block mb-1">
+                                        <label className="text-xs font-medium text-[#d4d4d8] block mb-1.5">
                                             RCON Port (rcon.port)
                                         </label>
                                         <input
                                             type="number"
                                             value={props['rcon.port'] ?? '25575'}
                                             onChange={(e) => updateField('rcon.port', e.target.value)}
-                                            className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                            className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                         />
-                                        <p className="text-[11px] text-[#8A8A8A] mt-1">Must match an allocation assigned to this server.</p>
+                                        <p className="text-[11px] text-[#8a8a93] mt-1.5 m-0">Must match an allocation assigned to this server.</p>
                                     </div>
 
                                     <div>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <label className="text-xs font-medium text-[#CCCCCC]">
+                                        <div className="flex items-center justify-between mb-1.5">
+                                            <label className="text-xs font-medium text-[#d4d4d8]">
                                                 RCON Password (rcon.password)
                                             </label>
                                             <button
                                                 type="button"
                                                 onClick={() => setShowRconPassword(!showRconPassword)}
-                                                className="text-[11px] text-emerald-400 hover:underline bg-transparent border-none p-0 cursor-pointer"
+                                                className="text-[11px] text-[#10e8a8] hover:underline bg-transparent border-none p-0 cursor-pointer"
                                             >
                                                 {showRconPassword ? 'Hide' : 'Show'}
                                             </button>
@@ -1126,7 +1125,7 @@ export default function PropertiesManagerContainer() {
                                             value={props['rcon.password'] ?? ''}
                                             onChange={(e) => updateField('rcon.password', e.target.value)}
                                             placeholder="Enter strong RCON password"
-                                            className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded px-3 py-2 text-xs font-mono text-[#FFFFFF] outline-none"
+                                            className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none"
                                         />
                                     </div>
                                 </div>
@@ -1139,13 +1138,13 @@ export default function PropertiesManagerContainer() {
                     TAB CONTENT: Raw Editor
                 ──────────────────────────────────────────────────────────────── */}
                 {activeTab === 'raw' && (
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-5 space-y-4">
+                    <div className="gta-mc-card p-6 space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div>
                                 <h3 className="text-sm font-sans font-semibold text-[#FFFFFF] m-0">
                                     Raw server.properties Editor
                                 </h3>
-                                <p className="text-xs text-[#8A8A8A] m-0 mt-0.5">
+                                <p className="text-xs text-[#8a8a93] m-0 mt-0.5">
                                     Edit any raw property directly, including modded settings from Paper, Purpur, Forge, or Fabric.
                                 </p>
                             </div>
@@ -1153,7 +1152,7 @@ export default function PropertiesManagerContainer() {
                                 type="button"
                                 onClick={() => setRawContent(originalRaw)}
                                 disabled={!hasRawChanges}
-                                className="px-3 py-1.5 rounded text-xs font-medium text-[#CCCCCC] bg-[#141414] hover:bg-[#1E1E1E] border border-[#222222] disabled:opacity-40 transition-colors"
+                                className="gta-mc-pill-btn !min-h-[34px] text-xs cursor-pointer disabled:opacity-40"
                             >
                                 Revert Editor
                             </button>
@@ -1163,12 +1162,12 @@ export default function PropertiesManagerContainer() {
                             rows={24}
                             value={rawContent}
                             onChange={(e) => setRawContent(e.target.value)}
-                            className="w-full bg-[#000000] border border-[#2B2B2B] focus:border-emerald-500 rounded p-4 text-xs font-mono text-[#E0E0E0] outline-none leading-relaxed resize-y font-normal selection:bg-emerald-900 selection:text-white"
+                            className="gta-mc-textarea w-full p-4 text-xs font-mono text-[#e4e4e7] outline-none leading-relaxed resize-y font-normal selection:bg-white/20 selection:text-white"
                             spellCheck={false}
                         />
 
-                        <div className="flex items-center justify-between pt-2 border-t border-[#1F1F1F]">
-                            <span className="text-xs text-[#777777] font-mono">
+                        <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] flex-wrap gap-3">
+                            <span className="text-xs text-[#71717a] font-mono">
                                 {hasRawChanges ? '● Unsaved changes in raw editor' : 'Matches disk file'}
                             </span>
                             <div className="flex items-center gap-2">
@@ -1176,7 +1175,7 @@ export default function PropertiesManagerContainer() {
                                     type="button"
                                     onClick={() => handleSaveRaw(false)}
                                     disabled={savingRaw}
-                                    className="px-4 py-2 rounded text-xs font-semibold bg-[#111111] hover:bg-[#1A1A1A] text-[#FFFFFF] border border-[#2B2B2B] transition-colors"
+                                    className="gta-mc-pill-btn !min-h-[36px] text-xs cursor-pointer"
                                 >
                                     {savingRaw ? 'Saving…' : 'Save Raw File'}
                                 </button>
@@ -1184,9 +1183,9 @@ export default function PropertiesManagerContainer() {
                                     type="button"
                                     onClick={() => handleSaveRaw(true)}
                                     disabled={savingRaw}
-                                    className="px-4 py-2 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-[#000000] transition-colors"
+                                    className="gta-mc-pill-btn is-emerald !min-h-[36px] text-xs cursor-pointer"
                                 >
-                                    {savingRaw ? 'Saving & Restarting…' : 'Save & Restart Server'}
+                                    {savingRaw ? 'Saving & Restarting…' : 'Save & Restart'}
                                 </button>
                             </div>
                         </div>
@@ -1194,35 +1193,35 @@ export default function PropertiesManagerContainer() {
                 )}
 
                 {/* ────────────────────────────────────────────────────────────────
-                    FLOATING / STICKY BOTTOM SAVE ACTION BAR
+                    FLOATING / STICKY BOTTOM SAVE ACTION BAR (Rounded Pill)
                 ──────────────────────────────────────────────────────────────── */}
-                <div className="fixed bottom-6 left-0 right-0 z-40 max-w-5xl mx-auto px-4 pointer-events-none">
-                    <div className="bg-[#0A0A0A]/95 backdrop-blur-md border border-[#2B2B2B] rounded-xl p-3.5 shadow-2xl flex items-center justify-between gap-4 pointer-events-auto transition-all">
-                        <div className="flex items-center gap-2.5">
+                <div className="fixed bottom-5 left-0 right-0 z-40 max-w-4xl mx-auto px-4 pointer-events-none">
+                    <div className="gta-mc-savebar px-5 py-3 flex items-center justify-between gap-4 pointer-events-auto transition-all">
+                        <div className="flex items-center gap-2.5 min-w-0">
                             {hasChanges ? (
                                 <>
-                                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-                                    <span className="text-xs font-medium text-[#FFFFFF]">
-                                        Unsaved changes detected in properties
+                                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                                    <span className="text-xs font-semibold text-[#FFFFFF] truncate">
+                                        Unsaved changes detected
                                     </span>
                                 </>
                             ) : (
                                 <>
-                                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                                    <span className="text-xs font-medium text-[#A0A0A0]">
+                                    <span className="w-2 h-2 rounded-full bg-[#10e8a8] shrink-0" />
+                                    <span className="text-xs font-medium text-[#a1a1aa] truncate">
                                         Properties up to date with disk
                                     </span>
                                 </>
                             )}
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                             {hasChanges && (
                                 <button
                                     type="button"
                                     onClick={handleDiscard}
                                     disabled={saving}
-                                    className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#A0A0A0] hover:text-[#FFFFFF] bg-[#141414] hover:bg-[#1F1F1F] border border-[#242424] transition-colors"
+                                    className="gta-mc-pill-btn !min-h-[34px] text-xs cursor-pointer"
                                 >
                                     Discard
                                 </button>
@@ -1232,7 +1231,7 @@ export default function PropertiesManagerContainer() {
                                 type="button"
                                 onClick={() => handleSave(false)}
                                 disabled={saving}
-                                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#1F1F1F] hover:bg-[#282828] text-[#FFFFFF] border border-[#333333] transition-colors disabled:opacity-50"
+                                className="gta-mc-pill-btn !min-h-[34px] text-xs cursor-pointer disabled:opacity-50"
                             >
                                 {saving ? 'Saving…' : 'Save Properties'}
                             </button>
@@ -1241,9 +1240,9 @@ export default function PropertiesManagerContainer() {
                                 type="button"
                                 onClick={() => handleSave(true)}
                                 disabled={saving}
-                                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-[#000000] transition-colors disabled:opacity-50 shadow-lg shadow-emerald-950/40"
+                                className="gta-mc-pill-btn is-emerald !min-h-[34px] text-xs cursor-pointer disabled:opacity-50"
                             >
-                                {saving ? 'Applying…' : 'Save & Restart Server'}
+                                {saving ? 'Applying…' : 'Save & Restart'}
                             </button>
                         </div>
                     </div>

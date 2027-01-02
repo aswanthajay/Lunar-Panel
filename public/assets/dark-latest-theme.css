@@ -2305,3 +2305,188 @@ html[data-theme="dark-latest"] ::selection {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
+
+/* 23. Minecraft Tools (JAR Manager & Server Properties) Dark Latest Neumorphic System */
+html[data-theme="dark-latest"] #main-content .gta-mc-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 26px !important;
+  box-shadow: 10px 10px 24px #050506, -8px -8px 20px rgba(42, 42, 48, 0.45) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-well {
+  background: rgba(13, 13, 16, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 5px 5px 12px #050506, inset -4px -4px 10px rgba(42, 42, 48, 0.4) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-tray {
+  background: rgba(13, 13, 16, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 9999px !important;
+  padding: 5px !important;
+  gap: 4px !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px rgba(42, 42, 48, 0.45) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-tab {
+  min-height: 34px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #a1a1aa !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-tab:hover {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-tab.is-active {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #2b2b31 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-engine-card {
+  background: rgba(20, 20, 23, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 22px !important;
+  box-shadow: 8px 8px 20px #050506, -6px -6px 16px rgba(42, 42, 48, 0.42) !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-engine-card:hover {
+  background: #1b1b1f !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-engine-card.is-selected {
+  background: #1c1c21 !important;
+  border: 1px solid rgba(16, 232, 168, 0.42) !important;
+  box-shadow: 8px 8px 22px #050506, -6px -6px 16px #2b2b31, 0 0 18px rgba(16, 232, 168, 0.10) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-build-card {
+  background: rgba(14, 14, 17, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 4px 4px 10px #050506, inset -3px -3px 8px rgba(42, 42, 48, 0.35) !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-build-card:hover {
+  background: #1c1c21 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 6px 6px 14px #050506, -4px -4px 10px #26262b !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-pill-btn {
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  color: #ededef !important;
+  font-weight: 600 !important;
+  box-shadow: 5px 5px 11px #050506, -4px -4px 10px #26262b !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-pill-btn:hover {
+  background: #1f1f24 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-pill-btn.is-primary {
+  background: #f4f4f5 !important;
+  color: #0a0a0b !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-pill-btn.is-primary:hover {
+  background: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-pill-btn.is-emerald {
+  background: #10e8a8 !important;
+  color: #05100c !important;
+  border: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 16px rgba(16, 232, 168, 0.22) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-pill-btn.is-emerald:hover {
+  background: #34f5bc !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-input {
+  border-radius: 9999px !important;
+  background: rgba(13, 13, 16, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 5px 5px 10px #050506, inset -4px -4px 9px rgba(42, 42, 48, 0.42) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-textarea {
+  border-radius: 18px !important;
+  background: rgba(13, 13, 16, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 5px 5px 12px #050506, inset -4px -4px 10px rgba(42, 42, 48, 0.42) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-chip {
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 23, 0.96) !important;
+  box-shadow: 3px 3px 7px #050506, -2px -2px 6px rgba(42, 42, 48, 0.48) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-savebar {
+  background: rgba(20, 20, 23, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 8px 8px 20px #050506, -6px -6px 16px rgba(42, 42, 48, 0.4) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-seg-btn {
+  border-radius: 9999px !important;
+  background: rgba(13, 13, 16, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  color: #a1a1aa !important;
+  box-shadow: inset 3px 3px 8px #050506, inset -3px -3px 7px rgba(42, 42, 48, 0.35) !important;
+  transition: all 0.18s ease !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-seg-btn:hover {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark-latest"] #main-content .gta-mc-seg-btn.is-active {
+  background: rgba(16, 232, 168, 0.12) !important;
+  border-color: rgba(16, 232, 168, 0.42) !important;
+  color: #10e8a8 !important;
+  box-shadow: 4px 4px 10px #050506, -3px -3px 8px #26262b !important;
+}
+
+@media (max-width: 767px) {
+  html[data-theme="dark-latest"] #main-content .gta-mc-card {
+    border-radius: 20px !important;
+    padding: 14px !important;
+  }
+
+  html[data-theme="dark-latest"] #main-content .gta-mc-savebar {
+    border-radius: 22px !important;
+    flex-wrap: wrap !important;
+  }
+}

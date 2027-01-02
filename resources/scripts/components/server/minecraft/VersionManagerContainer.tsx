@@ -277,31 +277,31 @@ export default function VersionManagerContainer() {
 
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header overview card */}
-                <div className="bg-[#050505] border border-[#1F1F1F] rounded-xl p-5 shadow-sm">
+                <div className="gta-mc-card p-6">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <span className="inline-flex items-center justify-center p-1.5 rounded-lg bg-white/5 border border-[#1F1F1F] text-white">
+                            <div className="flex items-center gap-3 mb-1.5">
+                                <span className="gta-mc-well inline-flex items-center justify-center w-9 h-9 rounded-full text-[#f4f4f5] shrink-0">
                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                     </svg>
                                 </span>
-                                <h2 className="text-base font-semibold text-white tracking-tight font-sans">
+                                <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight font-sans m-0">
                                     Server JAR & Version Manager
-                                </h2>
+                                </h1>
                             </div>
-                            <p className="text-xs text-[#A0A0A0] max-w-2xl leading-relaxed">
+                            <p className="text-xs text-[#a1a1aa] max-w-2xl leading-relaxed m-0">
                                 Seamlessly switch server software engines (Paper, Purpur, Fabric, Folia, Vanilla, Velocity) or update to the newest Minecraft builds directly from verified upstream mirrors.
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 shrink-0">
                             <button
                                 type="button"
                                 onClick={() => {
                                     fetchCurrentStatus();
                                     fetchVersions(selectedEngine);
                                 }}
-                                className="px-3 py-2 bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#333333] text-[#EDEDED] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5"
+                                className="gta-mc-pill-btn text-xs cursor-pointer inline-flex items-center gap-1.5"
                             >
                                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -313,22 +313,22 @@ export default function VersionManagerContainer() {
                 </div>
 
                 {/* Current Server JAR Status Card */}
-                <div className="bg-[#050505] border border-[#1F1F1F] rounded-xl p-5 shadow-sm">
-                    <div className="flex items-center justify-between border-b border-[#1F1F1F] pb-3 mb-4">
-                        <span className="text-[11px] font-semibold text-[#737373] uppercase tracking-wider">
+                <div className="gta-mc-card p-6">
+                    <div className="flex items-center justify-between border-b border-white/[0.06] pb-3.5 mb-4">
+                        <span className="text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.12em]">
                             Active Server Runtime Status
                         </span>
                         {loadingCurrent ? (
-                            <div className="flex items-center gap-2 text-xs text-[#737373]">
+                            <div className="flex items-center gap-2 text-xs text-[#71717a]">
                                 <Spinner size="small" /> Checking disk…
                             </div>
                         ) : currentJar?.target_exists ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="gta-mc-well inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold text-[#10e8a8]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#10e8a8] animate-pulse" />
                                 Bootable JAR Detected
                             </span>
                         ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            <span className="gta-mc-well inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold text-amber-400">
                                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                                 No Startup JAR Found
                             </span>
@@ -337,32 +337,32 @@ export default function VersionManagerContainer() {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {/* Target file info */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-3.5">
-                            <span className="text-[10px] text-[#737373] uppercase tracking-wider font-semibold block mb-1">
+                        <div className="gta-mc-well p-4">
+                            <span className="text-[10px] text-[#71717a] uppercase tracking-[0.1em] font-semibold block mb-2">
                                 Configured Startup File
                             </span>
-                            <div className="flex items-center gap-2">
-                                <code className="text-sm font-mono text-white bg-[#141414] px-2 py-0.5 rounded border border-[#1F1F1F]">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <code className="text-sm font-mono text-white bg-white/[0.06] px-2.5 py-0.5 rounded-full">
                                     {currentJar?.configured_jar || 'server.jar'}
                                 </code>
                                 {currentJar?.target_exists ? (
-                                    <span className="text-xs text-[#A0A0A0]">
-                                        ({bytesToString(currentJar.target_info?.size || 0)})
+                                    <span className="text-xs font-mono text-[#a1a1aa]">
+                                        {bytesToString(currentJar.target_info?.size || 0)}
                                     </span>
                                 ) : (
                                     <span className="text-xs text-amber-400 font-medium">Missing</span>
                                 )}
                             </div>
                             {currentJar?.target_info?.modified && (
-                                <span className="text-[11px] text-[#737373] mt-2 block">
+                                <span className="text-[11px] text-[#71717a] mt-2 block">
                                     Modified {formatDistanceToNow(new Date(currentJar.target_info.modified), { addSuffix: true })}
                                 </span>
                             )}
                         </div>
 
                         {/* Root Jars Discovered */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-3.5">
-                            <span className="text-[10px] text-[#737373] uppercase tracking-wider font-semibold block mb-1">
+                        <div className="gta-mc-well p-4">
+                            <span className="text-[10px] text-[#71717a] uppercase tracking-[0.1em] font-semibold block mb-2">
                                 Root JAR Archive Files ({currentJar?.root_jars?.length || 0})
                             </span>
                             {currentJar && currentJar.root_jars.length > 0 ? (
@@ -370,10 +370,10 @@ export default function VersionManagerContainer() {
                                     {currentJar.root_jars.map((j) => (
                                         <span
                                             key={j.name}
-                                            className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                                            className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full ${
                                                 j.is_target
-                                                    ? 'bg-emerald-950/40 border-emerald-700/50 text-emerald-300'
-                                                    : 'bg-[#141414] border-[#1F1F1F] text-[#A0A0A0]'
+                                                    ? 'bg-[#10e8a8]/15 text-[#10e8a8]'
+                                                    : 'bg-white/[0.06] text-[#a1a1aa]'
                                             }`}
                                             title={`${j.name} (${bytesToString(j.size)})`}
                                         >
@@ -382,17 +382,17 @@ export default function VersionManagerContainer() {
                                     ))}
                                 </div>
                             ) : (
-                                <span className="text-xs text-[#737373]">No .jar files currently present in root</span>
+                                <span className="text-xs text-[#71717a]">No .jar files currently present in root</span>
                             )}
                         </div>
 
                         {/* Java Runtime Guidance */}
-                        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg p-3.5">
-                            <span className="text-[10px] text-[#737373] uppercase tracking-wider font-semibold block mb-1">
+                        <div className="gta-mc-well p-4">
+                            <span className="text-[10px] text-[#71717a] uppercase tracking-[0.1em] font-semibold block mb-2">
                                 Java Runtime Advisory
                             </span>
-                            <p className="text-xs text-[#A0A0A0] leading-snug">
-                                Ensure your server&apos;s Docker image Java version matches your chosen Minecraft release in the <span className="text-white font-medium">Startup</span> settings.
+                            <p className="text-xs text-[#a1a1aa] leading-relaxed m-0">
+                                Ensure your server&apos;s Docker image Java version matches your chosen Minecraft release in the <span className="text-white font-semibold">Startup</span> settings.
                             </p>
                         </div>
                     </div>
@@ -400,8 +400,8 @@ export default function VersionManagerContainer() {
 
                 {/* Software Engine Selection Grid */}
                 <div>
-                    <div className="flex items-center justify-between mb-3">
-                        <label className="text-[11px] font-semibold text-[#737373] uppercase tracking-wider">
+                    <div className="flex items-center justify-between mb-3.5 px-1">
+                        <label className="text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.12em]">
                             Choose Software Engine
                         </label>
                         {activeEngineMeta?.website && (
@@ -409,7 +409,7 @@ export default function VersionManagerContainer() {
                                 href={activeEngineMeta.website}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-xs text-[#A0A0A0] hover:text-white inline-flex items-center gap-1 transition-colors"
+                                className="text-xs text-[#a1a1aa] hover:text-white inline-flex items-center gap-1.5 transition-colors no-underline"
                             >
                                 Visit {activeEngineMeta.name} Official Website
                                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -419,7 +419,7 @@ export default function VersionManagerContainer() {
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                         {engines.map((eng) => {
                             const isSelected = selectedEngine === eng.id;
                             return (
@@ -427,44 +427,40 @@ export default function VersionManagerContainer() {
                                     key={eng.id}
                                     type="button"
                                     onClick={() => setSelectedEngine(eng.id)}
-                                    className={`relative p-4 rounded-xl border text-left transition-all group flex flex-col justify-between ${
-                                        isSelected
-                                            ? 'bg-[#0A0A0A] border-white shadow-lg ring-1 ring-white/10'
-                                            : 'bg-[#050505] border-[#1F1F1F] hover:border-[#333333] hover:bg-[#0A0A0A]'
+                                    className={`gta-mc-engine-card relative p-5 text-left group flex flex-col justify-between cursor-pointer ${
+                                        isSelected ? 'is-selected' : ''
                                     }`}
                                 >
                                     <div>
-                                        <div className="flex items-start justify-between gap-2 mb-2">
-                                            <div className="flex items-center gap-2">
+                                        <div className="flex items-start justify-between gap-2 mb-2.5">
+                                            <div className="flex items-center gap-2.5 min-w-0">
                                                 <div
-                                                    className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs ${
+                                                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
                                                         isSelected
-                                                            ? 'bg-white text-black'
-                                                            : 'bg-[#141414] border border-[#1F1F1F] text-[#EDEDED] group-hover:text-white'
+                                                            ? 'bg-white text-[#0a0a0b]'
+                                                            : 'bg-white/[0.06] text-[#ededef] group-hover:bg-white/[0.12]'
                                                     }`}
                                                 >
                                                     {eng.name.charAt(0)}
                                                 </div>
-                                                <span className="font-semibold text-sm text-white font-sans">
+                                                <span className="font-semibold text-sm text-white font-sans truncate">
                                                     {eng.name}
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141414] text-[#737373] border border-[#1F1F1F]">
+                                            <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.05] text-[#a1a1aa] shrink-0">
                                                 {eng.category}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-[#A0A0A0] leading-snug line-clamp-2">
+                                        <p className="text-xs text-[#a1a1aa] leading-relaxed line-clamp-2 m-0">
                                             {eng.tagline}
                                         </p>
                                     </div>
 
-                                    <div className="mt-3 pt-3 border-t border-[#1F1F1F] flex items-center justify-between text-[11px]">
-                                        <span className={isSelected ? 'text-white font-medium' : 'text-[#737373]'}>
+                                    <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
+                                        <span className={isSelected ? 'text-[#10e8a8] font-semibold' : 'text-[#71717a] group-hover:text-[#a1a1aa]'}>
                                             {isSelected ? 'Active Selection' : 'Click to Browse'}
                                         </span>
-                                        {isSelected && (
-                                            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                                        )}
+                                        <span className={`w-2 h-2 rounded-full transition-all ${isSelected ? 'bg-[#10e8a8] shadow-[0_0_8px_rgba(16,232,168,0.8)]' : 'bg-white/10 group-hover:bg-white/25'}`} />
                                     </div>
                                 </button>
                             );
@@ -473,20 +469,20 @@ export default function VersionManagerContainer() {
                 </div>
 
                 {/* Versions Section */}
-                <div className="bg-[#050505] border border-[#1F1F1F] rounded-xl p-5 shadow-sm space-y-4">
+                <div className="gta-mc-card p-6 space-y-4">
                     {/* Filter bar */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1F1F1F] pb-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
                         <div className="flex items-center gap-3">
-                            <span className="text-[11px] font-semibold text-[#737373] uppercase tracking-wider">
+                            <span className="text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.12em]">
                                 Available {activeEngineMeta?.name} Builds ({filteredVersions.length})
                             </span>
                             {loadingVersions && <Spinner size="small" />}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
                             {/* Search box */}
-                            <div className="relative min-w-[200px]">
-                                <span className="absolute left-3 top-2.5 text-[#737373] pointer-events-none">
+                            <div className="relative min-w-[210px]">
+                                <span className="absolute left-3.5 top-2.5 text-[#71717a] pointer-events-none">
                                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
@@ -496,7 +492,7 @@ export default function VersionManagerContainer() {
                                     value={versionSearch}
                                     onChange={(e) => setVersionSearch(e.target.value)}
                                     placeholder="Filter version (e.g. 1.21.4)…"
-                                    className="w-full bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#404040] text-white rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none transition-colors placeholder:text-[#737373]"
+                                    className="gta-mc-input w-full pl-9 pr-4 py-2 text-xs outline-none placeholder:text-[#71717a]"
                                 />
                             </div>
 
@@ -505,7 +501,7 @@ export default function VersionManagerContainer() {
                                 <select
                                     value={groupFilter}
                                     onChange={(e) => setGroupFilter(e.target.value)}
-                                    className="bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#404040] text-white rounded-lg px-3 py-1.5 text-xs outline-none transition-colors"
+                                    className="gta-mc-input px-4 py-2 text-xs outline-none cursor-pointer"
                                 >
                                     <option value="all">All Release Groups</option>
                                     {versionGroups.map((grp) => (
@@ -522,10 +518,10 @@ export default function VersionManagerContainer() {
                     {loadingVersions ? (
                         <div className="py-16 text-center">
                             <Spinner size="large" />
-                            <p className="text-xs text-[#737373] mt-3">Fetching build manifests from upstream…</p>
+                            <p className="text-xs text-[#71717a] mt-3">Fetching build manifests from upstream…</p>
                         </div>
                     ) : filteredVersions.length === 0 ? (
-                        <div className="py-12 text-center text-xs text-[#737373]">
+                        <div className="py-12 text-center text-xs text-[#71717a]">
                             No matching versions found for your search query.
                         </div>
                     ) : (
@@ -533,7 +529,7 @@ export default function VersionManagerContainer() {
                             {filteredVersions.map((v) => (
                                 <div
                                     key={v.version}
-                                    className="bg-[#0A0A0A] border border-[#1F1F1F] hover:border-[#333333] rounded-xl p-4 transition-colors flex items-center justify-between gap-3 group"
+                                    className="gta-mc-build-card p-4 flex items-center justify-between gap-3 group"
                                 >
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2">
@@ -541,13 +537,13 @@ export default function VersionManagerContainer() {
                                                 {v.version}
                                             </span>
                                             {v.is_latest && (
-                                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#10e8a8]/15 text-[#10e8a8]">
                                                     Latest
                                                 </span>
                                             )}
                                         </div>
                                         <div className="flex items-center gap-2 mt-1">
-                                            <span className="text-[11px] text-[#A0A0A0]">
+                                            <span className="text-[11px] text-[#71717a]">
                                                 Java {v.java_required} required
                                             </span>
                                         </div>
@@ -556,7 +552,7 @@ export default function VersionManagerContainer() {
                                     <button
                                         type="button"
                                         onClick={() => handleOpenInstall(v)}
-                                        className="px-3.5 py-1.5 bg-white hover:bg-[#E5E5E5] text-black font-semibold rounded-lg text-xs transition-colors shrink-0 shadow-sm"
+                                        className="gta-mc-pill-btn is-primary text-xs cursor-pointer shrink-0 !min-h-[32px] !px-4"
                                     >
                                         Install
                                     </button>
@@ -570,14 +566,14 @@ export default function VersionManagerContainer() {
             {/* Install Confirmation Modal */}
             {modalVersion && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-fade-in flex flex-col">
+                    <div className="gta-mc-card rounded-[26px] w-full max-w-md overflow-hidden shadow-2xl animate-fade-in flex flex-col">
                         {/* Modal Header */}
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1F1F1F]">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
                             <div>
                                 <h3 className="text-sm font-semibold text-white font-sans m-0">
                                     Install {activeEngineMeta?.name} {modalVersion.version}
                                 </h3>
-                                <span className="text-[11px] text-[#737373]">
+                                <span className="text-[11px] text-[#71717a]">
                                     Engine: {activeEngineMeta?.name} &bull; Minecraft {modalVersion.version}
                                 </span>
                             </div>
@@ -585,9 +581,9 @@ export default function VersionManagerContainer() {
                                 type="button"
                                 onClick={() => !isInstalling && setModalVersion(null)}
                                 disabled={isInstalling}
-                                className="text-[#737373] hover:text-white p-1 transition-colors disabled:opacity-30"
+                                className="gta-mc-well w-8 h-8 rounded-full inline-flex items-center justify-center text-[#a1a1aa] hover:text-white transition-colors disabled:opacity-30 cursor-pointer"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                             </button>
@@ -596,8 +592,8 @@ export default function VersionManagerContainer() {
                         {/* Modal Body */}
                         <div className="p-6 space-y-4">
                             {/* Java Runtime Advice Box */}
-                            <div className="bg-[#050505] border border-[#1F1F1F] rounded-xl p-3.5 flex items-start gap-3">
-                                <span className="text-emerald-400 mt-0.5 shrink-0">
+                            <div className="gta-mc-well p-3.5 flex items-start gap-3">
+                                <span className="text-[#10e8a8] mt-0.5 shrink-0">
                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
@@ -606,7 +602,7 @@ export default function VersionManagerContainer() {
                                     <span className="font-semibold text-white block mb-0.5">
                                         Java {modalVersion.java_required} Environment
                                     </span>
-                                    <span className="text-[#A0A0A0] leading-snug">
+                                    <span className="text-[#a1a1aa] leading-snug">
                                         Minecraft {modalVersion.version} requires Java {modalVersion.java_required}. Please verify your server container Java version in the Startup settings.
                                     </span>
                                 </div>
@@ -614,7 +610,7 @@ export default function VersionManagerContainer() {
 
                             {/* Destination Filename */}
                             <div>
-                                <label className="block text-[11px] font-semibold text-[#737373] uppercase tracking-wider mb-1.5">
+                                <label className="block text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.1em] mb-1.5">
                                     Target Destination Filename
                                 </label>
                                 <input
@@ -623,9 +619,9 @@ export default function VersionManagerContainer() {
                                     onChange={(e) => setTargetFilename(e.target.value)}
                                     placeholder="server.jar"
                                     disabled={isInstalling}
-                                    className="w-full bg-[#050505] border border-[#1F1F1F] focus:border-[#404040] text-white rounded-lg px-3 py-2 text-xs font-mono outline-none transition-colors disabled:opacity-50"
+                                    className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none disabled:opacity-50"
                                 />
-                                <span className="text-[11px] text-[#737373] mt-1 block">
+                                <span className="text-[11px] text-[#71717a] mt-1.5 block">
                                     Must match the startup JAR configuration of this server.
                                 </span>
                             </div>
@@ -633,7 +629,7 @@ export default function VersionManagerContainer() {
                             {/* Specific Build ID (Optional for Paper/Purpur) */}
                             {(selectedEngine === 'paper' || selectedEngine === 'purpur' || selectedEngine === 'folia') && (
                                 <div>
-                                    <label className="block text-[11px] font-semibold text-[#737373] uppercase tracking-wider mb-1.5">
+                                    <label className="block text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.1em] mb-1.5">
                                         Build Number (Optional)
                                     </label>
                                     <input
@@ -642,38 +638,38 @@ export default function VersionManagerContainer() {
                                         onChange={(e) => setCustomBuild(e.target.value)}
                                         placeholder="Leave empty for latest stable build"
                                         disabled={isInstalling}
-                                        className="w-full bg-[#050505] border border-[#1F1F1F] focus:border-[#404040] text-white rounded-lg px-3 py-2 text-xs font-mono outline-none transition-colors disabled:opacity-50"
+                                        className="gta-mc-input w-full px-4 py-2 text-xs font-mono outline-none disabled:opacity-50"
                                     />
                                 </div>
                             )}
 
                             {/* Backup Checkbox */}
-                            <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                            <label className="flex items-start gap-3 cursor-pointer pt-1">
                                 <input
                                     type="checkbox"
                                     checked={backupExisting}
                                     onChange={(e) => setBackupExisting(e.target.checked)}
                                     disabled={isInstalling}
-                                    className="mt-0.5 rounded border-[#1F1F1F] text-white focus:ring-0 focus:ring-offset-0 bg-[#050505]"
+                                    className="mt-0.5 rounded border-white/15 text-[#10e8a8] focus:ring-0 focus:ring-offset-0 bg-[#0d0d10]"
                                 />
                                 <div className="text-xs">
                                     <span className="font-semibold text-white block">
                                         Create Backup of Current JAR
                                     </span>
-                                    <span className="text-[#737373] leading-snug">
-                                        Safely renames any existing file to <code className="text-[#A0A0A0]">{targetFilename}.bak</code> before downloading.
+                                    <span className="text-[#71717a] leading-snug">
+                                        Safely renames any existing file to <code className="text-[#a1a1aa]">{targetFilename}.bak</code> before downloading.
                                     </span>
                                 </div>
                             </label>
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#1F1F1F] bg-[#050505]">
+                        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/[0.06]">
                             <button
                                 type="button"
                                 onClick={() => setModalVersion(null)}
                                 disabled={isInstalling}
-                                className="px-4 py-2 bg-[#0A0A0A] border border-[#1F1F1F] hover:bg-[#141414] text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50"
+                                className="gta-mc-pill-btn text-xs cursor-pointer disabled:opacity-50"
                             >
                                 Cancel
                             </button>
@@ -681,7 +677,7 @@ export default function VersionManagerContainer() {
                                 type="button"
                                 onClick={handleConfirmInstall}
                                 disabled={isInstalling || !targetFilename.trim()}
-                                className="px-5 py-2 bg-white hover:bg-[#E5E5E5] text-black font-semibold rounded-lg text-xs transition-colors shadow flex items-center gap-2 disabled:opacity-50"
+                                className="gta-mc-pill-btn is-primary text-xs cursor-pointer flex items-center gap-2 disabled:opacity-50"
                             >
                                 {isInstalling ? (
                                     <>
