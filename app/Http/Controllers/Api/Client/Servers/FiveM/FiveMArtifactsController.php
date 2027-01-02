@@ -15,7 +15,7 @@ use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
 
 class FiveMArtifactsController extends ClientApiController
 {
-    private const ARTIFACT_MIRROR = 'https://runtime.fivem.net/artifacts/fivem/build_proot_linux/master/';
+    private const ARTIFACT_API = 'https://changelogs-live.fivem.net/api/changelog/versions/linux/server';
 
     public function __construct(private DaemonFileRepository $fileRepository)
     {
@@ -129,83 +129,88 @@ class FiveMArtifactsController extends ClientApiController
     }
 
     /**
-     * Fetch & parse official Cfx.re Linux FXServer artifacts (cached 10 minutes).
+     * Fetch official Cfx.re Linux FXServer artifacts via JSON API (cached 10 minutes).
      */
     protected function fetchArtifactCatalog(): array
     {
-        return Cache::remember('fivem_artifacts_linux_master', now()->addMinutes(10), function () {
+        return Cache::remember('fivem_artifacts_linux_master_v2', now()->addMinutes(10), function () {
             $recommended = null;
             $optional = null;
+            $latest = null;
             $builds = [];
             $source = 'mirror';
 
             try {
                 $res = Http::timeout(10)
                     ->withHeaders(['User-Agent' => 'LunarPanel/2.0 (FiveM Artifact Manager)'])
-                    ->get(self::ARTIFACT_MIRROR);
+                    ->get(self::ARTIFACT_API);
 
                 if ($res->ok()) {
-                    $html = $res->body();
+                    $json = $res->json();
+                    if (is_array($json)) {
+                        $recBuild = (string) ($json['recommended'] ?? '');
+                        $optBuild = (string) ($json['optional'] ?? '');
+                        $latBuild = (string) ($json['latest'] ?? '');
+                        $recUrl = (string) ($json['recommended_download'] ?? '');
+                        $optUrl = (string) ($json['optional_download'] ?? '');
+                        $latUrl = (string) ($json['latest_download'] ?? '');
+                        $recTx = (string) ($json['recommended_txadmin'] ?? '');
+                        $latTx = (string) ($json['latest_txadmin'] ?? '');
 
-                    // Match Recommended / Optional buttons on Cfx.re mirror
-                    if (preg_match('/href="\.\/(\d+-[a-f0-9]+)\/fx\.tar\.xz"[^>]*>\s*<span[^>]*>\s*LATEST\s+RECOMMENDED\s*\((\d+)\)/is', $html, $m)) {
-                        $recommended = [
-                            'build' => $m[2],
-                            'id' => $m[1],
-                            'tag' => 'recommended',
-                            'download_url' => self::ARTIFACT_MIRROR . $m[1] . '/fx.tar.xz',
-                        ];
-                    }
-
-                    if (preg_match('/href="\.\/(\d+-[a-f0-9]+)\/fx\.tar\.xz"[^>]*>\s*<span[^>]*>\s*LATEST\s+OPTIONAL\s*\((\d+)\)/is', $html, $m)) {
-                        $optional = [
-                            'build' => $m[2],
-                            'id' => $m[1],
-                            'tag' => 'optional',
-                            'download_url' => self::ARTIFACT_MIRROR . $m[1] . '/fx.tar.xz',
-                        ];
-                    }
-
-                    // Fallback recommended/optional detection from panel-block labels
-                    if (preg_match_all('/href="\.\/(\d+-[a-f0-9]+)\/fx\.tar\.xz"[^>]*>(.*?)<\/a>/is', $html, $matches, PREG_SET_ORDER)) {
-                        $seen = [];
-                        foreach ($matches as $row) {
-                            $id = $row[1];
-                            $label = strtolower(strip_tags($row[2]));
-                            $buildNum = explode('-', $id)[0];
-
-                            if (!$recommended && str_contains($label, 'recommended')) {
-                                $recommended = [
-                                    'build' => $buildNum,
-                                    'id' => $id,
-                                    'tag' => 'recommended',
-                                    'download_url' => self::ARTIFACT_MIRROR . $id . '/fx.tar.xz',
-                                ];
-                            }
-                            if (!$optional && str_contains($label, 'optional')) {
-                                $optional = [
-                                    'build' => $buildNum,
-                                    'id' => $id,
-                                    'tag' => 'optional',
-                                    'download_url' => self::ARTIFACT_MIRROR . $id . '/fx.tar.xz',
-                                ];
-                            }
-
-                            if (isset($seen[$id])) {
-                                continue;
-                            }
-                            $seen[$id] = true;
-
-                            $builds[] = [
-                                'build' => (int) $buildNum,
-                                'id' => $id,
-                                'is_recommended' => $recommended && $recommended['id'] === $id,
-                                'is_optional' => $optional && $optional['id'] === $id,
-                                'download_url' => self::ARTIFACT_MIRROR . $id . '/fx.tar.xz',
+                        if ($recBuild !== '') {
+                            $recommended = [
+                                'build' => $recBuild,
+                                'id' => $recBuild,
+                                'tag' => 'recommended',
+                                'txadmin' => $recTx ?: null,
+                                'download_url' => $recUrl,
+                            ];
+                        }
+                        if ($optBuild !== '') {
+                            $optional = [
+                                'build' => $optBuild,
+                                'id' => $optBuild,
+                                'tag' => 'optional',
+                                'txadmin' => (string) ($json['optional_txadmin'] ?? '') ?: null,
+                                'download_url' => $optUrl,
+                            ];
+                        }
+                        if ($latBuild !== '') {
+                            $latest = [
+                                'build' => $latBuild,
+                                'id' => $latBuild,
+                                'tag' => 'latest',
+                                'txadmin' => $latTx ?: null,
+                                'download_url' => $latUrl,
                             ];
                         }
 
-                        // Sort newest build first, keep top 40
+                        $urlMap = [];
+                        if ($recBuild && $recUrl) $urlMap[$recBuild] = $recUrl;
+                        if ($optBuild && $optUrl) $urlMap[$optBuild] = $optUrl;
+                        if ($latBuild && $latUrl) $urlMap[$latBuild] = $latUrl;
+
+                        $policy = is_array($json['support_policy'] ?? null) ? $json['support_policy'] : [];
+                        $allIds = array_unique(array_filter(array_merge(
+                            array_keys($policy),
+                            [$recBuild, $optBuild, $latBuild]
+                        )));
+
+                        foreach ($allIds as $bid) {
+                            $bStr = (string) $bid;
+                            if (!ctype_digit($bStr)) {
+                                continue;
+                            }
+                            $builds[] = [
+                                'build' => (int) $bStr,
+                                'id' => $bStr,
+                                'is_recommended' => ($bStr === $recBuild),
+                                'is_optional' => ($bStr === $optBuild),
+                                'is_latest' => ($bStr === $latBuild),
+                                'download_url' => $urlMap[$bStr] ?? 'https://docs.fivem.net/docs/server-download/?platform=legacy&os=linux',
+                            ];
+                        }
+
                         usort($builds, fn ($a, $b) => $b['build'] <=> $a['build']);
                         $builds = array_slice($builds, 0, 40);
                     }
@@ -216,20 +221,6 @@ class FiveMArtifactsController extends ClientApiController
 
             if (empty($builds)) {
                 $source = 'fallback';
-            }
-
-            $latest = $builds[0] ?? $optional ?? $recommended;
-            if ($recommended) {
-                foreach ($builds as &$b) {
-                    $b['is_recommended'] = ($b['id'] === $recommended['id']);
-                }
-                unset($b);
-            }
-            if ($optional) {
-                foreach ($builds as &$b) {
-                    $b['is_optional'] = ($b['id'] === $optional['id']);
-                }
-                unset($b);
             }
 
             return [
