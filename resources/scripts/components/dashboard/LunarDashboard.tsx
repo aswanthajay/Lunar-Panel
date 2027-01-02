@@ -931,96 +931,84 @@ export default ({ servers, onPageSelect }: Props) => {
 
     return (
         <div className={`w-full font-sans select-none ${isAdmin && adminDisplayMode === 'map' ? 'pb-0' : 'pb-12'}`}>
-            {/* Header: Editorial Page title with SangBleu / Newsreader serif */}
+            {/* Header */}
             <div
-                className={`flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#1F1F1F] ${
-                    isAdmin && adminDisplayMode === 'map' ? 'mb-2 pb-2' : 'mb-7 pb-5'
+                className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/[0.06] ${
+                    isAdmin && adminDisplayMode === 'map' ? 'mb-5 pb-4' : 'mb-7 pb-5'
                 }`}
             >
-                <div>
+                <div className='min-w-0'>
                     <h1
                         className={`page-heading font-serif font-medium text-white tracking-[0.015em] antialiased m-0 ${
-                            isAdmin && adminDisplayMode === 'map' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'
+                            isAdmin && adminDisplayMode === 'map' ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-4xl'
                         }`}
                     >
-                        {isAdmin ? 'Admin Infrastructure Overview' : 'My Servers & Bots'}
+                        {isAdmin ? 'Admin Fleet Overview' : 'My Servers & Bots'}
                     </h1>
-                    <p
-                        className={`text-[#A0A0A0] font-sans m-0 leading-relaxed ${
-                            isAdmin && adminDisplayMode === 'map' ? 'text-[11px] mt-0.5' : 'text-xs mt-1.5'
-                        }`}
-                    >
+                    <p className='text-xs text-[#a1a1aa] font-sans m-0 mt-1 leading-relaxed'>
                         {isAdmin
-                            ? 'Live cluster telemetry, node capacity, and provisioned instances & bots across the entire fleet.'
+                            ? 'Real-time cluster nodes, resource pools, server health, and quick operator controls.'
                             : 'Live telemetry, resource utilization, and management for your active servers, bots, and application containers.'}
                     </p>
                 </div>
 
-                <div className='flex flex-wrap items-center gap-2 sm:gap-2.5'>
+                <div className='flex flex-wrap items-center gap-2.5 shrink-0'>
                     {isAdmin && (
-                        <div className='gta-view-switcher flex items-center bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg mr-1'>
+                        <div className='gta-mc-tray inline-flex items-center overflow-x-auto max-w-full'>
                             <button
                                 type='button'
                                 onClick={() => setAdminDisplayMode('map')}
-                                className={`gta-view-btn px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
-                                    adminDisplayMode === 'map'
-                                        ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
-                                        : 'bg-transparent text-[#8A8A8A] hover:text-white'
+                                className={`gta-mc-tab text-xs font-sans whitespace-nowrap cursor-pointer ${
+                                    adminDisplayMode === 'map' ? 'is-active' : ''
                                 }`}
-                                title='World Map & Cluster Telemetry'
                             >
-                                Map Overview
+                                Overview
                             </button>
                             <button
                                 type='button'
                                 onClick={() => setAdminDisplayMode('instances')}
-                                className={`gta-view-btn px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
-                                    adminDisplayMode === 'instances'
-                                        ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
-                                        : 'bg-transparent text-[#8A8A8A] hover:text-white'
+                                className={`gta-mc-tab text-xs font-sans whitespace-nowrap cursor-pointer ${
+                                    adminDisplayMode === 'instances' ? 'is-active' : ''
                                 }`}
-                                title='Instance Fleet List'
                             >
-                                Instances List
+                                Instances
                             </button>
                             <button
                                 type='button'
                                 onClick={() => setAdminDisplayMode('explorer')}
-                                className={`gta-view-btn px-2.5 py-1 rounded text-xs font-mono transition-all cursor-pointer border-none ${
-                                    adminDisplayMode === 'explorer'
-                                        ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
-                                        : 'bg-transparent text-[#8A8A8A] hover:text-white'
+                                className={`gta-mc-tab text-xs font-sans whitespace-nowrap cursor-pointer ${
+                                    adminDisplayMode === 'explorer' ? 'is-active' : ''
                                 }`}
-                                title='Sort Servers by Node, Storage, RAM, CPU & Expiry'
                             >
                                 Fleet Sorter
                             </button>
                         </div>
                     )}
-                    <button
-                        type='button'
-                        onClick={() => {
-                            if (isAdmin && adminDisplayMode === 'map') {
-                                setAdminDisplayMode('instances');
-                            } else {
-                                history.push('/instances');
-                            }
-                        }}
-                        className='gta-pill-cta px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all duration-150 inline-flex items-center justify-center gap-1.5 bg-[#0A0A0A] text-[#EDEDED] border border-[#1F1F1F] hover:bg-[#141414] hover:border-[#383838] shadow-sm'
-                    >
-                        <span>
-                            {isAdmin && adminDisplayMode === 'map' ? 'View All Instances' : 'View Instances & Bots'}
-                        </span>
-                        <svg
-                            className='w-3.5 h-3.5 shrink-0'
-                            fill='none'
-                            viewBox='0 0 24 24'
-                            stroke='currentColor'
-                            strokeWidth={2}
+                    {isAdmin && adminDisplayMode === 'map' ? (
+                        <a
+                            href='/admin/servers/new'
+                            className='gta-mc-pill-btn is-primary text-xs no-underline inline-flex items-center gap-1.5 whitespace-nowrap'
                         >
-                            <path strokeLinecap='round' strokeLinejoin='round' d='M14 5l7 7m0 0l-7 7m7-7H3' />
-                        </svg>
-                    </button>
+                            <span>+ New Server</span>
+                        </a>
+                    ) : (
+                        <button
+                            type='button'
+                            onClick={() => history.push('/instances')}
+                            className='gta-mc-pill-btn is-primary text-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap'
+                        >
+                            <span>View Instances & Bots</span>
+                            <svg
+                                className='w-3.5 h-3.5 shrink-0'
+                                fill='none'
+                                viewBox='0 0 24 24'
+                                stroke='currentColor'
+                                strokeWidth={2}
+                            >
+                                <path strokeLinecap='round' strokeLinejoin='round' d='M14 5l7 7m0 0l-7 7m7-7H3' />
+                            </svg>
+                        </button>
+                    )}
                 </div>
             </div>
 

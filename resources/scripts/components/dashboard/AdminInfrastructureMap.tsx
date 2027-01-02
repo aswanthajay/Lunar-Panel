@@ -29,6 +29,8 @@ interface DatacenterNode {
     status: 'online' | 'offline' | 'maintenance';
     isPrimary?: boolean;
     cardPlacement?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+    memory?: number;
+    disk?: number;
 }
 
 interface Viewport {
@@ -261,12 +263,14 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
         };
     }, []);
 
-    // Fetch open support tickets
+    // Fetch real open support tickets count + latest ticket
+    const [openTicketsCount, setOpenTicketsCount] = useState(0);
     useEffect(() => {
         getTickets({ status: 'open' })
             .then((res) => {
-                if (Array.isArray(res) && res.length > 0) {
-                    setRecentTicket(res[0]);
+                if (Array.isArray(res)) {
+                    setOpenTicketsCount(res.length);
+                    setRecentTicket(res.length > 0 ? res[0] : null);
                 }
             })
             .catch(() => {});
@@ -528,6 +532,31 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
     const onlineNodesCount = fleet?.nodes_online ?? dcNodes.filter((n) => n.status === 'online').length;
     const totalNodesCount = fleet?.nodes_total ?? dcNodes.length;
     const healthPercent = totalNodesCount > 0 ? Math.round((onlineNodesCount / totalNodesCount) * 100) : 100;
+    const runningPct = totalServers > 0 ? Math.round((runningServers / totalServers) * 100) : 0;
+    const attentionNodes = Math.max(0, totalNodesCount - onlineNodesCount);
+
+    const totalRamMb = useMemo(() => {
+        if (fleet?.memory) return fleet.memory;
+        return dcNodes.reduce((acc, n) => acc + (n.memory || 0), 0);
+    }, [fleet?.memory, dcNodes]);
+
+    const totalDiskMb = useMemo(() => {
+        if (fleet?.disk) return fleet.disk;
+        return dcNodes.reduce((acc, n) => acc + (n.disk || 0), 0);
+    }, [fleet?.disk, dcNodes]);
+
+    const avgLatencyMs = useMemo(() => {
+        const vals = dcNodes.map((n) => n.latency).filter((v) => typeof v === 'number' && v > 0);
+        if (!vals.length) return 0;
+        return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    }, [dcNodes]);
+
+    const formatCapacity = (mb: number): string => {
+        if (!mb || mb <= 0) return '0 GB';
+        const gb = mb / 1024;
+        if (gb >= 1024) return `${(gb / 1024).toFixed(2)} TB`;
+        return `${gb.toFixed(gb >= 100 ? 0 : 1)} GB`;
+    };
 
     // Zoom level multiplier
     const zoomLevel = useMemo(() => {
@@ -704,58 +733,150 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                 }
             `}</style>
 
-            {/* ---------- TOP CONTROL TOOLBAR ---------- */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 mb-3 border-b border-[#1F1F1F]">
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-                        <span className="font-semibold text-white">Cluster Telemetry</span>
-                        <span className="text-[#4A4A4A]">/</span>
-                        <span className="text-[#8A8A8A]">Production Fleet</span>
+            {/* ---------- 1. TOP OPERATOR KPI STRIP (REAL FLEET METRICS) ---------- */}
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 mb-4">
+                {/* KPI 1: Fleet Servers */}
+                <div className="gta-mc-card p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
+                            Fleet Servers
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#10e8a8]/15 text-[#10e8a8]">
+                            {runningPct}% up
+                        </span>
                     </div>
-
-                    {/* Region Presets Bar (Matches LunarDashboard Pill Bar) */}
-                    <div className="gta-map-regions flex items-center gap-0.5 bg-[#0A0A0A] border border-[#1F1F1F] p-0.5 rounded-lg overflow-x-auto max-w-full hide-scrollbar">
-                        {Object.entries(REGION_PRESETS).map(([key, r]) => {
-                            const isActive = activeRegionKey === key;
-                            return (
-                                <button
-                                    key={key}
-                                    type="button"
-                                    onClick={() => setTargetViewport(r.viewport, key)}
-                                    className={`gta-map-region-btn px-2.5 py-1 rounded-md text-xs font-mono transition-all cursor-pointer border-none flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                                        isActive
-                                            ? 'is-active bg-[#1F1F1F] text-white font-semibold shadow-sm'
-                                            : 'bg-transparent text-[#8A8A8A] hover:text-white hover:bg-[#141414]'
-                                    }`}
-                                >
-                                    <span>{r.label}</span>
-                                    <span
-                                        className={`text-[9px] px-1 py-0.2 rounded font-sans uppercase ${
-                                            isActive
-                                                ? 'bg-[#2E2E2E] text-white'
-                                                : 'bg-[#141414] text-[#737373]'
-                                        }`}
-                                    >
-                                        {r.tag}
-                                    </span>
-                                </button>
-                            );
-                        })}
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-3xl font-bold text-white leading-none" style={{ fontFamily: "'Oswald', 'Inter', sans-serif" }}>
+                            {totalServers}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#71717a]">
+                            {runningServers} on · {offlineServers} off
+                        </span>
+                    </div>
+                    <div className="mt-3 h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                        <div className="h-full rounded-full bg-[#10e8a8] transition-all duration-500" style={{ width: `${runningPct}%` }} />
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
-                    {/* Search Map & DCs */}
-                    <div className="relative flex-1 min-w-[140px] sm:flex-initial">
+                {/* KPI 2: Cluster Nodes */}
+                <a href="/admin/nodes" className="gta-mc-card p-5 flex flex-col justify-between no-underline group">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
+                            Cluster Nodes
+                        </span>
+                        <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
+                                attentionNodes === 0
+                                    ? 'bg-[#10e8a8]/15 text-[#10e8a8]'
+                                    : 'bg-amber-500/15 text-amber-300'
+                            }`}
+                        >
+                            {attentionNodes === 0 ? 'All Nominal' : `${attentionNodes} Attention`}
+                        </span>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-3xl font-bold text-white leading-none" style={{ fontFamily: "'Oswald', 'Inter', sans-serif" }}>
+                            {onlineNodesCount}/{totalNodesCount}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#71717a]">
+                            {avgLatencyMs > 0 ? `${avgLatencyMs}ms avg` : 'online'}
+                        </span>
+                    </div>
+                    <div className="mt-3 h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                        <div
+                            className={`h-full rounded-full transition-all duration-500 ${attentionNodes === 0 ? 'bg-[#10e8a8]' : 'bg-amber-400'}`}
+                            style={{ width: `${healthPercent}%` }}
+                        />
+                    </div>
+                </a>
+
+                {/* KPI 3: Committed Fleet Resources */}
+                <div className="gta-mc-card p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
+                            Allocated Pool
+                        </span>
+                        <span className="text-[10px] font-mono text-[#71717a]">
+                            {((fleet?.cpu || 0) / 100).toFixed(1)} cores
+                        </span>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-3xl font-bold text-white leading-none" style={{ fontFamily: "'Oswald', 'Inter', sans-serif" }}>
+                            {formatCapacity(totalRamMb)}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#71717a]">RAM</span>
+                    </div>
+                    <div className="mt-3 text-[11px] font-mono text-[#a1a1aa] flex items-center justify-between">
+                        <span>Disk Pool</span>
+                        <span className="text-white font-semibold">{formatCapacity(totalDiskMb)}</span>
+                    </div>
+                </div>
+
+                {/* KPI 4: Needs Attention (Real Suspended / Installing / Open Tickets) */}
+                <button
+                    type="button"
+                    onClick={() => (openTicketsCount > 0 ? history.push('/support') : (onViewInstances ? onViewInstances() : history.push('/instances')))}
+                    className="gta-mc-card p-5 flex flex-col justify-between text-left cursor-pointer"
+                >
+                    <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#a1a1aa]">
+                            Action Queue
+                        </span>
+                        {openTicketsCount > 0 ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 inline-flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                                {openTicketsCount} ticket{openTicketsCount === 1 ? '' : 's'}
+                            </span>
+                        ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#10e8a8]/15 text-[#10e8a8]">
+                                Queue Clear
+                            </span>
+                        )}
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-3xl font-bold text-white leading-none" style={{ fontFamily: "'Oswald', 'Inter', sans-serif" }}>
+                            {suspendedServers}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#71717a]">suspended</span>
+                    </div>
+                    <div className="mt-3 text-[11px] font-mono text-[#a1a1aa] flex items-center justify-between w-full">
+                        <span>Installing: {installingServers}</span>
+                        <span className="text-[#d4d4d8]">Inspect →</span>
+                    </div>
+                </button>
+            </div>
+
+            {/* ---------- 2. CLEAN MAP TOOLBAR (NO DUPLICATES, NO FAKE BADGE) ---------- */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div className="gta-mc-tray inline-flex items-center overflow-x-auto max-w-full hide-scrollbar">
+                    {Object.entries(REGION_PRESETS).map(([key, r]) => {
+                        const isActive = activeRegionKey === key;
+                        return (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => setTargetViewport(r.viewport, key)}
+                                className={`gta-mc-tab text-xs font-sans whitespace-nowrap cursor-pointer ${
+                                    isActive ? 'is-active' : ''
+                                }`}
+                            >
+                                {r.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                    <div className="relative flex-1 sm:flex-initial">
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search Map & DCs"
-                            className="gta-map-search bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#383838] text-xs px-3 py-1.5 pl-8 rounded-md text-[#EDEDED] placeholder-[#666666] outline-none transition-colors w-full sm:w-52"
+                            placeholder="Filter node, region or FQDN…"
+                            className="gta-mc-input text-xs px-4 py-2 pl-9 outline-none w-full sm:w-64"
                         />
                         <svg
-                            className="w-3.5 h-3.5 text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                            className="w-3.5 h-3.5 text-[#71717a] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -768,35 +889,18 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                             <button
                                 type="button"
                                 onClick={() => setSearchQuery('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#737373] hover:text-white text-xs bg-transparent border-none p-0 cursor-pointer"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717a] hover:text-white text-xs bg-transparent border-none p-0 cursor-pointer"
                             >
                                 &times;
                             </button>
                         )}
                     </div>
-
-                    {/* Support Queue Link */}
-                    <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xs text-[#8A8A8A] hidden md:inline font-mono">Support Queue</span>
-                        <span className="bg-[#1F1608] text-[#F59E0B] border border-[#F59E0B]/30 text-[10px] font-mono px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
-                            1 pending
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => history.push('/support')}
-                            className="text-xs text-[#8A8A8A] hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0 inline-flex items-center gap-1 font-medium ml-1"
-                        >
-                            <span>Manage</span>
-                            <span>&rarr;</span>
-                        </button>
-                    </div>
                 </div>
             </div>
 
-            {/* ---------- UNIFIED SINGLE-PAGE NOC VIEWPORT: MAP (LEFT) + TELEMETRY SIDEBAR (RIGHT) ---------- */}
-            <div className="flex flex-col lg:flex-row items-stretch gap-3.5 w-full h-[calc(100vh-225px)] min-h-[460px] max-h-[640px]">
-                {/* ---------- LEFT: EXPANSIVE FULL-HEIGHT TELEMETRY MAP ---------- */}
+            {/* ---------- 3. BALANCED NOC GRID: MAP (LEFT) + NODE CAPACITY LIST (RIGHT) ---------- */}
+            <div className="flex flex-col lg:flex-row items-stretch gap-4 w-full lg:h-[500px]">
+                {/* ---------- LEFT: EXPANSIVE INTERACTIVE TELEMETRY MAP ---------- */}
                 <div
                     ref={containerRef}
                     onWheel={handleWheel}
@@ -806,7 +910,7 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                     onMouseLeave={handleMouseUp}
                     onDoubleClick={handleDoubleClick}
                     onClick={() => setSelectedNode(null)}
-                    className={`relative flex-1 min-w-0 h-full rounded-xl overflow-hidden bg-[#050505] border border-[#1F1F1F] shadow-2xl select-none ${
+                    className={`gta-mc-card relative flex-1 min-w-0 h-[360px] lg:h-full overflow-hidden p-0 select-none ${
                         isDragging ? 'cursor-grabbing' : 'cursor-grab'
                     }`}
                 >
@@ -1335,191 +1439,131 @@ export const AdminInfrastructureMap: React.FC<AdminInfrastructureMapProps> = ({ 
                 </div>
             </div>
 
-                {/* ---------- RIGHT: NOC TELEMETRY SIDEBAR (SINGLE-PAGE FIT) ---------- */}
-                <div className="gta-map-noc-aside w-full lg:w-[330px] xl:w-[360px] shrink-0 h-full flex flex-col gap-2.5 overflow-y-auto hide-scrollbar">
-                    {/* 1. Server Fleet Status Card */}
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-3 rounded-xl shadow-lg shrink-0">
-                        <div className="flex items-center justify-between pb-1.5 border-b border-[#1F1F1F]">
-                            <span className="text-xs font-semibold text-white">
-                                Server Fleet Status <span className="text-[#737373] font-mono font-normal">({totalServers} Total)</span>
+                {/* ---------- RIGHT: NODE HEALTH & CAPACITY PANEL ---------- */}
+                <div className="gta-mc-card w-full lg:w-[370px] xl:w-[400px] shrink-0 h-full p-5 flex flex-col">
+                    <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/[0.06] shrink-0">
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#a1a1aa]">
+                                Cluster Nodes
                             </span>
-                            <button
-                                type="button"
-                                onClick={onViewInstances || (() => history.push('/instances'))}
-                                className="text-[11px] text-[#8A8A8A] hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0 inline-flex items-center gap-0.5 font-medium"
-                            >
-                                <span>Fleet</span>
-                                <span>&rarr;</span>
-                            </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-1.5 mt-2 font-mono">
-                            <div className="bg-[#111111] border border-[#1F1F1F] px-2.5 py-1.5 rounded-lg flex items-center justify-between">
-                                <span className="text-[9.5px] uppercase tracking-wider text-[#34D399] font-bold flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                                    RUNNING
-                                </span>
-                                <span className="text-sm font-bold text-white">{runningServers}</span>
-                            </div>
-
-                            <div className="bg-[#111111] border border-[#1F1F1F] px-2.5 py-1.5 rounded-lg flex items-center justify-between">
-                                <span className="text-[9.5px] uppercase tracking-wider text-[#737373] font-bold flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#737373]" />
-                                    OFFLINE
-                                </span>
-                                <span className="text-sm font-bold text-white">{offlineServers}</span>
-                            </div>
-
-                            <div className="bg-[#111111] border border-[#1F1F1F] px-2.5 py-1.5 rounded-lg flex items-center justify-between">
-                                <span className="text-[9.5px] uppercase tracking-wider text-[#F59E0B] font-bold flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
-                                    SUSPENDED
-                                </span>
-                                <span className="text-sm font-bold text-white">{suspendedServers}</span>
-                            </div>
-
-                            <div className="bg-[#111111] border border-[#1F1F1F] px-2.5 py-1.5 rounded-lg flex items-center justify-between">
-                                <span className="text-[9.5px] uppercase tracking-wider text-[#60A5FA] font-bold flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#60A5FA]" />
-                                    INSTALLING
-                                </span>
-                                <span className="text-sm font-bold text-white">{installingServers}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 2. Cluster Health Card */}
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-3 rounded-xl shadow-lg shrink-0">
-                        <div className="flex items-center justify-between pb-1.5 border-b border-[#1F1F1F]">
-                            <span className="text-xs font-semibold text-white">Cluster Health</span>
-                            <span className="text-xs font-mono font-bold text-[#10B981]">{healthPercent}%</span>
-                        </div>
-
-                        <div className="mt-2.5">
-                            <div className="h-1.5 w-full bg-[#161616] rounded-full overflow-hidden">
-                                <div
-                                    className="h-full bg-[#10B981] rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"
-                                    style={{ width: `${healthPercent}%` }}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="flex items-center justify-between text-[10px] font-mono text-[#34D399] pt-2 border-t border-[#1F1F1F] mt-2.5">
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-                                <span>{healthPercent === 100 ? 'ZERO CRITICAL OUTAGES' : `${totalNodesCount - onlineNodesCount} NODE(S) ATTENTION`}</span>
-                            </div>
-                            <span className="text-[#737373] font-mono">
-                                {dcNodes.length > 0 && dcNodes[0].latency ? `${dcNodes[0].latency}ms ping` : 'Online'}
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#10e8a8]/15 text-[#10e8a8]">
+                                {onlineNodesCount}/{totalNodesCount}
                             </span>
                         </div>
+                        <a
+                            href="/admin/nodes"
+                            className="text-[11px] font-medium text-[#a1a1aa] hover:text-white transition-colors no-underline"
+                        >
+                            Manage Nodes →
+                        </a>
                     </div>
 
-                    {/* 3. Support Ticket Telemetry Card */}
-                    <div
-                        onClick={() => history.push('/support')}
-                        className="bg-[#0A0A0A] hover:bg-[#111111] border border-[#1F1F1F] hover:border-[#2E2E2E] p-3 rounded-xl shadow-lg cursor-pointer transition-all group shrink-0"
-                    >
-                        <div className="flex items-center justify-between pb-1.5 border-b border-[#1F1F1F]">
-                            <span className="text-xs font-semibold text-white">Recent Support Ticket</span>
-                            {recentTicket ? (
-                                <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
-                                    recentTicket.priority === 'critical' || recentTicket.priority === 'high'
-                                        ? 'bg-red-950/60 text-red-400 border border-red-800/50'
-                                        : 'bg-amber-950/60 text-amber-400 border border-amber-800/50'
-                                }`}>
-                                    {recentTicket.priority?.toUpperCase() || 'OPEN'}
-                                </span>
-                            ) : (
-                                <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-800/50">
-                                    NOMINAL
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="mt-2">
-                            <div className="flex items-center justify-between gap-1">
-                                <span className={`font-mono text-xs font-semibold ${recentTicket ? 'text-[#A0A0A0] group-hover:text-white' : 'text-[#34D399]'}`}>
-                                    {recentTicket ? `#${recentTicket.ticket_id || recentTicket.id}` : 'ALL CLEAR'}
-                                </span>
-                                <span className="text-[9.5px] text-[#737373] font-mono">
-                                    {recentTicket ? 'Active' : 'Queue 0'}
-                                </span>
+                    <div className="space-y-2.5 overflow-y-auto flex-1 pr-0.5 hide-scrollbar">
+                        {filteredNodes.length === 0 ? (
+                            <div className="py-10 text-center text-xs text-[#71717a]">
+                                No cluster nodes match &ldquo;{searchQuery}&rdquo;.
                             </div>
-                            <div className="text-xs font-medium text-white truncate mt-0.5">
-                                {recentTicket?.title || 'Zero unresolved support inquiries'}
-                            </div>
-                        </div>
-
-                        <div className="flex items-center justify-between pt-1.5 border-t border-[#1F1F1F] mt-2 text-[11px] text-[#8A8A8A] group-hover:text-white transition-colors">
-                            <span className="font-mono text-[10px]">Open Ticket Management</span>
-                            <span>&rarr;</span>
-                        </div>
-                    </div>
-
-                    {/* 4. Cluster Nodes Card (Click to Fly-in) */}
-                    <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-3 rounded-xl shadow-lg flex-1 min-h-[140px] flex flex-col">
-                        <div className="flex items-center justify-between pb-1.5 border-b border-[#1F1F1F] shrink-0">
-                            <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-semibold text-white">Cluster Nodes</span>
-                                <span className="text-[10.5px] font-mono text-[#10B981] flex items-center gap-1 font-semibold">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                                    {onlineNodesCount}/{totalNodesCount} Online
-                                </span>
-                            </div>
-                            <a
-                                href="/admin/nodes"
-                                className="text-[11px] text-[#8A8A8A] hover:text-white transition-colors no-underline font-medium inline-flex items-center gap-0.5"
-                            >
-                                <span>Nodes</span>
-                                <span>&rarr;</span>
-                            </a>
-                        </div>
-
-                        <div className="mt-2 space-y-1.5 overflow-y-auto flex-1 pr-1 hide-scrollbar">
-                            {dcNodes.map((node) => {
+                        ) : (
+                            filteredNodes.map((node) => {
                                 const isHovered = hoveredNodeId === node.id;
                                 const isSelected = selectedNode?.id === node.id;
+                                const statusColor =
+                                    node.status === 'online'
+                                        ? 'bg-[#10e8a8]'
+                                        : node.status === 'maintenance'
+                                        ? 'bg-amber-400'
+                                        : 'bg-rose-400';
+                                const latClass =
+                                    node.latency < 60
+                                        ? 'text-[#10e8a8] bg-[#10e8a8]/10'
+                                        : node.latency < 150
+                                        ? 'text-amber-300 bg-amber-500/10'
+                                        : 'text-sky-300 bg-sky-500/10';
 
                                 return (
-                                    <div
+                                    <button
                                         key={`node-item-${node.id}`}
+                                        type="button"
                                         onMouseEnter={() => setHoveredNodeId(node.id)}
                                         onMouseLeave={() => setHoveredNodeId(null)}
                                         onClick={() => focusNode(node)}
-                                        className={`p-2 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                                            isHovered || isSelected
-                                                ? 'bg-[#181818] border-[#383838] shadow-sm'
-                                                : 'bg-[#111111] border-[#1F1F1F] hover:bg-[#161616] hover:border-[#2E2E2E]'
+                                        className={`gta-mc-well w-full text-left p-3.5 transition-all cursor-pointer flex flex-col gap-2 ${
+                                            isHovered || isSelected ? 'ring-1 ring-[#10e8a8]/40' : ''
                                         }`}
                                     >
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="text-xs font-semibold text-white truncate">
-                                                    {node.name}
-                                                </span>
-                                                <span className="text-[9px] font-mono uppercase bg-[#1A1A1A] text-[#A0A0A0] border border-[#262626] px-1 py-0.2 rounded shrink-0">
-                                                    {node.region}
-                                                </span>
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${statusColor}`} />
+                                                    <span className="text-xs font-semibold text-white truncate">
+                                                        {node.name}
+                                                    </span>
+                                                    <span className="text-[9px] font-mono uppercase bg-white/[0.06] text-[#a1a1aa] px-1.5 py-0.5 rounded-full shrink-0">
+                                                        {node.region}
+                                                    </span>
+                                                </div>
+                                                <div className="text-[10px] font-mono text-[#71717a] truncate mt-0.5 pl-4">
+                                                    {node.fqdn}
+                                                </div>
                                             </div>
-                                            <div className="text-[9.5px] font-mono text-[#666666] truncate mt-0.5">
-                                                {node.fqdn}
-                                            </div>
+                                            <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full shrink-0 ${latClass}`}>
+                                                {node.latency}ms
+                                            </span>
                                         </div>
 
-                                        <div className="text-right shrink-0">
-                                            <div className="font-mono text-xs font-bold text-white">
-                                                {node.serversCount}
+                                        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#a1a1aa] pl-4 pt-1.5 border-t border-white/[0.05]">
+                                            <div className="flex items-center gap-3">
+                                                {typeof node.memory === 'number' && node.memory > 0 && (
+                                                    <span>RAM <strong className="text-white">{formatCapacity(node.memory)}</strong></span>
+                                                )}
+                                                {typeof node.disk === 'number' && node.disk > 0 && (
+                                                    <span>Disk <strong className="text-white">{formatCapacity(node.disk)}</strong></span>
+                                                )}
                                             </div>
-                                            <div className="text-[8.5px] font-mono text-[#737373] uppercase">
-                                                SERVERS
-                                            </div>
+                                            <span className="text-white font-semibold shrink-0">
+                                                {node.serversCount} {node.serversCount === 1 ? 'srv' : 'srvs'}
+                                            </span>
                                         </div>
-                                    </div>
+                                    </button>
                                 );
-                            })}
-                        </div>
+                            })
+                        )}
                     </div>
+                </div>
+            </div>
+
+            {/* ---------- 4. OPERATOR QUICK ACTIONS & LIVE TICKET BAR ---------- */}
+            <div className="gta-mc-card mt-4 px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <button
+                    type="button"
+                    onClick={() => history.push('/support')}
+                    className="flex items-center gap-2.5 text-left bg-transparent border-0 p-0 cursor-pointer min-w-0"
+                >
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${openTicketsCount > 0 ? 'bg-amber-400 animate-pulse' : 'bg-[#10e8a8]'}`} />
+                    <span className="text-xs text-[#d4d4d8] truncate">
+                        {openTicketsCount > 0 && recentTicket
+                            ? `${openTicketsCount} open ticket${openTicketsCount === 1 ? '' : 's'} · Latest: #${recentTicket.ticket_id || recentTicket.id} ${recentTicket.title}`
+                            : 'All support tickets cleared — zero pending inquiries'}
+                    </span>
+                </button>
+
+                <div className="flex items-center flex-wrap gap-2 shrink-0">
+                    {[
+                        { label: 'Nodes', href: '/admin/nodes' },
+                        { label: 'Users', href: '/admin/users' },
+                        { label: 'Locations', href: '/admin/locations' },
+                        { label: 'Nests & Eggs', href: '/admin/nests' },
+                        { label: 'Lunar Shield', href: '/admin/lunar-shield' },
+                        { label: 'Billing', href: '/admin/billing' },
+                    ].map((link) => (
+                        <a
+                            key={link.href}
+                            href={link.href}
+                            className="gta-mc-pill-btn !min-h-[30px] !px-3.5 text-[11px] no-underline inline-flex items-center"
+                        >
+                            {link.label}
+                        </a>
+                    ))}
                 </div>
             </div>
         </div>
